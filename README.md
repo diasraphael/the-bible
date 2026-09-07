@@ -4,7 +4,7 @@ A simple Bible app for Web, iOS and Android. Read Scripture, search it, save
 bookmarks, highlights and notes, and read downloaded translations offline.
 
 **Status: planning.** No application code yet. See
-`[docs/product-requirements.md](docs/product-requirements.md)` for the scope,
+[docs/product-requirements.md](docs/product-requirements.md) for the scope,
 stack decisions, roadmap and current task list.
 
 ## Pull request review
