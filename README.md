@@ -23,3 +23,11 @@ development environment: Homebrew, `git`, `gh`, Cursor, and Node via NVM.
 ## to create PR with gh
 
 gh pr create --title "Add initial readme"
+
+## to add comment to the pr
+
+gh pr comment 3 --body "/robin"
+
+## to merge and delete branch
+
+gh pr merge 3 --merge --delete-branch
