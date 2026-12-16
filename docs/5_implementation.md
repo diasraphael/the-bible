@@ -1,0 +1,383 @@
+# The Bible (Selah) — Implementation Plan, v1 Offline-First
+
+> **Purpose:** Step-by-step plan for building the first version.
+> Tick the boxes as we go. If a step changes, edit it here first.
+
+---
+
+# 1. v1 Goal
+
+> A user opens the app with internet, downloads one Bible translation, and from then on reads it **fully offline**.
+
+```text
+First open (online)
+      │
+      ▼
+Choose translation  ──►  Download  ──►  Stored on device
+                                              │
+                                              ▼
+                       Read / Search / Highlight / Bookmark / Note
+                                   (no internet needed)
+```
+
+v1 has **no backend, no login and no sync**. Everything lives on the device.
+This is a deliberate narrowing of `1_product-requirements.md` and `2_architecture.md`; see section 3.
+
+---
+
+# 2. Design
+
+Screens are in `docs/design/`.
+
+| Screen                          | File                                     |
+| ------------------------------- | ---------------------------------------- |
+| Today (phone)                   | `design/phone-today.png`                 |
+| Reader + verse actions sheet    | `design/phone-reader-verse-actions.png`  |
+| Search / book + chapter picker  | `design/phone-search-books.png`          |
+| Responsive 390 phone            | `design/responsive-390-phone.png`        |
+| Responsive 834 tablet           | `design/responsive-834-tablet.png`       |
+| Responsive 1280 desktop         | `design/responsive-1280-desktop.png`     |
+
+![Reader desktop](design/responsive-1280-desktop.png)
+
+### Design tokens (from the screens, to confirm)
+
+| Token            | Value (approx.)                    |
+| ---------------- | ---------------------------------- |
+| Brand / primary  | deep maroon `#862633`              |
+| Background       | warm cream `#FAF6EE`               |
+| Surface / cards  | darker cream `#F0EBE0`             |
+| Section label    | gold/brown `#8A5A00`, uppercase    |
+| Highlight colors | yellow, green, blue, pink          |
+| Font             | DM Sans                            |
+| App name         | Selah                              |
+
+### Layout rule
+
+| Width         | Navigation                          | Reader                                  |
+| ------------- | ----------------------------------- | --------------------------------------- |
+| Phone (<640)  | Bottom tab bar                      | Single column, verse actions bottom sheet |
+| Tablet (~834) | Narrow icon rail                    | Single column                           |
+| Desktop (1280)| Full sidebar                        | Reader + right panel (verse actions, notes) |
+
+### Design vs. MVP scope
+
+| In design              | v1?        | Note                                              |
+| ---------------------- | ---------- | ------------------------------------------------- |
+| Today: Continue Reading| Yes        | Local reading position                            |
+| Today: Verse of the Day| Yes        | Small bundled list, picked by date, works offline |
+| Read, book/chapter picker | Yes     |                                                   |
+| Search                 | Yes        | Reference + text, offline                         |
+| Highlight (4 colors)   | Yes        | One whole verse at a time                         |
+| Bookmark / Save        | Yes        |                                                   |
+| Notes                  | Yes        | One note per verse                                |
+| Copy / Share           | Yes        | Clipboard + Web Share API                         |
+| Compare (KJV + WEB)    | Later in v1| Needs a second download, see step 10              |
+| Cross references       | Later      | Needs a licensed/open dataset                     |
+| Plans tab              | No         | "Reading plans" are Not in MVP. Hide or placeholder |
+| Audio (headphones)     | No         | "Audio Bible" is Not in MVP. Hide the icon        |
+| You tab                | Yes (small)| Downloads, storage, theme, text size              |
+| Accounts, sync         | No         | Later                                             |
+
+---
+
+# 3. Key Decisions for v1
+
+These change the earlier docs. Confirm before step 1.
+
+### D1. Platform: web PWA first
+
+We already have a Vite + React app in `apps/web`. v1 is an **installable, offline-capable web app (PWA)**.
+The design's responsive screens (390 / 834 / 1280) map directly onto it.
+
+React Native + Expo (the `Native` screens) comes **after** v1, reusing the data model, the TypeScript logic and the design tokens.
+
+### D2. No backend in v1
+
+Bible text is **static JSON files** served as assets, then copied into the browser's database.
+
+```text
+Build time:  source data ──► script ──► JSON files (per translation / per book)
+Run time:    browser ──► fetch JSON ──► IndexedDB ──► read offline
+```
+
+FastAPI and PostgreSQL come with accounts and sync, not with offline reading.
+
+### D3. Local database: IndexedDB through Dexie
+
+* Storage for Bible text and user data.
+* Same table shape as the server design in `3_database_design.md`, so syncing later is additive.
+
+### D4. First translations: KJV and WEB
+
+Both are shown in the design and both are public domain, so display, download, caching and store distribution are not blocked by licensing.
+**Still to verify:** exact source and license wording for the files we use (`1_product-requirements.md` → Translation checklist).
+
+### D5. Search: in the browser
+
+Reference parser for `John 3:16`, `John 3`, `Genesis`, and a small full-text index (MiniSearch or FlexSearch, to be chosen in step 8) built from the downloaded translation.
+
+### D6. User data is sync-ready from day one
+
+Every user record gets `id` (UUID), `updatedAt`, `deletedAt` (soft delete), so last-write-wins sync can be added later without migrating.
+
+---
+
+# 4. Known Risks
+
+| Risk | Mitigation |
+| ---- | ---------- |
+| **iOS Safari can evict site data** if the site is unused for about a week, unless installed to the Home Screen | Request persistent storage; prompt "Add to Home Screen"; detect missing data and offer re-download |
+| Download interrupted | Download per book, track progress per book, resume only missing books |
+| Corrupt / partial data | Validate counts per book before marking "downloaded" |
+| Large single file is slow to parse | Split into 66 book files plus a manifest |
+| Offline first load fails | Service worker precaches the app shell; test with network off |
+
+---
+
+# 5. Step-by-Step Plan
+
+Each step ends with a **Done when** check. Do them in order.
+
+## Step 0 — Confirm decisions
+
+* [ ] Agree D1–D6
+* [ ] Confirm KJV + WEB source and license text
+* [ ] Decide what happens to Plans tab and Audio icon (hide vs. placeholder)
+* [ ] Update `1_product-requirements.md` and `2_architecture.md` to mention the v1 narrowing
+
+**Done when:** decisions are written down here.
+
+---
+
+## Step 1 — App foundation  (built, visual check pending)
+
+* [x] Design tokens as CSS variables (color, spacing, radius, type scale), light theme first (`src/styles/tokens.css`)
+* [x] Load DM Sans, self-hosted through `@fontsource-variable/dm-sans` (latin + latin-ext only, so it works offline)
+* [x] Add a router (React Router)
+* [x] Folder structure (folders are added as each step needs them):
+
+```text
+apps/web/src/
+├── app/            # app.tsx (routes), app-shell.tsx/.css (navigation + layout)
+├── components/     # shared UI (Button, Chip, Sheet, Card), added when needed
+├── features/
+│   ├── today/
+│   ├── reader/
+│   ├── search/
+│   ├── library/    # "Saved": highlights, bookmarks, notes
+│   └── you/        # downloads, storage, preferences
+│   # added later: bible/ (data access), download/ (first-run flow)
+├── db/             # Dexie schema, repositories (step 3)
+└── styles/         # index.css (layer order), tokens.css, base.css
+```
+
+* [x] Responsive navigation: bottom tabs (phone) → icon rail (from 48em) → sidebar with brand (from 70em)
+* [x] Placeholder screens: Today, Read, Search, Saved, You
+
+Notes:
+
+* The tabs are **Today, Read, Search, Saved, You**. The design's Plans tab is left out (reading plans are not in the MVP) and Saved from the desktop design takes its place on phone, so all sizes share one list.
+* CSS uses cascade layers (`base`, `theme`, `components`), logical properties, and `em` breakpoints so they follow the user's text size. The page opts into OS text scaling with `<meta name="text-scale">` where supported.
+* Colors are estimated from the screenshots. Replace with exact values if you have the source design.
+* Dark theme tokens come with the reader preferences in step 6.
+
+**Done when:** you can navigate all tabs at 390, 834 and 1280 widths and it looks like the design shell.
+
+---
+
+## Step 2 — Bible data pipeline
+
+* [ ] Pick a reliable source for KJV and WEB (no scraping, see requirements)
+* [ ] Write a script in `scripts/` that converts the source into:
+
+```text
+public/bibles/
+├── manifest.json            # translations, version, size, book list, counts
+├── kjv/
+│   ├── 01-genesis.json
+│   ├── ...
+│   └── 66-revelation.json
+└── web/ ...
+```
+
+* [ ] Book file shape (keep formatting room: paragraphs, headings, poetry, italics):
+
+```text
+{ book: "psalms", chapters: [ { n: 23, title?, verses: [ { n: 1, text: "…" } ] } ] }
+```
+
+* [ ] Static data for the 66 books: id, name, testament, chapter count
+* [ ] Script validates verse counts per book against a known table
+
+**Done when:** `npm run build:bibles` produces files and the validation passes for both translations.
+
+---
+
+## Step 3 — Local database
+
+* [ ] Add Dexie
+* [ ] Tables:
+
+```text
+translations   id, name, abbreviation, status, downloadedAt, version
+verses         [translationId+bookId+chapter+verse], text, …
+downloadProgress translationId, booksDone, booksTotal
+readingProgress  id, translationId, bookId, chapter, verse, updatedAt
+highlights     id, translationId?, bookId, chapter, verse, color, updatedAt, deletedAt
+bookmarks      id, bookId, chapter, verse, updatedAt, deletedAt
+notes          id, bookId, chapter, verse, body, updatedAt, deletedAt
+settings       key, value
+```
+
+* [ ] Repository functions (`getChapter`, `saveBookmark`, …) so UI never calls Dexie directly
+* [ ] Highlights, bookmarks and notes are keyed to book/chapter/verse, **not** to a translation, so they follow the user when they switch translation
+
+**Done when:** unit tests write and read a chapter and a bookmark.
+
+---
+
+## Step 4 — First-run and download
+
+The core of v1.
+
+```text
+Open app
+   │
+   ▼
+Any translation downloaded? ──Yes──► Today
+   │ No
+   ▼
+Welcome screen: "Download a Bible to read offline"
+   │
+   ▼
+Online? ──No──► "Connect to the internet to download" + retry
+   │ Yes
+   ▼
+Choose translation (KJV / WEB, size shown)
+   │
+   ▼
+Download book by book, progress bar
+   │
+   ▼
+Validate ──fail──► Retry failed books
+   │ ok
+   ▼
+Mark downloaded ──► Today
+```
+
+* [ ] Welcome / choose translation screen
+* [ ] Fetch `manifest.json`, then each book file, store in `verses`
+* [ ] Progress (`23 of 66 books`), cancel, retry
+* [ ] Resume after reload (skip books already stored)
+* [ ] Validate counts, then set status `downloaded`
+* [ ] Request persistent storage
+* [ ] You tab: list downloaded translations, size, delete, download another
+
+**Done when:** you can download KJV, kill the tab mid-download, reopen, resume, and finish.
+
+---
+
+## Step 5 — Offline app shell (PWA)
+
+* [ ] Add `vite-plugin-pwa`, app manifest (name Selah, icons, theme color)
+* [ ] Precache the app shell and fonts
+* [ ] Offline indicator in the UI
+* [ ] "Add to Home Screen" hint (important for iOS storage)
+
+**Done when:** with the network turned off in DevTools, a hard reload still opens the app and shows downloaded content.
+
+---
+
+## Step 6 — Reader
+
+* [ ] Chapter view from the local DB (header, verse numbers, serif/sans per design)
+* [ ] Book + chapter picker (the "Find a passage" accordion from the design)
+* [ ] Previous / next chapter bar, across book boundaries
+* [ ] Translation switcher (downloaded translations only)
+* [ ] `Aa` panel: text size, light/dark/system theme
+* [ ] Loading, error and "translation not downloaded" states
+* [ ] Save reading position when the user scrolls / changes chapter
+
+**Done when:** Genesis 1 through Revelation 22 can be read offline, with correct next/previous.
+
+---
+
+## Step 7 — Today screen
+
+* [ ] Continue Reading card from `readingProgress` (empty state for new users)
+* [ ] Verse of the Day from a small bundled list (offline, same verse all day)
+* [ ] Bookmark and share actions on that card
+
+**Done when:** closing and reopening the app shows "Continue Reading — Psalm 23 · Verse 4" correctly.
+
+---
+
+## Step 8 — Search
+
+* [ ] Reference parser (`John 3:16`, `John 3`, `jn 3`, `Genesis`), invalid-reference message
+* [ ] Reference results open the reader at that verse
+* [ ] Full-text index built after download (or lazily on first search), stored locally
+* [ ] Search within the selected translation, results show book/chapter/verse snippet
+* [ ] No-results state
+
+**Done when:** searching `love`, `love God`, `John 3:16`, `Genesis` works with airplane mode on.
+
+---
+
+## Step 9 — Highlights, bookmarks, notes
+
+* [ ] Tap a verse to open the actions sheet (bottom sheet on phone, right panel on desktop)
+* [ ] Highlight: four colors + remove, one verse at a time
+* [ ] Copy (with reference), Share (Web Share API, fallback to copy)
+* [ ] Save (bookmark) toggle
+* [ ] Note editor, one note per verse
+* [ ] Library under "You" / "Saved": bookmarks, highlights, notes, each opens the verse
+
+**Done when:** all of the above works offline and survives reload.
+
+---
+
+## Step 10 — Compare translations
+
+* [ ] Download WEB as a second translation
+* [ ] Compare mode in the reader: stacked KJV / WEB per verse as in the design
+* [ ] Only offered when 2+ translations are downloaded
+
+---
+
+## Step 11 — Polish and release
+
+* [ ] Empty / loading / error states audited against requirements section 6
+* [ ] Accessibility pass: contrast, focus order, screen-reader labels, 44px touch targets
+* [ ] Tests: reference parser, download resume, repositories, a Playwright offline flow
+* [ ] Deploy the web app (static host, provider still to decide)
+* [ ] Verify on real iPhone and Android: install, download, airplane mode
+
+**Done when:** the v1 Definition of Done below passes.
+
+---
+
+# 6. v1 Definition of Done
+
+A new user can:
+
+* [ ] Open the app online and download KJV
+* [ ] Turn off the internet and read any chapter
+* [ ] Navigate books and chapters, adjust text size and theme
+* [ ] Search by reference and by words, offline
+* [ ] Highlight, bookmark and add notes, offline
+* [ ] Close and reopen the app and continue where they left off
+* [ ] Delete a downloaded translation and download another
+* [ ] Use the app on phone, tablet and desktop widths
+
+---
+
+# 7. After v1
+
+In rough order:
+
+1. Cross references (open dataset)
+2. Accounts + FastAPI + PostgreSQL, sync of highlights/bookmarks/notes/position
+3. Expo mobile app reusing the data model, logic and tokens, with SQLite as the local database
+4. Reading plans, audio (currently Not in MVP)

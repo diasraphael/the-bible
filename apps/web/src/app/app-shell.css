@@ -1,0 +1,210 @@
+/*
+ * Phone: bottom tab bar.
+ * Tablet (>= 48em): icon rail on the inline-start side.
+ * Desktop (>= 70em): full sidebar with labels and brand.
+ * Breakpoints use em so they follow the user's text size.
+ */
+@layer components {
+  .app-shell {
+    --nav-rail-size: 4.5rem;
+    --nav-sidebar-size: 12.5rem;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    min-block-size: 100dvh;
+  }
+
+  .skip-link {
+    position: absolute;
+    inset-block-start: var(--space-2);
+    inset-inline-start: var(--space-2);
+    z-index: 10;
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-sm);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    transform: translateY(-200%);
+  }
+
+  .skip-link:focus {
+    transform: none;
+  }
+
+  /* Content */
+  .app-main {
+    grid-row: 1;
+    min-inline-size: 0;
+    padding: var(--space-5);
+  }
+
+  /* Navigation: shared */
+  .app-nav {
+    grid-row: 2;
+    position: sticky;
+    inset-block-end: 0;
+    border-block-start: 1px solid var(--color-border);
+    background: var(--color-bg);
+    padding-block: var(--space-2) max(var(--space-2), env(safe-area-inset-bottom));
+    padding-inline: var(--space-2);
+  }
+
+  .app-nav-brand {
+    display: none;
+  }
+
+  .app-nav-list {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .app-nav-icon {
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    stroke-width: 1.75;
+    flex: none;
+  }
+
+  .app-nav-link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    min-block-size: 2.75rem;
+    padding: var(--space-2) var(--space-1);
+    border-radius: var(--radius-lg);
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .app-nav-link:hover {
+    background: var(--color-surface);
+  }
+
+  .app-nav-link[aria-current='page'] {
+    background: var(--color-accent-tint);
+    color: var(--color-accent);
+    font-weight: 700;
+  }
+
+  /* Tablet: icon rail */
+  @media (min-width: 48em) {
+    .app-shell {
+      grid-template-columns: var(--nav-rail-size) minmax(0, 1fr);
+      grid-template-rows: 1fr;
+    }
+
+    .app-nav {
+      grid-row: 1;
+      grid-column: 1;
+      inset-block: 0;
+      block-size: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-5);
+      padding-block: var(--space-5);
+      border-block-start: 0;
+      border-inline-end: 1px solid var(--color-border);
+    }
+
+    .app-nav-brand {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      color: var(--color-accent);
+      font-size: var(--text-lg);
+      font-weight: 600;
+    }
+
+    .app-nav-list {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      inline-size: 100%;
+    }
+
+    .app-nav-item-end {
+      margin-block-start: auto;
+    }
+
+    .app-nav-link {
+      flex-direction: row;
+      inline-size: 2.75rem;
+      block-size: 2.75rem;
+      margin-inline: auto;
+      padding: 0;
+      border-radius: var(--radius-md);
+    }
+
+    .app-nav-link[aria-current='page'] {
+      background: var(--color-accent);
+      color: var(--color-on-accent);
+    }
+
+    .app-nav-label,
+    .app-nav-brand-name {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .app-main {
+      grid-column: 2;
+      grid-row: 1;
+      padding: var(--space-6);
+    }
+  }
+
+  /* Desktop: full sidebar */
+  @media (min-width: 70em) {
+    .app-shell {
+      grid-template-columns: var(--nav-sidebar-size) minmax(0, 1fr);
+    }
+
+    .app-nav {
+      align-items: stretch;
+      padding-inline: var(--space-3);
+    }
+
+    .app-nav-brand {
+      padding-inline: var(--space-3);
+    }
+
+    .app-nav-brand-name {
+      position: static;
+      inline-size: auto;
+      block-size: auto;
+      overflow: visible;
+      clip-path: none;
+    }
+
+    .app-nav-link {
+      inline-size: auto;
+      justify-content: flex-start;
+      gap: var(--space-3);
+      margin-inline: 0;
+      padding-inline: var(--space-3);
+      font-size: var(--text-base);
+    }
+
+    .app-nav-label {
+      position: static;
+      inline-size: auto;
+      block-size: auto;
+      overflow: visible;
+      clip-path: none;
+    }
+  }
+}

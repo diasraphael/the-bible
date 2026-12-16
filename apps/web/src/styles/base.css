@@ -1,0 +1,27 @@
+@layer base {
+  body {
+    margin: 0;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: var(--text-base);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :where(h1, h2, h3, p) {
+    margin: 0;
+  }
+
+  :where(a, button):focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  .page-title {
+    font-size: var(--text-title);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+}
