@@ -1,0 +1,220 @@
+import sax from 'sax'
+import { books, type BookId } from '../src/features/bible/books.ts'
+import type { Block, BlockKind, Chapter, TextRun } from '../src/features/bible/types.ts'
+
+/**
+ * Convert a USFX document (https://ebible.org/usfx.xsd) into our chapter/block model.
+ *
+ * Kept: paragraphs, poetry levels, list items, headings, psalm superscriptions, stanza breaks,
+ * verse starts, italics (`add`, `tl`) and words of Jesus (`wj`).
+ * Dropped on purpose: footnotes, cross references, Strong's numbers, book titles and the
+ * non-canonical books. Unknown tags throw, so a new source can never lose text silently.
+ */
+
+const canon = new Set<string>(books.map((book) => book.id))
+
+/** Elements whose whole content is ignored. */
+const skipTags = new Set(['id', 'ide', 'h', 'toc', 'rem', 'cl', 'f', 'x', 'fig'])
+/** Paragraph styles that are metadata, not scripture (book titles and similar). */
+const skipStyle = /^(mt|imt|mte|h|toc)\d?$/
+
+/** Inline elements that keep their text without styling. */
+const transparentTags = new Set(['w', 'nd', 'qs', 'bk', 'wh'])
+
+export type ParseResult = {
+  books: Map<BookId, Chapter[]>
+  /** Problems that make the output untrustworthy, such as scripture text outside a verse. */
+  problems: string[]
+}
+
+function blockKind(tag: string, style: string): BlockKind | 'skip' {
+  switch (tag) {
+    case 'p':
+      if (skipStyle.test(style)) return 'skip'
+      if (/^li\d?$/.test(style)) return 'li'
+      if (style === 'sp') return 'sp'
+      if (/^(ms|s)\d?$/.test(style)) return 's'
+      if (/^(p|m|nb|pi\d?|mi|pc|pm|pmo|pmc|pmr|cls)$/.test(style)) return 'p'
+      break
+    case 'q':
+      if (style === 'q1' || style === 'q') return 'q1'
+      if (style === 'q2') return 'q2'
+      if (/^q[34]$/.test(style)) return 'q3'
+      break
+    case 'd':
+      return 'd'
+    case 's':
+      return 's'
+    case 'b':
+      return 'b'
+  }
+  throw new Error(`Unknown block <${tag} style="${style}">`)
+}
+
+const blockTags = new Set(['p', 'q', 'd', 's', 'b'])
+
+export function parseUsfx(xml: string): ParseResult {
+  const result: ParseResult = { books: new Map(), problems: [] }
+
+  let bookId: BookId | null = null
+  let chapters: Chapter[] = []
+  let chapter: Chapter | null = null
+  let block: Block | null = null
+  let skipDepth = 0
+  let italic = 0
+  let wj = 0
+  let inVerse = false
+  let lastVerse = 0
+
+  const where = () => `${bookId} ${chapter?.n ?? '?'}:${lastVerse}`
+
+  const tail = (): string => {
+    const last = block?.c.at(-1)
+    return typeof last === 'string' ? last : last && 't' in last ? last.t : ''
+  }
+
+  const append = (raw: string) => {
+    if (!block) {
+      if (chapter && raw.trim()) result.problems.push(`${where()}: text outside a block: "${raw.trim().slice(0, 40)}"`)
+      return
+    }
+    let text = raw.replace(/\s+/g, ' ')
+    // Never start a block, a verse or a styled run with the separator of the previous one.
+    if (block.c.length === 0 || tail() === '' || tail().endsWith(' ')) text = text.trimStart()
+    if (!text) return
+
+    const style: Partial<TextRun> = {}
+    if (italic > 0) style.i = 1
+    if (wj > 0) style.wj = 1
+    const last = block.c.at(-1)
+    const styled = style.i || style.wj
+
+    if (!styled) {
+      if (typeof last === 'string') block.c[block.c.length - 1] = last + text
+      else block.c.push(text)
+    } else if (last && typeof last === 'object' && 't' in last && last.i === style.i && last.wj === style.wj) {
+      last.t += text
+    } else {
+      block.c.push({ t: text, ...style })
+    }
+
+    if (!inVerse && text.trim() && ['p', 'q1', 'q2', 'q3', 'li'].includes(block.k)) {
+      result.problems.push(`${where()}: scripture text outside a verse: "${text.trim().slice(0, 40)}"`)
+    }
+  }
+
+  const finishBlock = () => {
+    if (!block || !chapter) return
+    const last = block.c.at(-1)
+    if (typeof last === 'string') {
+      const trimmed = last.trimEnd()
+      if (trimmed) block.c[block.c.length - 1] = trimmed
+      else block.c.pop()
+    } else if (last && 't' in last) {
+      last.t = last.t.trimEnd()
+    }
+    if (block.c.length > 0 || block.k === 'b') chapter.blocks.push(block)
+    block = null
+  }
+
+  const parser = sax.parser(true)
+
+  parser.onopentag = (node) => {
+    const name = node.name
+    const attrs = node.attributes as Record<string, string>
+
+    if (name === 'book') {
+      bookId = canon.has(attrs.id!) ? (attrs.id as BookId) : null
+      chapters = []
+      chapter = null
+      block = null
+      return
+    }
+    if (!bookId) return
+
+    if (skipDepth > 0) {
+      skipDepth++
+      return
+    }
+    if (skipTags.has(name)) {
+      skipDepth = 1
+      return
+    }
+
+    if (name === 'c') {
+      chapter = { n: Number(attrs.id), blocks: [] }
+      chapters.push(chapter)
+      lastVerse = 0
+      return
+    }
+
+    if (blockTags.has(name)) {
+      const kind = blockKind(name, attrs.style ?? '')
+      if (kind === 'skip') {
+        skipDepth = 1
+        return
+      }
+      // Anything before the first <c> in a book is front matter.
+      if (!chapter) {
+        skipDepth = 1
+        return
+      }
+      if (block) throw new Error(`${where()}: <${name}> nested inside another block`)
+      block = { k: kind, c: [] }
+      return
+    }
+
+    switch (name) {
+      case 'v': {
+        if (!/^\d+$/.test(attrs.id!)) {
+          throw new Error(`${where()}: verse range or unusual verse id "${attrs.id}" is not supported`)
+        }
+        if (!block) throw new Error(`${where()}: verse ${attrs.id} outside a block`)
+        lastVerse = Number(attrs.id)
+        block.c.push({ v: lastVerse })
+        inVerse = true
+        return
+      }
+      case 've':
+        inVerse = false
+        return
+      case 'add':
+      case 'tl':
+        italic++
+        return
+      case 'wj':
+        wj++
+        return
+      default:
+        if (transparentTags.has(name)) return
+        throw new Error(`${where()}: unknown element <${name}>`)
+    }
+  }
+
+  parser.onclosetag = (name) => {
+    if (name === 'book') {
+      if (bookId) result.books.set(bookId, chapters)
+      bookId = null
+      return
+    }
+    if (!bookId) return
+    if (skipDepth > 0) {
+      skipDepth--
+      return
+    }
+    if (blockTags.has(name)) finishBlock()
+    else if (name === 'add' || name === 'tl') italic--
+    else if (name === 'wj') wj--
+  }
+
+  parser.ontext = (text) => {
+    if (bookId && skipDepth === 0) append(text)
+  }
+
+  parser.onerror = (error) => {
+    throw error
+  }
+
+  parser.write(xml).close()
+  return result
+}
