@@ -1,0 +1,31 @@
+[
+  {
+    "id": "kjv",
+    "abbreviation": "KJV",
+    "name": "King James Version",
+    "language": "en",
+    "file": "kjv/eng-kjv_usfx.xml.gz",
+    "license": "Public Domain",
+    "licenseNote": "Standard text of 1769. Public domain worldwide except that in the United Kingdom the Crown holds letters patent over printing it (Cambridge University Press, Oxford University Press and Collins). See kjv/copr.htm.",
+    "source": {
+      "name": "eBible.org (eng-kjv)",
+      "url": "https://ebible.org/Scriptures/eng-kjv_usfx.zip",
+      "date": "2026-11-15"
+    }
+  },
+  {
+    "id": "web",
+    "abbreviation": "WEB",
+    "name": "World English Bible",
+    "language": "en",
+    "file": "web/engwebp_usfx.xml.gz",
+    "allowEmptyVerses": true,
+    "license": "Public Domain",
+    "licenseNote": "Public domain. The name \"World English Bible\" is a trademark of eBible.org: do not change the words and still call it WEB. Footnotes, cross references and Strong's numbers are omitted, the wording is unchanged. See web/copr.htm.",
+    "source": {
+      "name": "eBible.org (engwebp)",
+      "url": "https://ebible.org/Scriptures/engwebp_usfx.zip",
+      "date": "2026-12-07"
+    }
+  }
+]
