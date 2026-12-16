@@ -1,3 +1,5 @@
+import { PageTitle } from '../../components/page-title'
+
 export function ReaderPage() {
-  return <h1 className="page-title">Read</h1>
+  return <PageTitle>Read</PageTitle>
 }

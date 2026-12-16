@@ -7,7 +7,6 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router'
-import './app-shell.css'
 
 type NavItem = {
   to: string
@@ -25,32 +24,47 @@ const navItems: NavItem[] = [
   { to: '/you', label: 'You', icon: User, atEnd: true },
 ]
 
+/*
+ * Phone: bottom tab bar.
+ * md (tablet): icon rail on the inline-start side.
+ * lg (desktop): full sidebar with labels and brand.
+ */
 export function AppShell() {
   return (
-    <div className="app-shell">
-      <a className="skip-link" href="#main">
+    <div className="grid min-h-dvh grid-cols-[minmax(0,1fr)] grid-rows-[1fr_auto] md:grid-cols-[4.5rem_minmax(0,1fr)] md:grid-rows-1 lg:grid-cols-[12.5rem_minmax(0,1fr)]">
+      <a
+        className="sr-only focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:z-10 focus:rounded-sm focus:bg-accent focus:px-4 focus:py-2 focus:text-on-accent"
+        href="#main"
+      >
         Skip to content
       </a>
 
-      <nav className="app-nav" aria-label="Primary">
-        <div className="app-nav-brand">
-          <BookOpen className="app-nav-icon" aria-hidden="true" />
-          <span className="app-nav-brand-name">Selah</span>
+      <nav
+        aria-label="Primary"
+        className="sticky bottom-0 row-start-2 border-t border-line bg-canvas px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:top-0 md:bottom-auto md:col-start-1 md:row-start-1 md:flex md:h-dvh md:flex-col md:items-center md:gap-6 md:border-t-0 md:border-e md:py-6 lg:items-stretch lg:px-3"
+      >
+        <div className="hidden items-center gap-2 text-lg font-semibold text-accent md:flex lg:px-3">
+          <BookOpen className="size-6 flex-none" strokeWidth={1.75} aria-hidden="true" />
+          <span className="sr-only lg:not-sr-only">Selah</span>
         </div>
 
-        <ul className="app-nav-list">
+        <ul className="grid grid-cols-5 gap-1 md:flex md:w-full md:flex-1 md:flex-col md:gap-2">
           {navItems.map(({ to, label, icon: Icon, atEnd }) => (
-            <li key={to} className={atEnd ? 'app-nav-item-end' : undefined}>
-              <NavLink to={to} end={to === '/'} className="app-nav-link">
-                <Icon className="app-nav-icon" aria-hidden="true" />
-                <span className="app-nav-label">{label}</span>
+            <li key={to} className={atEnd ? 'md:mt-auto' : undefined}>
+              <NavLink
+                to={to}
+                end={to === '/'}
+                className="flex min-h-11 flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-xs font-medium text-ink-muted not-aria-[current=page]:hover:bg-surface aria-[current=page]:bg-accent-tint aria-[current=page]:font-bold aria-[current=page]:text-accent md:mx-auto md:size-11 md:flex-row md:rounded-md md:p-0 md:aria-[current=page]:bg-accent md:aria-[current=page]:text-on-accent lg:mx-0 lg:w-auto lg:justify-start lg:gap-3 lg:px-3 lg:text-base"
+              >
+                <Icon className="size-6 flex-none" strokeWidth={1.75} aria-hidden="true" />
+                <span className="md:sr-only lg:not-sr-only">{label}</span>
               </NavLink>
             </li>
           ))}
         </ul>
       </nav>
 
-      <main id="main" className="app-main">
+      <main id="main" className="row-start-1 min-w-0 p-6 md:col-start-2 md:p-8">
         <Outlet />
       </main>
     </div>

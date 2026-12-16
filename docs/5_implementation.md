@@ -121,6 +121,11 @@ Reference parser for `John 3:16`, `John 3`, `Genesis`, and a small full-text ind
 
 Every user record gets `id` (UUID), `updatedAt`, `deletedAt` (soft delete), so last-write-wins sync can be added later without migrating.
 
+### D7. Styling: Tailwind CSS v4
+
+Tailwind with the Vite plugin. Design tokens live in `@theme` in `src/styles/index.css` and become utilities (`bg-canvas`, `text-accent`, `text-title`, `rounded-lg`).
+Tailwind is web-only: the later Expo app reuses the token **values**, not the CSS.
+
 ---
 
 # 4. Known Risks
@@ -152,15 +157,15 @@ Each step ends with a **Done when** check. Do them in order.
 
 ## Step 1 — App foundation  (built, visual check pending)
 
-* [x] Design tokens as CSS variables (color, spacing, radius, type scale), light theme first (`src/styles/tokens.css`)
+* [x] Tailwind CSS v4 (`@tailwindcss/vite`) with design tokens in `@theme` (color, radius, type, breakpoints), light theme first (`src/styles/index.css`)
 * [x] Load DM Sans, self-hosted through `@fontsource-variable/dm-sans` (latin + latin-ext only, so it works offline)
 * [x] Add a router (React Router)
 * [x] Folder structure (folders are added as each step needs them):
 
 ```text
 apps/web/src/
-├── app/            # app.tsx (routes), app-shell.tsx/.css (navigation + layout)
-├── components/     # shared UI (Button, Chip, Sheet, Card), added when needed
+├── app/            # app.tsx (routes), app-shell.tsx (navigation + layout)
+├── components/     # shared UI: page-title.tsx now; Button, Chip, Sheet, Card later
 ├── features/
 │   ├── today/
 │   ├── reader/
@@ -169,16 +174,16 @@ apps/web/src/
 │   └── you/        # downloads, storage, preferences
 │   # added later: bible/ (data access), download/ (first-run flow)
 ├── db/             # Dexie schema, repositories (step 3)
-└── styles/         # index.css (layer order), tokens.css, base.css
+└── styles/         # index.css (Tailwind import, @theme tokens, base styles)
 ```
 
-* [x] Responsive navigation: bottom tabs (phone) → icon rail (from 48em) → sidebar with brand (from 70em)
+* [x] Responsive navigation: bottom tabs (phone) → icon rail (`md`, 48rem) → sidebar with brand (`lg`, 70rem)
 * [x] Placeholder screens: Today, Read, Search, Saved, You
 
 Notes:
 
 * The tabs are **Today, Read, Search, Saved, You**. The design's Plans tab is left out (reading plans are not in the MVP) and Saved from the desktop design takes its place on phone, so all sizes share one list.
-* CSS uses cascade layers (`base`, `theme`, `components`), logical properties, and `em` breakpoints so they follow the user's text size. The page opts into OS text scaling with `<meta name="text-scale">` where supported.
+* Navigation state uses `aria-current="page"` (set by React Router) as the styling hook, so the active tab is also exposed to screen readers. The page opts into OS text scaling with `<meta name="text-scale">` where supported, and the root font size is left alone.
 * Colors are estimated from the screenshots. Replace with exact values if you have the source design.
 * Dark theme tokens come with the reader preferences in step 6.
 

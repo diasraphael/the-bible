@@ -1,3 +1,5 @@
+import { PageTitle } from '../../components/page-title'
+
 export function SearchPage() {
-  return <h1 className="page-title">Search</h1>
+  return <PageTitle>Search</PageTitle>
 }

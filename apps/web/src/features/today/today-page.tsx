@@ -1,3 +1,5 @@
+import { PageTitle } from '../../components/page-title'
+
 export function TodayPage() {
-  return <h1 className="page-title">Today</h1>
+  return <PageTitle>Today</PageTitle>
 }
