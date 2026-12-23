@@ -3,7 +3,7 @@
 /*
  * Design tokens, from the "Bible App Design" canvas.
  * Light mode is the design's "light" theme (cream, not its white option); dark mode is its
- * "midnight" theme and follows the device setting. Each token becomes a utility:
+ * "midnight" theme. The You tab chooses System, Light or Dark (src/features/theme). Each token becomes a utility:
  * --color-canvas -> bg-canvas, --text-title -> text-title, ...
  */
 @theme {
@@ -33,23 +33,25 @@
 
 @layer base {
   :root {
-    color-scheme: light dark;
+    color-scheme: light;
   }
 
-  /* Midnight. Utilities read these variables, so overriding them switches every color. */
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --color-canvas: #0f1420;
-      --color-surface: #18202f;
-      --color-line: #2a3447;
-      --color-ink: #eef0f5;
-      --color-ink-muted: #a9b2c6;
-      --color-accent: #f0c27a;
-      --color-accent-hover: #f5d49b;
-      --color-accent-tint: #2b3248;
-      --color-on-accent: #2a1d05;
-      --color-label: #f0c27a;
-    }
+  /*
+   * Midnight. Set by the theme setting (System, Light, Dark) as data-theme on <html>.
+   * Utilities read these variables, so overriding them switches every color.
+   */
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+    --color-canvas: #0f1420;
+    --color-surface: #18202f;
+    --color-line: #2a3447;
+    --color-ink: #eef0f5;
+    --color-ink-muted: #a9b2c6;
+    --color-accent: #f0c27a;
+    --color-accent-hover: #f5d49b;
+    --color-accent-tint: #2b3248;
+    --color-on-accent: #2a1d05;
+    --color-label: #f0c27a;
   }
 
   body {

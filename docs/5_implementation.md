@@ -42,7 +42,7 @@ Screens are in `docs/design/`.
 
 ### Design tokens (from the "Bible App Design" canvas)
 
-Light mode uses the design's **light** (cream) theme, not its white option. Dark mode uses its **midnight** theme and follows the device setting.
+Light mode uses the design's **light** (cream) theme, not its white option. Dark mode uses its **midnight** theme. The You tab has a **Theme** setting: System (follows the device, the default), Light or Dark. It is kept in `localStorage` rather than the database so it applies before the first paint, without a flash (`src/features/theme/`).
 
 | Token            | Light                   | Dark (midnight)         |
 | ---------------- | ----------------------- | ----------------------- |
