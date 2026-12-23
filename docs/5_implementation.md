@@ -367,13 +367,17 @@ Follows the design's "Native · Today" screen: date, Today title, a settings but
 
 ---
 
-## Step 8 — Search
+## Step 8 — Search  (built, browser check pending)
 
-* [ ] Reference parser (`John 3:16`, `John 3`, `jn 3`, `Genesis`), invalid-reference message
-* [ ] Reference results open the reader at that verse
-* [ ] Full-text index built after download (or lazily on first search), stored locally
-* [ ] Search within the selected translation, results show book/chapter/verse snippet
-* [ ] No-results state
+The Search tab is the design's "Find a passage": one box for references and words; with nothing typed it shows the Old / New Testament book list (shared with the reader's picker, `src/features/reader/book-list.tsx`). The query is in the URL (`/search?q=love`), so Back returns to the results.
+
+* [x] Reference parser (`src/features/search/reference.ts`): `John 3:16`, `John 3`, `jn 3`, `Genesis`, `Ps 23`, `1 Cor 13:4`, `I John 4.8`, `Matt. 5:9`, `John 3:16-18` (opens at 16). Full names, USFM ids, common short forms and unambiguous prefixes. Invalid references explain themselves: "John has 21 chapters.", "John 3 has 36 verses."
+* [x] A reference shows a "Go to" card (with the verse text for a verse) that opens the reader at that verse
+* [x] Full-text search **without a library or stored index** (decision D5): the translation's 31,000 verses are read from IndexedDB once per session, split into words and kept in memory (`searchable.ts`); each search scans them (about 10-25 ms for the whole KJV). Simpler than MiniSearch / FlexSearch and nothing to keep in step with downloads
+* [x] Matching: every word must appear, in any order; a word matches words starting with it ("love" finds loved, loveth, lovest, not glove); case and punctuation ignored. Results in Bible order, with matches highlighted; 50 at a time with "Show more"
+* [x] Searches the translation the user reads, with a KJV / WEB switch when both are downloaded
+* [x] No-results state ("No verses in KJV contain …. Check the spelling, or try fewer words.")
+* [x] Tests: reference parsing, matching and highlighting, Bible order from the database, and the whole KJV ("love" 442 verses, "love God" 92)
 
 **Done when:** searching `love`, `love God`, `John 3:16`, `Genesis` works with airplane mode on.
 
