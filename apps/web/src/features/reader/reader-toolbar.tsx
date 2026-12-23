@@ -1,4 +1,4 @@
-import { Check, ChevronDown, Minus, Plus } from 'lucide-react'
+import { Check, ChevronDown, Columns2, Minus, Plus } from 'lucide-react'
 import { useRef } from 'react'
 import { Link } from 'react-router'
 import type { TranslationRecord } from '../../db/database'
@@ -12,11 +12,14 @@ export function ReaderToolbar({
   translation,
   installed,
   onOpenPicker,
+  compare,
 }: {
   current: ChapterRef
   translation: TranslationRecord
   installed: TranslationRecord[]
   onOpenPicker: () => void
+  /** Offered only when another translation is downloaded. `partner` is set while comparing. */
+  compare?: { partner: TranslationRecord | undefined; onToggle: () => void }
 }) {
   return (
     <header className="sticky top-0 z-10 flex items-center gap-1 border-b border-line bg-canvas py-2.5 ps-4 pe-3 md:py-3">
@@ -31,6 +34,17 @@ export function ReaderToolbar({
         <ChevronDown className="size-4 flex-none" strokeWidth={2.25} aria-hidden="true" />
       </button>
       <TranslationMenu current={current} translation={translation} installed={installed} />
+      {compare && (
+        <button
+          type="button"
+          onClick={compare.onToggle}
+          aria-pressed={Boolean(compare.partner)}
+          aria-label={compare.partner ? `Compare translations, on: ${translation.abbreviation} and ${compare.partner.abbreviation}` : 'Compare translations'}
+          className="flex size-11 flex-none items-center justify-center rounded-full text-ink-muted hover:bg-surface hover:text-ink aria-pressed:bg-accent-tint aria-pressed:text-accent"
+        >
+          <Columns2 className="size-4.5" strokeWidth={1.75} aria-hidden="true" />
+        </button>
+      )}
       <span className="flex-1" />
       <TextPanel />
     </header>

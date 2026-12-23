@@ -1,20 +1,10 @@
 import { Bookmark, MessageSquare } from 'lucide-react'
-import { useMemo, type MouseEvent } from 'react'
-import type { HighlightColor } from '../../db/database'
+import { useMemo } from 'react'
 import type { Block, BlockKind, Inline, TextRun } from '../bible/types'
-import { highlightStyles } from './highlight-colors'
 import { versePartsOf, type VersePart } from './verse-parts'
+import { verseTapHandler, verseTextClasses, type VerseMarks, type VerseSelection } from './verse-select'
 
-/** What the user has added to a verse. */
-export type VerseMarks = { highlight?: HighlightColor; bookmarked?: boolean; note?: boolean }
-
-type Props = {
-  blocks: Block[]
-  marks?: ReadonlyMap<number, VerseMarks>
-  selected?: number | null
-  /** Tap (or Enter on a verse number) selects a verse; on the selected verse, clears it. */
-  onSelectVerse?: (verse: number | null) => void
-}
+type Props = VerseSelection & { blocks: Block[] }
 
 /**
  * Renders a chapter's blocks. Text sizes are in `em`, so the reader's text size setting
@@ -25,16 +15,7 @@ type Props = {
  */
 export function ChapterText({ blocks, marks, selected = null, onSelectVerse }: Props) {
   const parts = useMemo(() => versePartsOf(blocks), [blocks])
-
-  function onClick(event: MouseEvent<HTMLDivElement>) {
-    const target = (event.target as Element).closest<HTMLElement>('[data-verse]')
-    if (!target || !onSelectVerse) return
-    // Selecting words to copy them is not a tap on the verse.
-    const selection = window.getSelection()
-    if (selection && !selection.isCollapsed && !target.matches('button')) return
-    const verse = Number(target.dataset.verse)
-    onSelectVerse(verse === selected ? null : verse)
-  }
+  const onClick = verseTapHandler(selected, onSelectVerse)
 
   return (
     // Keyboard users select a verse with its number, which is a button; this adds tapping the text.
@@ -94,14 +75,8 @@ function VerseParts({ parts, marks, selected }: { parts: VersePart[]; marks?: Re
       return <VerseNumber key={index} verse={part.verse} marks={marks?.get(part.verse)} selected={part.verse === selected} />
     }
     if (part.verse === null) return <Runs key={index} items={part.items} />
-    const highlight = marks?.get(part.verse)?.highlight
-    const classes = [
-      'cursor-pointer rounded-[0.25em] py-[0.15em] box-decoration-clone',
-      highlight ? highlightStyles[highlight].text : '',
-      part.verse === selected ? 'underline decoration-ink-muted decoration-dotted decoration-[0.08em] underline-offset-[0.3em]' : '',
-    ]
     return (
-      <span key={index} data-verse={part.verse} className={classes.join(' ')}>
+      <span key={index} data-verse={part.verse} className={verseTextClasses(marks?.get(part.verse), part.verse === selected)}>
         <Runs items={part.items} />
       </span>
     )
@@ -109,7 +84,7 @@ function VerseParts({ parts, marks, selected }: { parts: VersePart[]; marks?: Re
 }
 
 /** The verse number, which is also the keyboard way to open the verse's actions. */
-function VerseNumber({ verse, marks, selected }: { verse: number; marks?: VerseMarks; selected: boolean }) {
+export function VerseNumber({ verse, marks, selected }: { verse: number; marks?: VerseMarks; selected: boolean }) {
   return (
     <sup id={`v${verse}`} className="me-[0.3em] ms-[0.15em] scroll-mt-24 align-[0.45em] text-[0.6em] font-semibold text-ink-muted first:ms-0">
       <button

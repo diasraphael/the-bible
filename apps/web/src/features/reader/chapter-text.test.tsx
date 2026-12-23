@@ -1,7 +1,8 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import type { Block } from '../bible/types'
-import { ChapterText, type VerseMarks } from './chapter-text'
+import { ChapterText } from './chapter-text'
+import type { VerseMarks } from './verse-select'
 
 const psalm: Block[] = [
   { k: 'q1', c: [{ v: 1 }, 'The LORD is my shepherd;'] },

@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, Navigate, useLocation, useParams } from 'react-router'
-import { getChapter, listTranslations } from '../../db/bible-store'
+import { getChapter, getChapterVerses, listTranslations } from '../../db/bible-store'
 import {
   getChapterBookmarks,
   getChapterHighlights,
@@ -12,11 +12,14 @@ import {
 import { chapterTitle, getBook, parseChapterRef, readerPath, type ChapterRef } from '../bible/navigation'
 import { BookPicker } from './book-picker'
 import { ChapterPager } from './chapter-pager'
-import { ChapterText, type VerseMarks } from './chapter-text'
-import { scrollToVerse, useReadingPosition } from './reading-position'
+import { ChapterText } from './chapter-text'
+import { comparePartner, compareRows, setCompareWith, useCompareWith } from './compare'
+import { CompareText } from './compare-text'
+import { scrollToVerse, useReadingPosition, verseAtReadingLine } from './reading-position'
 import { ReaderToolbar } from './reader-toolbar'
 import { useTextSize } from './text-size'
 import { VerseActions } from './verse-actions'
+import type { VerseMarks } from './verse-select'
 
 const genesis1: ChapterRef = { bookId: 'GEN', chapter: 1 }
 
@@ -50,22 +53,48 @@ export function ReaderPage() {
   const [pickerOpen, setPickerOpen] = useState(false)
 
   const translation = installed?.find((t) => t.id === translationId)
+  const compareChoice = useCompareWith()
+  const partner = translation && installed ? comparePartner(compareChoice, translation, installed) : undefined
+  const partnerId = partner?.id
+  // Compare mode: both translations' verses of this chapter, side by side by verse number.
+  const rows = useLiveQuery(async () => {
+    if (!partnerId || !bookId || !chapterNumber) return null
+    const [main, other] = await Promise.all([
+      getChapterVerses(translationId, bookId, chapterNumber),
+      getChapterVerses(partnerId, bookId, chapterNumber),
+    ])
+    return { key: `${translationId}/${partnerId}/${bookId}/${chapterNumber}`, rows: compareRows(main, other) }
+  }, [translationId, partnerId, bookId, chapterNumber])
+  const compareKey = partnerId ? `${translationId}/${partnerId}/${bookId}/${chapterNumber}` : null
+  const compareRowsReady = compareKey && rows?.key === compareKey ? rows.rows : null
   const title = ref ? chapterTitle(ref) : null
 
   const { hash } = useLocation()
   const targetVerse = Number(/^#v(\d+)$/.exec(hash)?.[1]) || null
   const textRef = useRef<HTMLDivElement>(null)
   // Set once the chapter's text is on screen, so positioning runs once per chapter (and per #vN).
-  const shown = chapter && translation ? `${translationId}/${bookId}/${chapterNumber}` : null
+  const shown =
+    chapter && translation && (!partnerId || compareRowsReady) ? `${translationId}/${bookId}/${chapterNumber}` : null
+  const layout = partnerId ?? 'single'
+  // The verse being read when compare mode is switched, to stay on it in the new layout.
+  const keepVerse = useRef<number | null>(null)
 
   // Open a chapter at the top, or at the verse in the URL (`#v4`, used by Continue reading),
-  // and make that the place to continue reading from.
+  // and make that the place to continue reading from. After switching compare, stay on the verse.
   useEffect(() => {
     if (!shown || !bookId || !chapterNumber) return
-    const verse = targetVerse && scrollToVerse(targetVerse) ? targetVerse : 1
+    const wanted = keepVerse.current ?? targetVerse
+    keepVerse.current = null
+    const verse = wanted && scrollToVerse(wanted) ? wanted : 1
     if (verse === 1) window.scrollTo(0, 0)
     void saveReadingProgress(translationId, { bookId, chapter: chapterNumber, verse })
-  }, [shown, targetVerse, translationId, bookId, chapterNumber])
+  }, [shown, layout, targetVerse, translationId, bookId, chapterNumber])
+
+  const others = installed?.filter((t) => t.id !== translationId) ?? []
+  const toggleCompare = () => {
+    keepVerse.current = textRef.current ? verseAtReadingLine(textRef.current) : null
+    setCompareWith(partner ? null : (others[0]?.id ?? null))
+  }
 
   // Highlights, bookmarks and notes of this chapter, by verse.
   const marks = useLiveQuery(async () => {
@@ -126,7 +155,13 @@ export function ReaderPage() {
   return (
     // On desktop the verse actions panel takes the right side, so the page makes room for it.
     <div className={selectedVerse ? 'lg:pe-[21.25rem]' : undefined}>
-      <ReaderToolbar current={ref} translation={translation} installed={installed} onOpenPicker={() => setPickerOpen(true)} />
+      <ReaderToolbar
+        current={ref}
+        translation={translation}
+        installed={installed}
+        onOpenPicker={() => setPickerOpen(true)}
+        compare={others.length ? { partner, onToggle: toggleCompare } : undefined}
+      />
       <article
         className={`mx-auto w-full max-w-[42.5rem] px-7 pt-10 md:px-10 md:pt-12 ${selectedVerse ? 'pb-[24rem] lg:pb-12' : 'pb-12'}`}
         aria-labelledby="chapter-title"
@@ -139,7 +174,20 @@ export function ReaderPage() {
           {chapter === undefined ? null : chapter === null ? (
             <p className="text-ink-muted">This chapter could not be loaded. Try removing and downloading the translation again from You.</p>
           ) : (
-            <ChapterText blocks={chapter.blocks} marks={marks} selected={selectedVerse} onSelectVerse={selectVerse} />
+            partner ? (
+              compareRowsReady && (
+                <CompareText
+                  rows={compareRowsReady}
+                  mainLabel={translation.abbreviation}
+                  otherLabel={partner.abbreviation}
+                  marks={marks}
+                  selected={selectedVerse}
+                  onSelectVerse={selectVerse}
+                />
+              )
+            ) : (
+              <ChapterText blocks={chapter.blocks} marks={marks} selected={selectedVerse} onSelectVerse={selectVerse} />
+            )
           )}
         </div>
         <ChapterPager current={ref} translationId={translationId} onOpenPicker={() => setPickerOpen(true)} />

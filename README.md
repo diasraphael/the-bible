@@ -3,9 +3,9 @@
 A simple Bible app that works offline. Download a translation once, then read it
 without internet. v1 is an installable web app (PWA); iOS and Android come later.
 
-**Status:** steps 1-9 of the
-[implementation plan](docs/5_implementation.md) are built. Next: compare
-translations.
+**Status:** steps 1-10 of the
+[implementation plan](docs/5_implementation.md) are built. Next: polish and
+release.
 
 ## Features so far
 
@@ -24,6 +24,8 @@ translations.
 - **Verse actions:** tap a verse to highlight it (four colors), copy or
   share it with its reference, save it, or write a note. Bottom sheet on
   phones, side panel on desktop.
+- **Compare translations:** with KJV and WEB both downloaded, show each verse
+  in both, one under the other.
 - **Saved:** bookmarks, highlights and notes in one place, each opening its
   verse.
 - **Remembers your place:** Read reopens the last chapter and verse you read.

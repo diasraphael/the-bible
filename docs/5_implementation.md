@@ -400,11 +400,16 @@ Highlights, bookmarks and notes belong to a verse, not a translation (`VerseRef`
 
 ---
 
-## Step 10 — Compare translations
+## Step 10 — Compare translations  (built, browser check pending)
 
-* [ ] Download WEB as a second translation
-* [ ] Compare mode in the reader: stacked KJV / WEB per verse as in the design
-* [ ] Only offered when 2+ translations are downloaded
+* [x] Download WEB as a second translation (already possible from the You tab since step 4)
+* [x] Compare mode in the reader: each verse in the translation being read, with the other under it, labelled KJV / WEB as in the design (`src/features/reader/compare-text.tsx`). Tapping either line opens the verse actions; highlights, bookmarks and notes show on the first line
+* [x] Only offered when 2+ translations are downloaded: the compare button (two columns) appears in the reader bar next to the translation
+* [x] The choice is kept in localStorage (`compare.ts`) and follows a translation switch (reading WEB compares with KJV). Switching compare on or off stays on the verse being read
+* [x] Verses are paired by number; the one difference between KJV and WEB (the doxology at Romans 16:25-27 in KJV is 14:24-26 in WEB) shows "Not in … at this verse number" on the empty side
+* [x] Tests: choosing the partner translation, pairing verses, compare markup
+
+**Done when:** with KJV and WEB downloaded, compare shows both per verse offline; with one, the button is not shown.
 
 ---
 
