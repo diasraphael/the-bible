@@ -1,23 +1,67 @@
 # The Bible
 
-A simple Bible app for Web, iOS and Android. Read Scripture, search it, save
-bookmarks, highlights and notes, and read downloaded translations offline.
+A simple Bible app that works offline. Download a translation once, then read it
+without internet. v1 is an installable web app (PWA); iOS and Android come later.
 
-**Status: planning.** Only a minimal Vite + React web shell exists
-(`apps/web`). See
-[docs/1_product-requirements.md](docs/1_product-requirements.md) for the scope,
-stack decisions, roadmap and current task list.
+**Status:** steps 1-4 and 6 of the
+[implementation plan](docs/5_implementation.md) are built. Next: offline app
+shell (step 5), Today, search, highlights / bookmarks / notes.
+
+## Features so far
+
+- **First-run download:** choose KJV or WEB, see a progress bar in MB, cancel or
+  retry. The file is checked book by book before anything is saved.
+- **Reader:** chapters with paragraphs, indented poetry, headings and psalm
+  titles; "Find a passage" book and chapter picker; previous / next across
+  books; switch translation; adjustable text size.
+- **Themes:** light (cream) and dark (midnight), or follow the device.
+- **Manage Bibles:** the You tab lists downloaded translations, their size,
+  and lets you remove one or download another.
+- **Remembers your place:** Read reopens the last chapter you read.
+
+## Tech worth knowing
+
+| What | Used for |
+| ---- | -------- |
+| **Vite + React 19 + TypeScript** | The web app (`apps/web`) |
+| **Tailwind CSS v4** | Styling. Design tokens live in `@theme` (`src/styles/index.css`); dark mode overrides the same variables |
+| **React Router** | Pages and reader URLs such as `/read/kjv/jhn/3` |
+| **Dexie (IndexedDB)** | The on-device database: Bible text, reading position, highlights, bookmarks, notes (`src/db/`). User records are sync-ready (UUID, `updatedAt`, soft delete) |
+| **dexie-react-hooks** | `useLiveQuery`: screens update by themselves when the database changes |
+| **USFX → JSON pipeline** | `npm run build:bibles` converts the public-domain eBible.org sources in `data/sources/` into one JSON file per translation plus a manifest, and fails the build on missing books, chapters or verses (`apps/web/scripts/`) |
+| **Streamed download** | `fetch` + `ReadableStream` for byte-level progress; the whole translation is validated, then stored in one transaction, so an interrupted download leaves nothing behind |
+| **Vitest + fake-indexeddb** | Tests, including the database in Node |
+| **oxlint** | Linting |
+
+Translations: **KJV** and **WEB** (World English Bible Classic, the "Yahweh"
+edition), both public domain.
+
+## Run it
+
+```sh
+cd apps/web
+npm install
+npm run dev      # builds the Bible files, then starts Vite on http://localhost:5173
+npm test
+npm run build
+```
+
+## Docs
+
+[Requirements](docs/1_product-requirements.md) ·
+[Architecture](docs/2_architecture.md) ·
+[Database](docs/3_database_design.md) ·
+[API](docs/4_api_design.md) ·
+[Implementation plan](docs/5_implementation.md)
 
 ## Local setup
 
 The [dotfiles](https://github.com/diasraphael/dotfiles) repository installs the
 development environment: Homebrew, `git`, `gh`, Cursor, and Node via NVM.
 
+### GitHub CLI
 
-## to create PR with gh
-
-gh pr create --title "Add initial readme"
-
-## to merge and delete branch
-
-gh pr merge 3 --merge --delete-branch
+```sh
+gh pr create --title "Add initial readme"   # create a PR
+gh pr merge 3 --merge --delete-branch       # merge and delete the branch
+```
