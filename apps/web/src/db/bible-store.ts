@@ -75,3 +75,8 @@ export function getChapterVerses(translationId: string, bookId: BookId, chapter:
 export function getVerse(translationId: string, ref: VerseRef): Promise<VerseRecord | undefined> {
   return db.verses.get([translationId, ref.bookId, ref.chapter, ref.verse])
 }
+
+/** Several verses at once, in the order asked for (undefined where a verse is missing). */
+export function getVerses(translationId: string, refs: VerseRef[]): Promise<(VerseRecord | undefined)[]> {
+  return db.verses.bulkGet(refs.map((ref) => [translationId, ref.bookId, ref.chapter, ref.verse] as const))
+}

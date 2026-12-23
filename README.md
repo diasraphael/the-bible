@@ -3,9 +3,9 @@
 A simple Bible app that works offline. Download a translation once, then read it
 without internet. v1 is an installable web app (PWA); iOS and Android come later.
 
-**Status:** steps 1-8 of the
-[implementation plan](docs/5_implementation.md) are built. Next: highlights,
-bookmarks and notes.
+**Status:** steps 1-9 of the
+[implementation plan](docs/5_implementation.md) are built. Next: compare
+translations.
 
 ## Features so far
 
@@ -21,6 +21,11 @@ bookmarks and notes.
   day you can bookmark or share.
 - **Search:** references (`John 3:16`, `jn 3`, `Genesis`) jump to the
   passage; words (`love God`) list matching verses, offline.
+- **Verse actions:** tap a verse to highlight it (four colors), copy or
+  share it with its reference, save it, or write a note. Bottom sheet on
+  phones, side panel on desktop.
+- **Saved:** bookmarks, highlights and notes in one place, each opening its
+  verse.
 - **Remembers your place:** Read reopens the last chapter and verse you read.
 - **Works offline and installs like an app:** the app shell is cached by a
   service worker; an offline label, an update prompt and an "Add to Home

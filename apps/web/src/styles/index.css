@@ -19,6 +19,18 @@
   --color-accent-tint: #ebddc9;
   --color-on-accent: #fff;
   --color-label: #8a5a0b;
+  /* Raised panels such as the verse actions sheet */
+  --color-sheet: #fff;
+
+  /* Verse highlights (behind text) and the edge of their swatches */
+  --color-hl-yellow: #f6e7b8;
+  --color-hl-yellow-edge: #e2cf95;
+  --color-hl-green: #cfe6cd;
+  --color-hl-green-edge: #b8cfb5;
+  --color-hl-blue: #cde1f5;
+  --color-hl-blue-edge: #b2c9e2;
+  --color-hl-pink: #f5cfd3;
+  --color-hl-pink-edge: #e0b6bb;
 
   --radius-sm: 0.5rem;
   --radius-md: 0.75rem;
@@ -52,6 +64,17 @@
     --color-accent-tint: #2b3248;
     --color-on-accent: #2a1d05;
     --color-label: #f0c27a;
+    --color-sheet: #1f2838;
+
+    /* Darker, muted highlights, so light text stays readable on them */
+    --color-hl-yellow: #4d4325;
+    --color-hl-yellow-edge: #6e6036;
+    --color-hl-green: #2d4634;
+    --color-hl-green-edge: #44634c;
+    --color-hl-blue: #26405c;
+    --color-hl-blue-edge: #3a5a7d;
+    --color-hl-pink: #4f2e38;
+    --color-hl-pink-edge: #6f4552;
   }
 
   body {

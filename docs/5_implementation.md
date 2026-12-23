@@ -383,14 +383,18 @@ The Search tab is the design's "Find a passage": one box for references and word
 
 ---
 
-## Step 9 — Highlights, bookmarks, notes
+## Step 9 — Highlights, bookmarks, notes  (built, browser check pending)
 
-* [ ] Tap a verse to open the actions sheet (bottom sheet on phone, right panel on desktop)
-* [ ] Highlight: four colors + remove, one verse at a time
-* [ ] Copy (with reference), Share (Web Share API, fallback to copy)
-* [ ] Save (bookmark) toggle
-* [ ] Note editor, one note per verse
-* [ ] Library under "You" / "Saved": bookmarks, highlights, notes, each opens the verse
+Highlights, bookmarks and notes belong to a verse, not a translation (`VerseRef`), so they show in KJV and WEB alike.
+
+* [x] Tap a verse (or press its number, which is a button for keyboard users) to open the actions; tap it again, press Close or Escape to clear. Not modal: tapping another verse moves the selection. Bottom sheet on phone (the page scrolls the verse above it), panel on the right from `lg` with the verse text (`src/features/reader/verse-actions.tsx`)
+* [x] Each verse's text is split into runs tagged `data-verse` (`verse-parts.ts`), so a verse over several poetry lines highlights and selects as one
+* [x] Highlight: yellow, green, blue, pink + remove, one verse at a time. Dark mode uses darker, muted versions of the four colors (`--color-hl-*` in `index.css`)
+* [x] Copy with the reference (“…” John 3:16 (KJV)); Share uses the Web Share API and falls back to copy (`src/features/bible/share-verse.ts`, also used by Today)
+* [x] Save (bookmark) toggle; saved verses and verses with notes are marked next to the verse number
+* [x] Note editor, one note per verse; saving an empty note deletes it
+* [x] Saved tab (`/saved`): Bookmarks, Highlights, Notes, newest first, each showing the verse in the translation being read and opening it in the reader at that verse
+* [x] Tests: verse splitting, chapter markup (highlights over several lines, selection, marks), listing highlights and notes, reading several verses at once
 
 **Done when:** all of the above works offline and survives reload.
 

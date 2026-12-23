@@ -1,0 +1,275 @@
+import { useLiveQuery } from 'dexie-react-hooks'
+import { Bookmark, Check, Copy, MessageSquare, Share, X, type LucideIcon } from 'lucide-react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { getVerse } from '../../db/bible-store'
+import { highlightColors, type NoteRecord, type TranslationRecord, type VerseRef } from '../../db/database'
+import {
+  getBookmark,
+  getHighlight,
+  getNote,
+  removeBookmark,
+  removeHighlight,
+  saveBookmark,
+  saveHighlight,
+  saveNote,
+} from '../../db/user-store'
+import { verseTitle } from '../bible/navigation'
+import { copyText, shareText, verseMessage } from '../bible/share-verse'
+import { highlightStyles } from './highlight-colors'
+
+/** Matches the `lg` breakpoint, where the actions are a side panel instead of a bottom sheet. */
+const desktop = '(min-width: 70rem)'
+
+/**
+ * Actions for the selected verse: highlight, copy, share, save and a note.
+ * A bottom sheet on phones and a panel on the right on desktop. It is not modal: tapping
+ * another verse moves the selection, and Escape or Close clears it.
+ */
+export function VerseActions({ translation, verseRef, onClose }: { translation: TranslationRecord; verseRef: VerseRef; onClose: () => void }) {
+  const { bookId, chapter, verse } = verseRef
+  const data = useLiveQuery(async () => {
+    const ref = { bookId, chapter, verse }
+    const [text, highlight, bookmark, note] = await Promise.all([
+      getVerse(translation.id, ref),
+      getHighlight(ref),
+      getBookmark(ref),
+      getNote(ref),
+    ])
+    return { text: text?.text ?? '', highlight: highlight?.color, bookmarked: Boolean(bookmark), note, verse }
+  }, [translation.id, bookId, chapter, verse])
+
+  const panel = useRef<HTMLElement>(null)
+  const titleId = useId()
+  const [status, setStatus] = useState<{ verse: number; message: string } | null>(null)
+  const [noteOpenFor, setNoteOpenFor] = useState<number | null>(null)
+  const noteOpen = noteOpenFor === verse
+
+  // Escape closes, except while writing a note.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !(event.target as Element).matches('textarea')) onClose()
+    }
+    addEventListener('keydown', onKey)
+    return () => removeEventListener('keydown', onKey)
+  }, [onClose])
+
+  // Move focus into the panel for keyboard and screen reader users, and give it back on close.
+  useEffect(() => {
+    const before = document.activeElement as HTMLElement | null
+    panel.current?.focus({ preventScroll: true })
+    return () => {
+      if (before?.isConnected) before.focus({ preventScroll: true })
+    }
+  }, [])
+
+  // On phones, scroll the verse up if the sheet covers it.
+  useLayoutEffect(() => {
+    if (!panel.current || matchMedia(desktop).matches) return
+    const spans = document.querySelectorAll(`[data-verse="${verse}"]`)
+    const last = spans[spans.length - 1]
+    if (!last) return
+    const visibleBottom = panel.current.getBoundingClientRect().top - 16
+    const overlap = last.getBoundingClientRect().bottom - visibleBottom
+    if (overlap > 0) scrollBy({ top: overlap, behavior: 'smooth' })
+  }, [verse])
+
+  const reference = verseTitle(verseRef)
+  const say = (message: string) => setStatus({ verse, message })
+
+  async function copy() {
+    if (!data?.text) return
+    say((await copyText(verseMessage(data.text, verseRef, translation.abbreviation))) ? 'Copied' : "Couldn't copy")
+  }
+
+  async function share() {
+    if (!data?.text) return
+    const result = await shareText(verseMessage(data.text, verseRef, translation.abbreviation))
+    if (result === 'copied') say('Copied to share')
+    if (result === 'failed') say("Couldn't share")
+  }
+
+  function openNote() {
+    setNoteOpenFor(verse)
+    // The editor is in the panel already on desktop, and appears on phones; focus it either way.
+    requestAnimationFrame(() => panel.current?.querySelector('textarea')?.focus())
+  }
+
+  const ready = data?.verse === verse
+  return (
+    <section
+      ref={panel}
+      tabIndex={-1}
+      role="dialog"
+      aria-labelledby={titleId}
+      className="fixed inset-x-0 bottom-0 z-20 max-h-[85dvh] overflow-y-auto rounded-t-[1.625rem] bg-sheet px-5 pt-2.5 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-ink shadow-[0_-10px_32px_rgb(30_26_20/0.2)] outline-none lg:start-auto lg:top-0 lg:w-[21.25rem] lg:max-h-none lg:rounded-none lg:border-s lg:border-line lg:bg-canvas lg:px-6 lg:pt-6 lg:shadow-none"
+    >
+      <div className="mx-auto mb-1.5 h-1 w-10 rounded-full bg-line lg:hidden" aria-hidden="true" />
+
+      <div className="flex items-center justify-between">
+        <p className="hidden text-xs font-semibold tracking-widest text-label uppercase lg:block">Selected verse</p>
+        <div className="flex items-baseline gap-2 lg:hidden">
+          <h2 id={titleId} className="text-[1.0625rem] font-semibold">
+            {reference}
+          </h2>
+          <span className="text-sm text-ink-muted">{translation.abbreviation}</span>
+        </div>
+        <button type="button" onClick={onClose} aria-label="Close" className="-me-2.5 flex size-11 items-center justify-center rounded-full text-ink-muted hover:bg-surface">
+          <X className="size-5.5" strokeWidth={1.75} aria-hidden="true" />
+        </button>
+      </div>
+
+      {/* Desktop shows the verse itself; on phones it is right above the sheet. */}
+      <div className="mb-2 hidden lg:block">
+        <p className="text-xl font-medium" aria-hidden="true">
+          {reference} <span className="text-sm font-normal text-ink-muted">{translation.abbreviation}</span>
+        </p>
+        <p className="mt-2 leading-relaxed">{ready ? data.text : ''}</p>
+      </div>
+
+      <p className="mt-1.5 mb-2 text-[0.8125rem] font-semibold text-ink-muted lg:mt-5">Highlight</p>
+      <div className="flex gap-3" role="group" aria-label="Highlight">
+        {highlightColors.map((color) => {
+          const on = ready && data.highlight === color
+          return (
+            <button
+              key={color}
+              type="button"
+              aria-pressed={on}
+              aria-label={highlightStyles[color].name}
+              onClick={() => void saveHighlight(verseRef, color)}
+              className={`flex size-11 items-center justify-center rounded-full border text-accent aria-pressed:border-2 aria-pressed:border-accent ${highlightStyles[color].swatch}`}
+            >
+              {on && <Check className="size-4.5" strokeWidth={2.5} aria-hidden="true" />}
+            </button>
+          )
+        })}
+        <button
+          type="button"
+          aria-label="Remove highlight"
+          disabled={!ready || !data.highlight}
+          onClick={() => void removeHighlight(verseRef)}
+          className="flex size-11 items-center justify-center rounded-full border border-dashed border-ink-muted text-ink-muted disabled:opacity-40"
+        >
+          <X className="size-4.5" strokeWidth={1.75} aria-hidden="true" />
+        </button>
+      </div>
+
+      <div className="mt-4.5 grid grid-cols-4 gap-2">
+        <Action icon={Copy} onClick={() => void copy()}>
+          Copy
+        </Action>
+        <Action icon={MessageSquare} onClick={openNote} filled={ready && Boolean(data.note)}>
+          Note
+        </Action>
+        <Action icon={Share} onClick={() => void share()}>
+          Share
+        </Action>
+        <Action
+          icon={Bookmark}
+          pressed={ready && data.bookmarked}
+          filled={ready && data.bookmarked}
+          onClick={() => void (data?.bookmarked ? removeBookmark(verseRef) : saveBookmark(verseRef))}
+        >
+          {ready && data.bookmarked ? 'Saved' : 'Save'}
+        </Action>
+      </div>
+
+      <p role="status" className="mt-2 min-h-5 text-center text-sm text-ink-muted">
+        {status?.verse === verse ? status.message : ''}
+      </p>
+
+      {ready && (
+        <div className={noteOpen || data.note ? 'block' : 'hidden lg:block'}>
+          <NoteEditor key={`${bookId}.${chapter}.${verse}`} verseRef={verseRef} note={data.note} />
+        </div>
+      )}
+    </section>
+  )
+}
+
+function Action({
+  icon: Icon,
+  onClick,
+  pressed,
+  filled,
+  children,
+}: {
+  icon: LucideIcon
+  onClick: () => void
+  pressed?: boolean
+  filled?: boolean
+  children: ReactNode
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={pressed}
+      className="group flex flex-col items-center gap-2 text-[0.8125rem] font-medium"
+    >
+      <span className="flex size-14 items-center justify-center rounded-full bg-surface group-hover:bg-accent-tint group-aria-pressed:text-accent">
+        <Icon className="size-5.5" strokeWidth={1.75} fill={filled ? 'currentColor' : 'none'} aria-hidden="true" />
+      </span>
+      {children}
+    </button>
+  )
+}
+
+/** One note per verse. Saving an empty note deletes it. */
+function NoteEditor({ verseRef, note }: { verseRef: VerseRef; note: NoteRecord | undefined }) {
+  const [draft, setDraft] = useState(note?.body ?? '')
+  const [saved, setSaved] = useState(false)
+  const id = useId()
+  const changed = draft.trim() !== (note?.body ?? '').trim()
+
+  async function save() {
+    await saveNote(verseRef, draft)
+    setSaved(true)
+  }
+
+  return (
+    <div className="mt-2 border-t border-line pt-4">
+      <label htmlFor={id} className="text-[0.8125rem] font-semibold text-ink-muted">
+        My note
+      </label>
+      <textarea
+        id={id}
+        value={draft}
+        onChange={(event) => {
+          setDraft(event.target.value)
+          setSaved(false)
+        }}
+        rows={4}
+        placeholder="Write what this verse says to you…"
+        className="mt-2 block w-full resize-y rounded-md border border-line bg-canvas px-3.5 py-3 text-base leading-relaxed placeholder:text-ink-muted focus:border-accent focus:outline-none"
+      />
+      <div className="mt-3 flex items-center justify-end gap-2">
+        {saved && !changed && (
+          <span role="status" className="me-auto text-sm text-ink-muted">
+            {note ? 'Note saved' : 'Note deleted'}
+          </span>
+        )}
+        {note && (
+          <button
+            type="button"
+            onClick={() => {
+              setDraft('')
+              void saveNote(verseRef, '').then(() => setSaved(true))
+            }}
+            className="h-11 rounded-full px-4 text-sm font-semibold text-ink-muted hover:bg-surface"
+          >
+            Delete
+          </button>
+        )}
+        <button
+          type="button"
+          disabled={!changed}
+          onClick={() => void save()}
+          className="h-11 rounded-full bg-accent px-5 text-sm font-semibold text-on-accent hover:bg-accent-hover disabled:opacity-40"
+        >
+          Save note
+        </button>
+      </div>
+    </div>
+  )
+}

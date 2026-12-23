@@ -1,15 +1,22 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, Navigate, useLocation, useParams } from 'react-router'
 import { getChapter, listTranslations } from '../../db/bible-store'
-import { getLastReadingProgress, saveReadingProgress } from '../../db/user-store'
+import {
+  getChapterBookmarks,
+  getChapterHighlights,
+  getChapterNotes,
+  getLastReadingProgress,
+  saveReadingProgress,
+} from '../../db/user-store'
 import { chapterTitle, getBook, parseChapterRef, readerPath, type ChapterRef } from '../bible/navigation'
 import { BookPicker } from './book-picker'
 import { ChapterPager } from './chapter-pager'
-import { ChapterText } from './chapter-text'
+import { ChapterText, type VerseMarks } from './chapter-text'
 import { scrollToVerse, useReadingPosition } from './reading-position'
 import { ReaderToolbar } from './reader-toolbar'
 import { useTextSize } from './text-size'
+import { VerseActions } from './verse-actions'
 
 const genesis1: ChapterRef = { bookId: 'GEN', chapter: 1 }
 
@@ -60,6 +67,28 @@ export function ReaderPage() {
     void saveReadingProgress(translationId, { bookId, chapter: chapterNumber, verse })
   }, [shown, targetVerse, translationId, bookId, chapterNumber])
 
+  // Highlights, bookmarks and notes of this chapter, by verse.
+  const marks = useLiveQuery(async () => {
+    if (!bookId || !chapterNumber) return undefined
+    const [highlights, bookmarks, notes] = await Promise.all([
+      getChapterHighlights(bookId, chapterNumber),
+      getChapterBookmarks(bookId, chapterNumber),
+      getChapterNotes(bookId, chapterNumber),
+    ])
+    const byVerse = new Map<number, VerseMarks>()
+    const mark = (verse: number, add: VerseMarks) => byVerse.set(verse, { ...byVerse.get(verse), ...add })
+    for (const h of highlights) mark(h.verse, { highlight: h.color })
+    for (const b of bookmarks) mark(b.verse, { bookmarked: true })
+    for (const n of notes) mark(n.verse, { note: true })
+    return byVerse
+  }, [bookId, chapterNumber])
+
+  // The selected verse belongs to the chapter it was chosen in, so it clears on leaving it.
+  const [selection, setSelection] = useState<{ chapter: string; verse: number } | null>(null)
+  const selectedVerse = shown && selection?.chapter === shown ? selection.verse : null
+  const selectVerse = useCallback((verse: number | null) => setSelection(verse && shown ? { chapter: shown, verse } : null), [shown])
+  const closeActions = useCallback(() => setSelection(null), [])
+
   // Then follow the verse at the top of the screen as the user scrolls.
   useReadingPosition(textRef, translationId, shown && bookId ? bookId : null, chapterNumber ?? 0)
 
@@ -95,9 +124,13 @@ export function ReaderPage() {
 
   const book = getBook(ref.bookId)
   return (
-    <>
+    // On desktop the verse actions panel takes the right side, so the page makes room for it.
+    <div className={selectedVerse ? 'lg:pe-[21.25rem]' : undefined}>
       <ReaderToolbar current={ref} translation={translation} installed={installed} onOpenPicker={() => setPickerOpen(true)} />
-      <article className="mx-auto w-full max-w-[42.5rem] px-7 pt-10 pb-12 md:px-10 md:pt-12" aria-labelledby="chapter-title">
+      <article
+        className={`mx-auto w-full max-w-[42.5rem] px-7 pt-10 md:px-10 md:pt-12 ${selectedVerse ? 'pb-[24rem] lg:pb-12' : 'pb-12'}`}
+        aria-labelledby="chapter-title"
+      >
         <p className="text-[0.8125rem] font-semibold tracking-widest text-label uppercase">{book.name}</p>
         <h1 id="chapter-title" className="mt-1.5 mb-7 text-[2.375rem] leading-[1.1] font-medium tracking-tight">
           {title}
@@ -106,13 +139,16 @@ export function ReaderPage() {
           {chapter === undefined ? null : chapter === null ? (
             <p className="text-ink-muted">This chapter could not be loaded. Try removing and downloading the translation again from You.</p>
           ) : (
-            <ChapterText blocks={chapter.blocks} />
+            <ChapterText blocks={chapter.blocks} marks={marks} selected={selectedVerse} onSelectVerse={selectVerse} />
           )}
         </div>
         <ChapterPager current={ref} translationId={translationId} onOpenPicker={() => setPickerOpen(true)} />
       </article>
+      {selectedVerse && (
+        <VerseActions translation={translation} verseRef={{ ...ref, verse: selectedVerse }} onClose={closeActions} />
+      )}
       {pickerOpen && <BookPicker translationId={translationId} current={ref} onClose={() => setPickerOpen(false)} />}
-    </>
+    </div>
   )
 }
 
