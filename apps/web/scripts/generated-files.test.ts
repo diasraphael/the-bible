@@ -5,6 +5,7 @@ import { expect, it } from 'vitest'
 import type { Manifest, TranslationFile } from '../src/features/bible/types.ts'
 import { versesOf } from '../src/features/bible/verses.ts'
 import { validateTranslation } from '../src/features/download/validate.ts'
+import { prepare, searchVerses } from '../src/features/search/text-search.ts'
 import { dailyVerses } from '../src/features/today/verse-of-the-day.ts'
 
 const generated = resolve(dirname(fileURLToPath(import.meta.url)), '../public/bibles')
@@ -28,4 +29,24 @@ it.skipIf(!existsSync(resolve(generated, 'manifest.json')))('every verse of the 
       expect(text, `${translation.id} ${ref.bookId} ${ref.chapter}:${ref.verse}`).toBeTruthy()
     }
   }
+})
+
+it.skipIf(!existsSync(resolve(generated, 'kjv.json')))('searches the whole KJV quickly', () => {
+  const data: TranslationFile = JSON.parse(readFileSync(resolve(generated, 'kjv.json'), 'utf8'))
+  const verses = prepare(
+    data.books.flatMap((book) =>
+      book.chapters.flatMap((chapter) =>
+        versesOf(chapter).map((verse) => ({ bookId: book.id, chapter: chapter.n, verse: verse.n, text: verse.text })),
+      ),
+    ),
+  )
+  expect(verses).toHaveLength(31102)
+  const started = performance.now()
+  const love = searchVerses(verses, 'love')
+  const loveGod = searchVerses(verses, 'love God')
+  const elapsed = performance.now() - started
+  expect(love.length).toBeGreaterThan(400)
+  expect(loveGod.length).toBeGreaterThan(20)
+  expect(loveGod.length).toBeLessThan(love.length)
+  expect(elapsed).toBeLessThan(200)
 })
