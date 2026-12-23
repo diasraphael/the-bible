@@ -359,7 +359,7 @@ Follows the design's "Native · Today" screen: date, Today title, a settings but
 
 * [x] Continue Reading card from `readingProgress`: "Psalm 23", "King James Version · Verse 4", Resume. Opens the reader at that verse (`/read/kjv/psa/23#v4`). New users get "Start reading · Genesis 1"
 * [x] Reading position is now per verse: the reader saves the verse at the top of the screen once scrolling stops (`src/features/reader/reading-position.ts`), and `#vN` in a reader URL opens the chapter at that verse
-* [x] Verse of the Day from a bundled list of 60 well-known verses (`src/features/today/verse-of-the-day.ts`), one per calendar day, changing at local midnight, shown in the translation the user reads. A test checks every verse has text in KJV and WEB. Tapping the verse opens it in the reader
+* [x] Verse of the Day from a bundled list of **366** well-known verses (`src/features/today/verse-of-the-day.ts`), one for each date of the year (29 February included), so the same date shows the same verse every year and nothing repeats within a year. Lamentations 3:23 on 1 January, Luke 2:10 on 25 December; never two days in a row from the same book. Changes at local midnight and is shown in the translation the user reads. Tests check every verse has text in KJV and WEB. Tapping the verse opens it in the reader
 * [x] Bookmark (toggles, saved as a normal bookmark) and Share (Web Share API, else copy to clipboard) on that card
 * [x] The Add to Home Screen hint stays below the cards
 
