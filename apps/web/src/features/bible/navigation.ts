@@ -46,3 +46,8 @@ export function previousChapter({ bookId, chapter }: ChapterRef): ChapterRef | n
 export function chapterTitle({ bookId, chapter }: ChapterRef): string {
   return `${bookId === 'PSA' ? 'Psalm' : getBook(bookId).name} ${chapter}`
 }
+
+/** "John 3:16", "Psalm 23:4". */
+export function verseTitle(ref: ChapterRef & { verse: number }): string {
+  return `${chapterTitle(ref)}:${ref.verse}`
+}

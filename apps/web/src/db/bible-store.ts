@@ -2,7 +2,7 @@ import { Dexie } from 'dexie'
 import type { BookId } from '../features/bible/books.ts'
 import type { TranslationFile, TranslationManifest } from '../features/bible/types.ts'
 import { versesOf } from '../features/bible/verses.ts'
-import { db, type ChapterRecord, type TranslationRecord, type VerseRecord } from './database.ts'
+import { db, type ChapterRecord, type TranslationRecord, type VerseRecord, type VerseRef } from './database.ts'
 
 /**
  * Store a whole translation in one transaction: formatted chapters, plain verses and the
@@ -70,4 +70,8 @@ export function getChapterVerses(translationId: string, bookId: BookId, chapter:
     .where('[translationId+bookId+chapter+verse]')
     .between([translationId, bookId, chapter, Dexie.minKey], [translationId, bookId, chapter, Dexie.maxKey])
     .toArray()
+}
+
+export function getVerse(translationId: string, ref: VerseRef): Promise<VerseRecord | undefined> {
+  return db.verses.get([translationId, ref.bookId, ref.chapter, ref.verse])
 }

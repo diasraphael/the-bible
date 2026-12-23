@@ -353,11 +353,15 @@ Notes:
 
 ---
 
-## Step 7 — Today screen
+## Step 7 — Today screen  (built, browser check pending)
 
-* [ ] Continue Reading card from `readingProgress` (empty state for new users)
-* [ ] Verse of the Day from a small bundled list (offline, same verse all day)
-* [ ] Bookmark and share actions on that card
+Follows the design's "Native · Today" screen: date, Today title, a settings button (→ You).
+
+* [x] Continue Reading card from `readingProgress`: "Psalm 23", "King James Version · Verse 4", Resume. Opens the reader at that verse (`/read/kjv/psa/23#v4`). New users get "Start reading · Genesis 1"
+* [x] Reading position is now per verse: the reader saves the verse at the top of the screen once scrolling stops (`src/features/reader/reading-position.ts`), and `#vN` in a reader URL opens the chapter at that verse
+* [x] Verse of the Day from a bundled list of 60 well-known verses (`src/features/today/verse-of-the-day.ts`), one per calendar day, changing at local midnight, shown in the translation the user reads. A test checks every verse has text in KJV and WEB. Tapping the verse opens it in the reader
+* [x] Bookmark (toggles, saved as a normal bookmark) and Share (Web Share API, else copy to clipboard) on that card
+* [x] The Add to Home Screen hint stays below the cards
 
 **Done when:** closing and reopening the app shows "Continue Reading — Psalm 23 · Verse 4" correctly.
 
