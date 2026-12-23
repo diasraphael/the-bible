@@ -5,7 +5,7 @@ without internet. v1 is an installable web app (PWA); iOS and Android come later
 
 **Status:** steps 1-11 of the
 [implementation plan](docs/5_implementation.md) are built. Left for v1:
-deploy (Cloudflare Pages), and checking on real phones.
+deploy (GitHub Pages), and checking on real phones.
 
 ## Features so far
 
@@ -68,10 +68,11 @@ npm run preview  # the built app with its service worker, on http://localhost:41
 
 ## Deploy
 
-Cloudflare Pages, connected to this repo: root directory `apps/web`, build
-command `npm run build`, output directory `dist`. Node comes from
-`apps/web/.node-version`. Every merge to `main` deploys; every pull request
-gets a preview URL.
+GitHub Pages, at https://diasraphael.github.io/the-bible/. Every merge to
+`main` runs `.github/workflows/deploy.yml`: it builds with
+`BASE_PATH=/the-bible/` (the app lives under the repo's name) and copies
+`index.html` to `404.html`, so reader links open directly on a first visit.
+To test the deployed site: `E2E_BASE_URL=https://diasraphael.github.io/the-bible/ npx playwright test`.
 
 ## Docs
 
