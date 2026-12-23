@@ -236,26 +236,36 @@ Notes and decisions:
 
 ---
 
-## Step 3 — Local database
+## Step 3 — Local database  (built)
 
-* [ ] Add Dexie
-* [ ] Tables:
+* [x] Add Dexie (`dexie`; `fake-indexeddb` for tests)
+* [x] Tables (`src/db/database.ts`):
 
 ```text
-translations   id, name, abbreviation, status, downloadedAt, version
-chapters       [translationId+bookId+chapter], blocks      (formatted text, for the reader)
-verses         [translationId+bookId+chapter+verse], text  (plain text, for search, copy, compare)
-readingProgress  id, translationId, bookId, chapter, verse, updatedAt
-highlights     id, translationId?, bookId, chapter, verse, color, updatedAt, deletedAt
-bookmarks      id, bookId, chapter, verse, updatedAt, deletedAt
-notes          id, bookId, chapter, verse, body, updatedAt, deletedAt
-settings       key, value
+translations     id, name, abbreviation, status, downloadedAt, version
+chapters         [translationId+bookId+chapter], blocks      (formatted text, for the reader)
+verses           [translationId+bookId+chapter+verse], text  (plain text, for search, copy, compare)
+readingProgress  id, translationId (unique), bookId, chapter, verse, updatedAt, deletedAt
+highlights       id, [bookId+chapter+verse] (unique), color, updatedAt, deletedAt
+bookmarks        id, [bookId+chapter+verse] (unique), updatedAt, deletedAt
+notes            id, [bookId+chapter+verse] (unique), body, updatedAt, deletedAt
+settings         key, value
 ```
 
-* [ ] Repository functions (`getChapter`, `saveBookmark`, …) so UI never calls Dexie directly
-* [ ] Highlights, bookmarks and notes are keyed to book/chapter/verse, **not** to a translation, so they follow the user when they switch translation
+* [x] Repository functions so UI never calls Dexie directly:
+  * `src/db/bible-store.ts`: `storeTranslation`, `deleteTranslation`, `listTranslations`, `getTranslation`, `getChapter`, `getChapterVerses`
+  * `src/db/user-store.ts`: `saveHighlight` / `removeHighlight` / `getChapterHighlights`, `saveBookmark` / `removeBookmark` / `getChapterBookmarks` / `listBookmarks`, `saveNote` / `removeNote` / `getNote` / `getChapterNotes` / `listNotes`, `saveReadingProgress` / `getLastReadingProgress`, `getSetting` / `setSetting`
+* [x] Highlights, bookmarks and notes are keyed to book/chapter/verse, **not** to a translation, so they follow the user when they switch translation
+* [x] Tests: `src/db/db.test.ts` (runs on `fake-indexeddb` in Node)
 
-**Done when:** unit tests write and read a chapter and a bookmark.
+Notes and decisions:
+* **Whole translation in one transaction.** `storeTranslation` writes chapters, verses and the translation record together and replaces any earlier copy, so a failed or interrupted write leaves the old state. `version` stores the manifest's `generatedFrom` hash, so step 4 can tell when a newer edition is available.
+* **One per verse.** A verse has at most one highlight, one bookmark and one note (unique index). Removing one sets `deletedAt`; adding it again revives the same record with the same `id`, so a later sync sees one record per verse. An empty note counts as removing it.
+* **Highlights have no `translationId`.** The earlier draft had an optional one; it was dropped to match the rule above.
+* **One reading position per translation.** "Continue reading" uses the most recent one across translations.
+* **Timestamps** are epoch milliseconds. **Ids** use `crypto.randomUUID()`, which needs a secure context (HTTPS or localhost).
+
+**Done when:** unit tests write and read a chapter and a bookmark. ✅
 
 ---
 
