@@ -5,7 +5,7 @@ without internet. v1 is an installable web app (PWA); iOS and Android come later
 
 **Status:** steps 1-11 of the
 [implementation plan](docs/5_implementation.md) are built. Left for v1:
-deploy, and checking on real phones.
+deploy (Cloudflare Pages), and checking on real phones.
 
 ## Features so far
 
@@ -65,6 +65,13 @@ npm run test:e2e # builds, then runs Playwright (Firefox) against the production
 npm run build
 npm run preview  # the built app with its service worker, on http://localhost:4173
 ```
+
+## Deploy
+
+Cloudflare Pages, connected to this repo: root directory `apps/web`, build
+command `npm run build`, output directory `dist`. Node comes from
+`apps/web/.node-version`. Every merge to `main` deploys; every pull request
+gets a preview URL.
 
 ## Docs
 
