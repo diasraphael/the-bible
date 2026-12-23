@@ -42,7 +42,7 @@ export function AppShell() {
 
       <nav
         aria-label="Primary"
-        className="sticky bottom-0 row-start-2 border-t border-line bg-canvas px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:top-0 md:bottom-auto md:col-start-1 md:row-start-1 md:flex md:h-dvh md:flex-col md:items-center md:gap-6 md:border-t-0 md:border-e md:py-6 lg:items-stretch lg:px-3"
+        className="sticky bottom-0 z-10 row-start-2 border-t border-line bg-canvas px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:top-0 md:bottom-auto md:col-start-1 md:row-start-1 md:flex md:h-dvh md:flex-col md:items-center md:gap-6 md:border-t-0 md:border-e md:py-6 lg:items-stretch lg:px-3"
       >
         <div className="hidden items-center gap-2 text-lg font-semibold text-accent md:flex lg:px-3">
           <BookOpen className="size-6 flex-none" strokeWidth={1.75} aria-hidden="true" />

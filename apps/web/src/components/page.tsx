@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-/** Standard page padding. The reader lays itself out edge to edge instead. */
+/** Layout of the tab pages (Today, Search, Saved, You): one centred column. The reader lays itself out instead. */
 export function Page({ children }: { children: ReactNode }) {
-  return <div className="p-6 md:p-8">{children}</div>
+  return <div className="mx-auto flex max-w-xl flex-col px-5 pt-7 pb-10 md:px-8 md:pt-10">{children}</div>
 }

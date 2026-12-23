@@ -1,0 +1,117 @@
+import { expect, test, type Page } from '@playwright/test'
+
+/**
+ * The v1 promise: download once, then everything works without internet and survives a reload.
+ * Runs against the production build, with its service worker.
+ */
+
+async function downloadKjv(page: Page) {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'Download a Bible to read offline' })).toBeVisible()
+  await page.getByRole('button', { name: /^Download KJV/ }).click()
+  await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible({ timeout: 30_000 })
+}
+
+/** Wait until the service worker controls the page, so the app shell loads offline. */
+async function waitForServiceWorker(page: Page) {
+  await page.evaluate(() => navigator.serviceWorker.ready)
+  // A first visit is not controlled until the next load.
+  await page.reload()
+  await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true)
+}
+
+async function goOffline(page: Page) {
+  await page.context().setOffline(true)
+  await page.reload()
+  await expect(page.getByText('Offline. Downloaded Bibles still work.')).toBeVisible()
+}
+
+/** Text of John 3:16, which some steps select. */
+const verse16 = (page: Page) => page.locator('span[data-verse="16"]').first()
+
+test('download KJV, then read, search and keep notes offline', async ({ page }) => {
+  await downloadKjv(page)
+  await waitForServiceWorker(page)
+  await goOffline(page)
+
+  // Read: open a chapter from the address bar (the service worker serves the app).
+  await page.goto('/read/kjv/jhn/3')
+  await expect(page.getByRole('heading', { name: 'John 3', level: 1 })).toBeVisible()
+  await expect(verse16(page)).toContainText('For God so loved the world')
+
+  // Next chapter, across the pager.
+  await page.getByRole('link', { name: /John 4/ }).first().click()
+  await expect(page.getByRole('heading', { name: 'John 4', level: 1 })).toBeVisible()
+  await page.goBack()
+
+  // Verse actions: highlight, save and a note.
+  await verse16(page).click()
+  const actions = page.getByRole('dialog', { name: 'John 3:16' })
+  await expect(actions).toBeVisible()
+  await actions.getByRole('button', { name: 'Yellow' }).click()
+  await expect(actions.getByRole('button', { name: 'Yellow' })).toHaveAttribute('aria-pressed', 'true')
+  await actions.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect(actions.getByRole('button', { name: 'Saved', exact: true })).toBeVisible()
+  await actions.getByRole('button', { name: 'Note', exact: true }).click()
+  await actions.getByLabel('My note').fill('Whosoever means me too.')
+  await actions.getByRole('button', { name: 'Save note' }).click()
+  await expect(actions.getByText('Note saved')).toBeVisible()
+  await actions.getByRole('button', { name: 'Close' }).click()
+  await expect(actions).toBeHidden()
+  await expect(verse16(page)).toHaveClass(/bg-hl-yellow/)
+
+  // Search, by words and by reference.
+  await page.goto('/search?q=love%20God')
+  await expect(page.getByText(/92 verses/)).toBeVisible()
+  await page.goto('/search?q=Ps%2023')
+  await expect(page.getByRole('link', { name: /Psalm 23/ }).first()).toBeVisible()
+
+  // Everything is still there after closing and reopening the app.
+  await page.reload()
+  await page.goto('/saved')
+  await expect(page.getByRole('list', { name: 'Bookmarks' })).toContainText('John 3:16')
+  await page.getByRole('button', { name: 'Notes' }).click()
+  await expect(page.getByRole('list', { name: 'Notes' })).toContainText('Whosoever means me too.')
+  await page.getByRole('button', { name: 'Highlights' }).click()
+  await page.getByRole('list', { name: 'Highlights' }).getByRole('link').first().click()
+  await expect(page).toHaveURL(/\/read\/kjv\/jhn\/3#v16$/)
+  await expect(verse16(page)).toHaveClass(/bg-hl-yellow/)
+
+  // Continue reading returns to the chapter last read.
+  await page.goto('/')
+  await expect(page.getByRole('link', { name: /Continue reading/ })).toContainText('John 3')
+})
+
+test('the reader keeps the text size and theme', async ({ page }) => {
+  await downloadKjv(page)
+  await page.goto('/read/kjv/gen/1')
+  await page.getByRole('button', { name: 'Text settings' }).click()
+  await page.getByRole('button', { name: 'Larger text' }).click()
+  await expect(page.getByText('21 px')).toBeVisible()
+  // The radio is visually hidden; users tap its label.
+  await page.locator('label', { hasText: 'Dark' }).click()
+  await expect(page.getByRole('radio', { name: 'Dark' })).toBeChecked()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await page.getByRole('button', { name: 'Text settings' }).click()
+  await expect(page.getByText('21 px')).toBeVisible()
+})
+
+test('compare is offered once a second translation is downloaded', async ({ page }) => {
+  await downloadKjv(page)
+  await page.goto('/read/kjv/psa/23')
+  await expect(page.getByRole('heading', { name: 'Psalm 23', level: 1 })).toBeVisible()
+  await expect(page.getByRole('button', { name: /Compare translations/ })).toHaveCount(0)
+
+  await page.goto('/you')
+  await page.getByRole('button', { name: /^Download WEB/ }).click()
+  await expect(page.getByRole('button', { name: 'Remove WEB from this device' })).toBeVisible({ timeout: 30_000 })
+
+  await page.goto('/read/kjv/psa/23')
+  await page.getByRole('button', { name: 'Compare translations' }).click()
+  await expect(page.getByRole('button', { name: /Compare translations, on: KJV and WEB/ })).toBeVisible()
+  await expect(page.getByText('Yahweh is my shepherd')).toBeVisible()
+  await expect(page.getByText('The LORD is my shepherd')).toBeVisible()
+})

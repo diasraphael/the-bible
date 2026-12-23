@@ -24,13 +24,15 @@ export function ChapterPager({
       <button
         type="button"
         onClick={onOpenPicker}
-        aria-label={`Choose chapter, currently ${chapterTitle(current)}`}
+        aria-haspopup="dialog"
         className="flex flex-1 flex-col items-center justify-center gap-1 border-x border-line px-2 hover:bg-accent-tint"
       >
         <span className="font-semibold">{chapterTitle(current)}</span>
         <span className="text-xs text-ink-muted">
           Chapter {current.chapter} of {book.chapters}
         </span>
+        {/* Named by its visible text (what voice control users say), then what it does. */}
+        <span className="sr-only">, choose chapter</span>
       </button>
       <Side target={next} current={current} translationId={translationId} direction="next" />
     </nav>

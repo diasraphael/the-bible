@@ -44,7 +44,7 @@ export function SearchPage() {
 
   return (
     <div className="mx-auto flex max-w-xl flex-col gap-3.5 px-5 pt-6 pb-10 md:px-8 md:pt-10">
-      <h1 className="text-4xl font-bold tracking-tight">Find a passage</h1>
+      <h1 className="text-4xl font-medium tracking-tight">Find a passage</h1>
 
       <form role="search" onSubmit={(event) => event.preventDefault()} className="relative">
         <Search

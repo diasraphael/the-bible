@@ -3,9 +3,9 @@
 A simple Bible app that works offline. Download a translation once, then read it
 without internet. v1 is an installable web app (PWA); iOS and Android come later.
 
-**Status:** steps 1-10 of the
-[implementation plan](docs/5_implementation.md) are built. Next: polish and
-release.
+**Status:** steps 1-11 of the
+[implementation plan](docs/5_implementation.md) are built. Left for v1:
+deploy (Cloudflare Pages), and checking on real phones.
 
 ## Features so far
 
@@ -45,7 +45,9 @@ release.
 | **USFX → JSON pipeline** | `npm run build:bibles` converts the public-domain eBible.org sources in `data/sources/` into one JSON file per translation plus a manifest, and fails the build on missing books, chapters or verses (`apps/web/scripts/`) |
 | **Streamed download** | `fetch` + `ReadableStream` for byte-level progress; the whole translation is validated, then stored in one transaction, so an interrupted download leaves nothing behind |
 | **vite-plugin-pwa (Workbox)** | Service worker that precaches the app shell (not the Bible files) and the web app manifest; icons generated from one SVG with `@vite-pwa/assets-generator` |
-| **Vitest + fake-indexeddb** | Tests, including the database in Node |
+| **Vitest + fake-indexeddb** | Unit tests, including the database in Node |
+| **Playwright + axe-core** | End-to-end tests against the built app and its service worker: download, go offline, read, search, highlight, note, reload; plus WCAG 2.2 AA scans of every screen in both themes |
+| **GitHub Actions** | Lint, build, unit and e2e tests on every pull request |
 | **oxlint** | Linting |
 
 Translations: **KJV** and **WEB** (World English Bible Classic, the "Yahweh"
@@ -58,9 +60,18 @@ cd apps/web
 npm install
 npm run dev      # builds the Bible files, then starts Vite on http://localhost:5173
 npm test
+npx playwright install firefox  # once, for the e2e tests (macOS 12: prefix PLAYWRIGHT_HOST_PLATFORM_OVERRIDE=mac14)
+npm run test:e2e # builds, then runs Playwright (Firefox) against the production build
 npm run build
 npm run preview  # the built app with its service worker, on http://localhost:4173
 ```
+
+## Deploy
+
+Cloudflare Pages, connected to this repo: root directory `apps/web`, build
+command `npm run build`, output directory `dist`. Node comes from
+`apps/web/.node-version`. Every merge to `main` deploys; every pull request
+gets a preview URL.
 
 ## Docs
 

@@ -70,7 +70,7 @@ function TranslationMenu({
       <button
         type="button"
         popoverTarget="translation-menu"
-        aria-label={`Translation: ${translation.name}. Change translation`}
+        aria-label={`${translation.abbreviation}, ${translation.name}: change translation`}
         className="inline-flex h-11 min-w-11 items-center justify-center gap-1 rounded-full px-3 text-sm font-semibold text-ink-muted hover:bg-surface hover:text-ink"
       >
         {translation.abbreviation}

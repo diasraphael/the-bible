@@ -8,7 +8,7 @@ export function YouPage() {
   return (
     <Page>
       <PageTitle>You</PageTitle>
-      <div className="mt-8 flex max-w-xl flex-col gap-12">
+      <div className="mt-8 flex flex-col gap-12">
         <InstallHint />
         <section aria-labelledby="you-bibles">
           <h2 id="you-bibles" className="mb-4 text-xl font-semibold">
