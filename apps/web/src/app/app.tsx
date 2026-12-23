@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { db } from '../db/database'
 import { WelcomePage } from '../features/download/welcome-page'
+import { UpdatePrompt } from '../features/pwa/update-prompt'
 import { LibraryPage } from '../features/library/library-page'
 import { ReaderPage, ReadRedirect } from '../features/reader/reader-page'
 import { SearchPage } from '../features/search/search-page'
@@ -15,6 +16,7 @@ export function App() {
 
   return (
     <BrowserRouter>
+      <UpdatePrompt />
       {translationCount === undefined ? null : translationCount === 0 ? (
         <WelcomePage />
       ) : (

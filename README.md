@@ -3,9 +3,9 @@
 A simple Bible app that works offline. Download a translation once, then read it
 without internet. v1 is an installable web app (PWA); iOS and Android come later.
 
-**Status:** steps 1-4 and 6 of the
-[implementation plan](docs/5_implementation.md) are built. Next: offline app
-shell (step 5), Today, search, highlights / bookmarks / notes.
+**Status:** steps 1-6 of the
+[implementation plan](docs/5_implementation.md) are built. Next: Today,
+search, highlights / bookmarks / notes.
 
 ## Features so far
 
@@ -18,6 +18,9 @@ shell (step 5), Today, search, highlights / bookmarks / notes.
 - **Manage Bibles:** the You tab lists downloaded translations, their size,
   and lets you remove one or download another.
 - **Remembers your place:** Read reopens the last chapter you read.
+- **Works offline and installs like an app:** the app shell is cached by a
+  service worker; an offline label, an update prompt and an "Add to Home
+  Screen" hint (important on iPhone, where Safari otherwise may clear data).
 
 ## Tech worth knowing
 
@@ -30,6 +33,7 @@ shell (step 5), Today, search, highlights / bookmarks / notes.
 | **dexie-react-hooks** | `useLiveQuery`: screens update by themselves when the database changes |
 | **USFX → JSON pipeline** | `npm run build:bibles` converts the public-domain eBible.org sources in `data/sources/` into one JSON file per translation plus a manifest, and fails the build on missing books, chapters or verses (`apps/web/scripts/`) |
 | **Streamed download** | `fetch` + `ReadableStream` for byte-level progress; the whole translation is validated, then stored in one transaction, so an interrupted download leaves nothing behind |
+| **vite-plugin-pwa (Workbox)** | Service worker that precaches the app shell (not the Bible files) and the web app manifest; icons generated from one SVG with `@vite-pwa/assets-generator` |
 | **Vitest + fake-indexeddb** | Tests, including the database in Node |
 | **oxlint** | Linting |
 
@@ -44,6 +48,7 @@ npm install
 npm run dev      # builds the Bible files, then starts Vite on http://localhost:5173
 npm test
 npm run build
+npm run preview  # the built app with its service worker, on http://localhost:4173
 ```
 
 ## Docs
