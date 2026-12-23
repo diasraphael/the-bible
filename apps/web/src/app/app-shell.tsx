@@ -45,7 +45,7 @@ export function AppShell() {
       >
         <div className="hidden items-center gap-2 text-lg font-semibold text-accent md:flex lg:px-3">
           <BookOpen className="size-6 flex-none" strokeWidth={1.75} aria-hidden="true" />
-          <span className="sr-only lg:not-sr-only">Selah</span>
+          <span className="sr-only lg:not-sr-only">The Bible</span>
         </div>
 
         <ul className="grid grid-cols-5 gap-1 md:flex md:w-full md:flex-1 md:flex-col md:gap-2">

@@ -1,4 +1,4 @@
-# The Bible (Selah) — Implementation Plan, v1 Offline-First
+# The Bible — Implementation Plan, v1 Offline-First
 
 > **Purpose:** Step-by-step plan for building the first version.
 > Tick the boxes as we go. If a step changes, edit it here first.
@@ -50,7 +50,7 @@ Screens are in `docs/design/`.
 | Section label    | gold/brown `#8A5A00`, uppercase    |
 | Highlight colors | yellow, green, blue, pink          |
 | Font             | DM Sans                            |
-| App name         | Selah                              |
+| App name         | The Bible                          |
 
 ### Layout rule
 
@@ -285,7 +285,7 @@ Mark downloaded ──► Today
 
 ## Step 5 — Offline app shell (PWA)
 
-* [ ] Add `vite-plugin-pwa`, app manifest (name Selah, icons, theme color)
+* [ ] Add `vite-plugin-pwa`, app manifest (name The Bible, icons, theme color)
 * [ ] Precache the app shell and fonts
 * [ ] Offline indicator in the UI
 * [ ] "Add to Home Screen" hint (important for iOS storage)
