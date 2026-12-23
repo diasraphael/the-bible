@@ -7,5 +7,7 @@
     "directory": "./dist",
     // Any path that is not a file (such as /read/kjv/jhn/3) gets index.html, so links open directly.
     "not_found_handling": "single-page-application"
-  }
+  },
+  // Pull requests build a preview (`npx wrangler preview`), which needs this block; it can stay empty.
+  "previews": {}
 }
