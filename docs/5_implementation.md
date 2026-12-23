@@ -40,17 +40,23 @@ Screens are in `docs/design/`.
 
 ![Reader desktop](design/responsive-1280-desktop.png)
 
-### Design tokens (from the screens, to confirm)
+### Design tokens (from the "Bible App Design" canvas)
 
-| Token            | Value (approx.)                    |
-| ---------------- | ---------------------------------- |
-| Brand / primary  | deep maroon `#862633`              |
-| Background       | warm cream `#FAF6EE`               |
-| Surface / cards  | darker cream `#F0EBE0`             |
-| Section label    | gold/brown `#8A5A00`, uppercase    |
-| Highlight colors | yellow, green, blue, pink          |
-| Font             | DM Sans                            |
-| App name         | The Bible                          |
+Light mode uses the design's **light** (cream) theme, not its white option. Dark mode uses its **midnight** theme and follows the device setting.
+
+| Token            | Light                   | Dark (midnight)         |
+| ---------------- | ----------------------- | ----------------------- |
+| Background       | cream `#FAF7F0`         | `#0F1420`               |
+| Surface / cards  | darker cream `#F2EDE2`  | `#18202F`               |
+| Lines            | `#E4DDCE`               | `#2A3447`               |
+| Text             | `#1E1A14`               | `#EEF0F5`               |
+| Muted text       | `#6B6354`               | `#A9B2C6`               |
+| Brand / accent   | deep maroon `#832732`   | gold `#F0C27A`          |
+| Accent tint      | `#EBDDC9`               | `#2B3248`               |
+| Section label    | gold/brown `#8A5A0B`, uppercase | `#F0C27A`       |
+| Highlight colors | gold `#F6E7B8`, sage `#CFE6CD`, sky `#CDE1F5`, rose `#F5CFD3` | to define |
+| Font             | DM Sans                 |                         |
+| App name         | The Bible (design says "Selah", to decide) |      |
 
 ### Layout rule
 

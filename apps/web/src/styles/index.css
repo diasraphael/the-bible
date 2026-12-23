@@ -1,23 +1,24 @@
 @import 'tailwindcss';
 
 /*
- * Design tokens (values estimated from docs/design, confirm against the source design).
- * Each token becomes a utility: --color-canvas -> bg-canvas, --text-title -> text-title, ...
- * Light theme only for now; dark mode arrives with the reader preferences step.
+ * Design tokens, from the "Bible App Design" canvas.
+ * Light mode is the design's "light" theme (cream, not its white option); dark mode is its
+ * "midnight" theme and follows the device setting. Each token becomes a utility:
+ * --color-canvas -> bg-canvas, --text-title -> text-title, ...
  */
 @theme {
   --font-sans: 'DM Sans Variable', system-ui, sans-serif;
 
-  --color-canvas: #faf6ee;
-  --color-surface: #f1ece0;
-  --color-line: #e4ddd0;
-  --color-ink: #1e1b16;
-  --color-ink-muted: #5f584d;
-  --color-accent: #862633;
-  --color-accent-hover: #6f1f2a;
-  --color-accent-tint: #f1dfdc;
+  --color-canvas: #faf7f0;
+  --color-surface: #f2ede2;
+  --color-line: #e4ddce;
+  --color-ink: #1e1a14;
+  --color-ink-muted: #6b6354;
+  --color-accent: #832732;
+  --color-accent-hover: #6b1f29;
+  --color-accent-tint: #ebddc9;
   --color-on-accent: #fff;
-  --color-label: #8a5a00;
+  --color-label: #8a5a0b;
 
   --radius-sm: 0.5rem;
   --radius-md: 0.75rem;
@@ -32,7 +33,23 @@
 
 @layer base {
   :root {
-    color-scheme: light;
+    color-scheme: light dark;
+  }
+
+  /* Midnight. Utilities read these variables, so overriding them switches every color. */
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-canvas: #0f1420;
+      --color-surface: #18202f;
+      --color-line: #2a3447;
+      --color-ink: #eef0f5;
+      --color-ink-muted: #a9b2c6;
+      --color-accent: #f0c27a;
+      --color-accent-hover: #f5d49b;
+      --color-accent-tint: #2b3248;
+      --color-on-accent: #2a1d05;
+      --color-label: #f0c27a;
+    }
   }
 
   body {
