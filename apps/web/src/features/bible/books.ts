@@ -1,7 +1,7 @@
 export type Testament = 'OT' | 'NT'
 
 export type Book = {
-  /** USFM book id, also the file name (lowercased) in the generated data. */
+  /** USFM book id, as used in the source files and in the generated translation files. */
   id: string
   name: string
   testament: Testament

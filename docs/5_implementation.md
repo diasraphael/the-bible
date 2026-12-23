@@ -282,7 +282,7 @@ Choose translation (KJV / WEB, size shown)
 Download one file, progress bar
    │
    ▼
-Validate ──fail──► Retry failed books
+Validate ──fail──► Delete partial data, retry download
    │ ok
    ▼
 Mark downloaded ──► Today
