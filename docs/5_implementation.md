@@ -275,7 +275,7 @@ Notes and decisions:
 
 ---
 
-## Step 4 — First-run and download
+## Step 4 — First-run and download  (built, browser check pending)
 
 The core of v1.
 
@@ -304,13 +304,15 @@ Validate ──fail──► Delete partial data, retry download
 Mark downloaded ──► Today
 ```
 
-* [ ] Welcome / choose translation screen, using the design's **"Bible versions" sheet** (translation picker option B): an "On this device" list and an "Available" list with a Download button and size per translation. The same sheet is used later to download another translation
-* [ ] Fetch `manifest.json`, then the translation file as a stream so progress can be shown against `bytes`; parse it and store all verses in one database transaction
-* [ ] Progress in MB (`2.1 of 5.1 MB`), cancel, retry
-* [ ] No partial resume: an interrupted download starts again, and any half-written data is removed on the next launch
-* [ ] Validate counts, then set status `downloaded`
-* [ ] Request persistent storage
-* [ ] You tab: list downloaded translations, size, delete, download another
+* [x] Welcome / choose translation screen (`src/features/download/welcome-page.tsx`), shown instead of the app while no translation is on the device. It uses the design's **"Bible versions" sheet** (translation picker option B, `bible-versions.tsx`): "On this device" and "Available" lists, each translation with its license and size and a Download button. The design's version search and language chips are left out while there are only two English translations
+* [x] Fetch `manifest.json`, then the translation file as a stream, with progress against `bytes`; parse, validate and store it in one database transaction (`download.ts`)
+* [x] Progress in MB (`2.1 of 5.1 MB`), Cancel, and Try again on failure. Offline shows "Connect to the internet to download a translation" and retries by itself when the connection returns
+* [x] No partial resume: nothing is written until the whole file has arrived and passed validation, so an interrupted download leaves no data and simply starts again. There is no `downloading` status to clean up on the next launch
+* [x] Validate books, chapters and verses per book and the verse total against the manifest (`validate.ts`), then store with status `downloaded`
+* [x] Request persistent storage after the first successful download
+* [x] You tab: Bibles section with the same list: downloaded translations with size and Remove (highlights, bookmarks and notes are kept), and the others to download. Removing the last translation goes back to the welcome screen
+* [x] Downloads run outside React (`download-manager.ts`), so one keeps going while you move between tabs
+* [x] Tests: `download.test.ts` (validation, including the real generated files; streamed download with progress; dropped connection, damaged file and cancel store nothing)
 
 **Done when:** you can download KJV, kill the tab mid-download, reopen, restart the download and finish, with no leftover partial data.
 

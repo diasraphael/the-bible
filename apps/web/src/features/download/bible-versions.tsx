@@ -1,0 +1,225 @@
+import { useLiveQuery } from 'dexie-react-hooks'
+import { Check, Download, RotateCw, Trash2, WifiOff, X } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { deleteTranslation, listTranslations } from '../../db/bible-store'
+import type { TranslationManifest } from '../bible/types'
+import { cancelDownload, dismissFailure, startDownload, useDownloads, type DownloadState } from './download-manager'
+import { formatMegabytes } from './format'
+import { useManifest } from './use-manifest'
+
+/**
+ * The design's "Bible versions" sheet (translation picker option B): translations on this
+ * device, and the ones available to download. Used by the welcome screen and the You tab.
+ */
+export function BibleVersions({
+  allowDelete = false,
+  onDownloaded,
+}: {
+  /** Show Remove on translations already on the device. */
+  allowDelete?: boolean
+  onDownloaded?: (id: string) => void
+}) {
+  const installed = useLiveQuery(listTranslations)
+  const { state, retry } = useManifest()
+  const downloads = useDownloads()
+
+  if (!installed) return null
+  const installedIds = new Set(installed.map((t) => t.id))
+  const available =
+    state.status === 'ready' ? state.manifest.translations.filter((t) => !installedIds.has(t.id)) : []
+
+  async function download(entry: TranslationManifest) {
+    if (state.status !== 'ready') return
+    if (await startDownload(entry, state.manifest.generatedFrom)) onDownloaded?.(entry.id)
+  }
+
+  async function remove(id: string, abbreviation: string) {
+    const ok = confirm(`Remove ${abbreviation} from this device? Your highlights, bookmarks and notes are kept.`)
+    if (ok) await deleteTranslation(id)
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      {installed.length > 0 && (
+        <section aria-labelledby="versions-installed">
+          <ListLabel id="versions-installed">On this device</ListLabel>
+          <ul>
+            {installed.map((t) => (
+              <Row key={t.id} abbreviation={t.abbreviation} name={t.name} detail={formatMegabytes(t.bytes)}>
+                {allowDelete ? (
+                  <button
+                    type="button"
+                    onClick={() => remove(t.id, t.abbreviation)}
+                    aria-label={`Remove ${t.abbreviation} from this device`}
+                    className="flex size-11 items-center justify-center rounded-full text-ink-muted hover:bg-surface hover:text-accent"
+                  >
+                    <Trash2 className="size-5" strokeWidth={1.75} aria-hidden="true" />
+                  </button>
+                ) : (
+                  <span className="flex items-center gap-1.5 text-sm font-semibold text-accent">
+                    <Check className="size-4.5" strokeWidth={2.5} aria-hidden="true" />
+                    Downloaded
+                  </span>
+                )}
+              </Row>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section aria-labelledby="versions-available">
+        <ListLabel id="versions-available">Available</ListLabel>
+        {state.status === 'loading' && <Message>Loading translations…</Message>}
+        {state.status === 'offline' && (
+          <Message icon={<WifiOff className="size-5 flex-none" strokeWidth={1.75} aria-hidden="true" />} onRetry={retry}>
+            Connect to the internet to download a translation.
+          </Message>
+        )}
+        {state.status === 'error' && <Message onRetry={retry}>Couldn't load the list of translations.</Message>}
+        {state.status === 'ready' && available.length === 0 && (
+          <Message>Every available translation is on this device.</Message>
+        )}
+        {available.length > 0 && (
+          <ul>
+            {available.map((entry) => (
+              <Row
+                key={entry.id}
+                abbreviation={entry.abbreviation}
+                name={entry.name}
+                detail={`${entry.license} · ${formatMegabytes(entry.bytes)}`}
+                below={<DownloadStatus entry={entry} state={downloads[entry.id]} onRetry={() => download(entry)} />}
+              >
+                {!downloads[entry.id] && (
+                  <button
+                    type="button"
+                    onClick={() => download(entry)}
+                    aria-label={`Download ${entry.abbreviation}, ${formatMegabytes(entry.bytes)}`}
+                    className="flex h-11 items-center gap-2 rounded-full border-[1.5px] border-accent px-4 text-sm font-semibold text-accent hover:bg-accent-tint"
+                  >
+                    <Download className="size-4.5" strokeWidth={2} aria-hidden="true" />
+                    Download
+                  </button>
+                )}
+              </Row>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+  )
+}
+
+function DownloadStatus({
+  entry,
+  state,
+  onRetry,
+}: {
+  entry: TranslationManifest
+  state: DownloadState | undefined
+  onRetry: () => void
+}) {
+  if (!state) return null
+  if (state.status === 'failed') {
+    return (
+      <div role="alert" className="flex flex-wrap items-center gap-x-3 gap-y-2 pb-3">
+        <p className="flex-1 text-sm text-ink">{state.message}</p>
+        <button
+          type="button"
+          onClick={onRetry}
+          className="flex h-11 items-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-on-accent hover:bg-accent-hover"
+        >
+          <RotateCw className="size-4.5" strokeWidth={2} aria-hidden="true" />
+          Try again
+        </button>
+        <button
+          type="button"
+          onClick={() => dismissFailure(entry.id)}
+          aria-label={`Dismiss error for ${entry.abbreviation}`}
+          className="flex size-11 items-center justify-center rounded-full text-ink-muted hover:bg-surface"
+        >
+          <X className="size-5" strokeWidth={1.75} aria-hidden="true" />
+        </button>
+      </div>
+    )
+  }
+  const done = state.received >= state.total
+  return (
+    <div className="flex items-center gap-3 pb-3">
+      <div className="flex-1">
+        <progress
+          value={state.received}
+          max={state.total}
+          aria-label={`Downloading ${entry.abbreviation}`}
+          className="block h-2 w-full appearance-none overflow-hidden rounded-full bg-surface [&::-moz-progress-bar]:bg-accent [&::-webkit-progress-bar]:bg-surface [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-accent"
+        />
+        <p className="mt-1.5 text-sm text-ink-muted tabular-nums" aria-live="polite">
+          {done ? 'Saving to this device…' : `${formatMegabytes(state.received)} of ${formatMegabytes(state.total)}`}
+        </p>
+      </div>
+      <button
+        type="button"
+        onClick={() => cancelDownload(entry.id)}
+        disabled={done}
+        className="h-11 rounded-full bg-surface px-4 text-sm font-semibold text-ink hover:bg-accent-tint disabled:opacity-50"
+      >
+        Cancel
+      </button>
+    </div>
+  )
+}
+
+function Row({
+  abbreviation,
+  name,
+  detail,
+  below,
+  children,
+}: {
+  abbreviation: string
+  name: string
+  detail: string
+  below?: ReactNode
+  children?: ReactNode
+}) {
+  return (
+    <li className="border-b border-line">
+      <div className="flex min-h-15 items-center justify-between gap-4 py-2">
+        <div>
+          <p className="font-semibold">{abbreviation}</p>
+          <p className="text-sm text-ink-muted">
+            {name} · {detail}
+          </p>
+        </div>
+        {children}
+      </div>
+      {below}
+    </li>
+  )
+}
+
+function ListLabel({ id, children }: { id: string; children: string }) {
+  return (
+    <h2 id={id} className="mb-1 text-xs font-semibold tracking-widest text-ink-muted uppercase">
+      {children}
+    </h2>
+  )
+}
+
+function Message({ children, icon, onRetry }: { children: string; icon?: ReactNode; onRetry?: () => void }) {
+  return (
+    <div className="flex flex-wrap items-center gap-3 py-3 text-ink-muted">
+      {icon}
+      <p className="flex-1">{children}</p>
+      {onRetry && (
+        <button
+          type="button"
+          onClick={onRetry}
+          className="flex h-11 items-center gap-2 rounded-full bg-surface px-4 text-sm font-semibold text-ink hover:bg-accent-tint"
+        >
+          <RotateCw className="size-4.5" strokeWidth={2} aria-hidden="true" />
+          Try again
+        </button>
+      )}
+    </div>
+  )
+}
