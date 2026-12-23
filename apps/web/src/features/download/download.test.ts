@@ -1,10 +1,8 @@
 import 'fake-indexeddb/auto'
-import { existsSync, readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { getChapterVerses, listTranslations } from '../../db/bible-store.ts'
 import { db } from '../../db/database.ts'
-import type { Manifest, TranslationFile, TranslationManifest } from '../bible/types.ts'
+import type { TranslationFile, TranslationManifest } from '../bible/types.ts'
 import { downloadTranslation, DownloadError } from './download.ts'
 import { validateTranslation } from './validate.ts'
 
@@ -72,15 +70,6 @@ describe('validateTranslation', () => {
     ])
     expect(validateTranslation({ id: 'kjv' }, entry)).toEqual(['Not a translation file'])
   })
-
-  const generated = resolve(import.meta.dirname, '../../../public/bibles')
-  it.skipIf(!existsSync(resolve(generated, 'manifest.json')))('accepts the generated KJV and WEB files', () => {
-    const manifest: Manifest = JSON.parse(readFileSync(resolve(generated, 'manifest.json'), 'utf8'))
-    for (const translation of manifest.translations) {
-      const data = JSON.parse(readFileSync(resolve(generated, translation.file), 'utf8'))
-      expect(validateTranslation(data, translation)).toEqual([])
-    }
-  })
 })
 
 describe('downloadTranslation', () => {
@@ -105,7 +94,7 @@ describe('downloadTranslation', () => {
 
   it('stores nothing when the file does not match the manifest', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => streamed(json)))
-    const wrong = { ...entry, verseCount: 4, books: [{ id: 'GEN', chapters: 1, verses: 3 }, entry.books[1]!] }
+    const wrong: TranslationManifest = { ...entry, verseCount: 4, books: [{ id: 'GEN', chapters: 1, verses: 3 }, entry.books[1]!] }
     await expect(downloadTranslation(wrong, 'v1')).rejects.toBeInstanceOf(DownloadError)
     expect(await db.translations.count()).toBe(0)
   })

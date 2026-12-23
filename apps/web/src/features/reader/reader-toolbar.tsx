@@ -1,0 +1,148 @@
+import { Check, ChevronDown, Minus, Plus } from 'lucide-react'
+import { useRef } from 'react'
+import { Link } from 'react-router'
+import type { TranslationRecord } from '../../db/database'
+import { chapterTitle, readerPath, type ChapterRef } from '../bible/navigation'
+import { ThemePicker } from '../theme/theme-picker'
+import { setTextSize, stepTextSize, textSizes, useTextSize } from './text-size'
+
+/** Reader top bar: passage button, translation menu and the Aa (text) panel. */
+export function ReaderToolbar({
+  current,
+  translation,
+  installed,
+  onOpenPicker,
+}: {
+  current: ChapterRef
+  translation: TranslationRecord
+  installed: TranslationRecord[]
+  onOpenPicker: () => void
+}) {
+  return (
+    <header className="sticky top-0 z-10 flex items-center gap-1 border-b border-line bg-canvas py-2.5 ps-4 pe-3 md:py-3">
+      <button
+        type="button"
+        onClick={onOpenPicker}
+        aria-label={`Choose book and chapter, currently ${chapterTitle(current)}`}
+        aria-haspopup="dialog"
+        className="inline-flex h-11 items-center gap-1.5 rounded-full bg-surface ps-4.5 pe-3.5 font-semibold hover:bg-accent-tint"
+      >
+        {chapterTitle(current)}
+        <ChevronDown className="size-4 flex-none" strokeWidth={2.25} aria-hidden="true" />
+      </button>
+      <TranslationMenu current={current} translation={translation} installed={installed} />
+      <span className="flex-1" />
+      <TextPanel />
+    </header>
+  )
+}
+
+const popoverClasses =
+  'fixed inset-auto top-[4.25rem] end-3 m-0 w-[min(20rem,calc(100vw-1.5rem))] rounded-lg border border-line bg-canvas p-2 text-ink shadow-xl'
+
+function TranslationMenu({
+  current,
+  translation,
+  installed,
+}: {
+  current: ChapterRef
+  translation: TranslationRecord
+  installed: TranslationRecord[]
+}) {
+  const popover = useRef<HTMLDivElement>(null)
+  const close = () => popover.current?.hidePopover()
+  return (
+    <>
+      <button
+        type="button"
+        popoverTarget="translation-menu"
+        aria-label={`Translation: ${translation.name}. Change translation`}
+        className="inline-flex h-11 min-w-11 items-center justify-center gap-1 rounded-full px-3 text-sm font-semibold text-ink-muted hover:bg-surface hover:text-ink"
+      >
+        {translation.abbreviation}
+        <ChevronDown className="size-4 flex-none" strokeWidth={2.25} aria-hidden="true" />
+      </button>
+      <div ref={popover} id="translation-menu" popover="auto" className={popoverClasses}>
+        <p className="px-2.5 pt-1.5 pb-1 text-xs font-semibold tracking-widest text-ink-muted uppercase">
+          On this device
+        </p>
+        <ul>
+          {installed.map((t) => (
+            <li key={t.id}>
+              <Link
+                to={readerPath(t.id, current)}
+                onClick={close}
+                aria-current={t.id === translation.id ? 'true' : undefined}
+                className="flex min-h-13 items-center justify-between rounded-md px-2.5 hover:bg-surface aria-[current=true]:bg-surface"
+              >
+                <span>
+                  <span className="block font-semibold">{t.abbreviation}</span>
+                  <span className="block text-sm text-ink-muted">{t.name}</span>
+                </span>
+                {t.id === translation.id && (
+                  <Check className="size-5 flex-none text-accent" strokeWidth={2.5} aria-hidden="true" />
+                )}
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <div className="mx-1 my-1.5 h-px bg-line" />
+        <Link
+          to="/you"
+          onClick={close}
+          className="flex min-h-13 items-center gap-2.5 rounded-md px-2.5 font-semibold text-accent hover:bg-surface"
+        >
+          <Plus className="size-5 flex-none" strokeWidth={2.25} aria-hidden="true" />
+          Add translation
+        </Link>
+      </div>
+    </>
+  )
+}
+
+function TextPanel() {
+  const size = useTextSize()
+  const smallest = size === textSizes[0]
+  const largest = size === textSizes[textSizes.length - 1]
+  return (
+    <>
+      <button
+        type="button"
+        popoverTarget="text-panel"
+        aria-label="Text settings"
+        className="flex size-11 items-center justify-center rounded-full text-xl font-medium hover:bg-surface"
+      >
+        Aa
+      </button>
+      <div id="text-panel" popover="auto" aria-label="Text settings" className={`${popoverClasses} p-4`}>
+        <p className="mb-2 text-xs font-semibold tracking-widest text-ink-muted uppercase">Text size</p>
+        <div className="flex items-center justify-between gap-2 rounded-lg bg-surface p-1">
+          <button
+            type="button"
+            onClick={() => setTextSize(stepTextSize(size, -1))}
+            disabled={smallest}
+            aria-label="Smaller text"
+            className="flex size-11 items-center justify-center rounded-md hover:bg-accent-tint disabled:opacity-40 disabled:hover:bg-transparent"
+          >
+            <Minus className="size-5" strokeWidth={2} aria-hidden="true" />
+          </button>
+          <span className="tabular-nums" aria-live="polite">
+            {size} px
+          </span>
+          <button
+            type="button"
+            onClick={() => setTextSize(stepTextSize(size, 1))}
+            disabled={largest}
+            aria-label="Larger text"
+            className="flex size-11 items-center justify-center rounded-md hover:bg-accent-tint disabled:opacity-40 disabled:hover:bg-transparent"
+          >
+            <Plus className="size-5" strokeWidth={2} aria-hidden="true" />
+          </button>
+        </div>
+        <div className="mt-5">
+          <ThemePicker />
+        </div>
+      </div>
+    </>
+  )
+}

@@ -1,10 +1,11 @@
+import { Page } from '../../components/page'
 import { PageTitle } from '../../components/page-title'
 import { BibleVersions } from '../download/bible-versions'
 import { ThemePicker } from '../theme/theme-picker'
 
 export function YouPage() {
   return (
-    <>
+    <Page>
       <PageTitle>You</PageTitle>
       <div className="mt-8 flex max-w-xl flex-col gap-12">
         <section aria-labelledby="you-bibles">
@@ -17,6 +18,6 @@ export function YouPage() {
           <ThemePicker />
         </section>
       </div>
-    </>
+    </Page>
   )
 }

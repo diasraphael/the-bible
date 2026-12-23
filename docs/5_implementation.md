@@ -329,15 +329,22 @@ Mark downloaded ──► Today
 
 ---
 
-## Step 6 — Reader
+## Step 6 — Reader  (built, browser check pending)
 
-* [ ] Chapter view from the local DB (header, verse numbers, serif/sans per design)
-* [ ] Book + chapter picker (the "Find a passage" accordion from the design)
-* [ ] Previous / next chapter bar, across book boundaries
-* [ ] Translation switcher (downloaded translations only)
-* [ ] `Aa` panel: text size, light/dark/system theme
-* [ ] Loading, error and "translation not downloaded" states
-* [ ] Save reading position when the user scrolls / changes chapter
+* [x] Chapter view from the local DB (`src/features/reader/`): book eyebrow, chapter title ("Psalm 23", "Genesis 1"), paragraphs, poetry lines indented by level, section headings, psalm titles, italics for words the translators added, small verse numbers (each with an `id`, e.g. `#v16`). DM Sans at the design's 19px / 1.75
+* [x] URLs: `/read/kjv/jhn/3`. `/read` reopens the last reading position, else Genesis 1 (KJV if downloaded)
+* [x] Book + chapter picker: the design's "Find a passage" dialog, with Old / New Testament and a book list that opens to a chapter grid. Opened from the passage button in the top bar or the middle of the chapter bar
+* [x] Previous / next chapter: the design's joined chapter bar, crossing book boundaries (Malachi 4 → Matthew 1), stopping at Genesis 1 and Revelation 22
+* [x] Translation switcher: the KJV chip opens a menu of downloaded translations (same chapter in the other one) and "Add translation" (→ You)
+* [x] `Aa` panel: text size (16-30px, 7 steps) and the System / Light / Dark theme. Text size is kept in `localStorage`, like the theme
+* [x] States: chapter not found, translation not on this device (with a link to download it or read in another), chapter missing from the database
+* [x] Save reading position when the chapter changes (verse 1 for now; per-verse position while scrolling comes later)
+* [x] Tests: `navigation.test.ts` walks all 1,189 chapters forwards and backwards
+
+Notes:
+* The KJV's 1769 paragraph marks (¶, 2,970 of them) are removed by the converter (`scripts/usfx.ts`), so they appear nowhere: not in the reader, search or copied text.
+* Words of Jesus are stored (`wj`) but not colored.
+* Highlights, bookmarks, notes and verse actions are step 9; Compare is step 10.
 
 **Done when:** Genesis 1 through Revelation 22 can be read offline, with correct next/previous.
 

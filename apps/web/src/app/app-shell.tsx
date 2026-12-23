@@ -64,7 +64,7 @@ export function AppShell() {
         </ul>
       </nav>
 
-      <main id="main" className="row-start-1 min-w-0 p-6 md:col-start-2 md:p-8">
+      <main id="main" className="row-start-1 min-w-0 md:col-start-2">
         <Outlet />
       </main>
     </div>

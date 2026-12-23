@@ -7,8 +7,8 @@ import type { Block, BlockKind, Chapter, TextRun } from '../src/features/bible/t
  *
  * Kept: paragraphs, poetry levels, list items, headings, psalm superscriptions, stanza breaks,
  * verse starts, italics (`add`, `tl`) and words of Jesus (`wj`).
- * Dropped on purpose: footnotes, cross references, Strong's numbers, book titles and the
- * non-canonical books. Unknown tags throw, so a new source can never lose text silently.
+ * Dropped on purpose: footnotes, cross references, Strong's numbers, book titles, the KJV's
+ * ¶ paragraph marks and the non-canonical books. Unknown tags throw, so a new source can never lose text silently.
  */
 
 const canon = new Set<string>(books.map((book) => book.id))
@@ -78,7 +78,8 @@ export function parseUsfx(xml: string): ParseResult {
       if (chapter && raw.trim()) result.problems.push(`${where()}: text outside a block: "${raw.trim().slice(0, 40)}"`)
       return
     }
-    let text = raw.replace(/\s+/g, ' ')
+    // The KJV marks the 1769 paragraph starts with ¶; it is a typesetting mark, not part of the text.
+    let text = raw.replace(/¶/g, '').replace(/\s+/g, ' ')
     // Never start a block, a verse or a styled run with the separator of the previous one.
     if (block.c.length === 0 || tail() === '' || tail().endsWith(' ')) text = text.trimStart()
     if (!text) return
