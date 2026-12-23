@@ -1,4 +1,7 @@
+import { useLiveQuery } from 'dexie-react-hooks'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import { db } from '../db/database'
+import { WelcomePage } from '../features/download/welcome-page'
 import { LibraryPage } from '../features/library/library-page'
 import { ReaderPage } from '../features/reader/reader-page'
 import { SearchPage } from '../features/search/search-page'
@@ -7,18 +10,25 @@ import { YouPage } from '../features/you/you-page'
 import { AppShell } from './app-shell'
 
 export function App() {
+  // undefined while the database opens; then the number of downloaded translations.
+  const translationCount = useLiveQuery(() => db.translations.count())
+
   return (
     <BrowserRouter>
-      <Routes>
-        <Route element={<AppShell />}>
-          <Route index element={<TodayPage />} />
-          <Route path="read" element={<ReaderPage />} />
-          <Route path="search" element={<SearchPage />} />
-          <Route path="saved" element={<LibraryPage />} />
-          <Route path="you" element={<YouPage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Route>
-      </Routes>
+      {translationCount === undefined ? null : translationCount === 0 ? (
+        <WelcomePage />
+      ) : (
+        <Routes>
+          <Route element={<AppShell />}>
+            <Route index element={<TodayPage />} />
+            <Route path="read" element={<ReaderPage />} />
+            <Route path="search" element={<SearchPage />} />
+            <Route path="saved" element={<LibraryPage />} />
+            <Route path="you" element={<YouPage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Route>
+        </Routes>
+      )}
     </BrowserRouter>
   )
 }

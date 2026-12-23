@@ -18,9 +18,14 @@ export type TranslationRecord = {
   id: string
   name: string
   abbreviation: string
-  /** Only `downloaded` translations are readable. Step 4 sets `downloading` while it fetches. */
-  status: 'downloading' | 'downloaded'
-  downloadedAt: Timestamp | null
+  /**
+   * Always `downloaded`: a translation is stored in one transaction only after its whole file
+   * has arrived and passed validation, so there is no partial state to record.
+   */
+  status: 'downloaded'
+  downloadedAt: Timestamp
+  /** Size of the downloaded file, shown in the You tab even when offline. */
+  bytes: number
   /** `generatedFrom` hash of the manifest the text came from, to detect a newer edition. */
   version: string
 }

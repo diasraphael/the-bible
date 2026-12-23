@@ -31,6 +31,7 @@ export async function storeTranslation(entry: TranslationManifest, version: stri
       abbreviation: entry.abbreviation,
       status: 'downloaded',
       downloadedAt: Date.now(),
+      bytes: entry.bytes,
       version,
     })
   })
