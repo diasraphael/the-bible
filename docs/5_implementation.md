@@ -318,12 +318,15 @@ Mark downloaded ──► Today
 
 ---
 
-## Step 5 — Offline app shell (PWA)
+## Step 5 — Offline app shell (PWA)  (built, browser check pending)
 
-* [ ] Add `vite-plugin-pwa`, app manifest (name The Bible, icons, theme color)
-* [ ] Precache the app shell and fonts
-* [ ] Offline indicator in the UI
-* [ ] "Add to Home Screen" hint (important for iOS storage)
+* [x] `vite-plugin-pwa` (Workbox `generateSW`) and app manifest: name The Bible, short name Bible, cream theme and background color, standalone
+* [x] Icons: `public/icon.svg` (the open book in cream on maroon). `npm run icons` generates the favicon, PWA icons (64, 192, 512, maskable 512) and the Apple touch icon (`pwa-assets.config.ts`). Replaces Vite's default favicon
+* [x] Precache the app shell and fonts: 18 files, about 480 KB. `public/bibles/` is **not** precached (it is downloaded on demand into IndexedDB), and navigations to `/bibles/` never get the app page
+* [x] Updates wait for the user: "A new version of the app is ready. Reload / Later". First install shows "The app is ready to work offline" (`src/features/pwa/update-prompt.tsx`)
+* [x] Offline indicator: "Offline. Downloaded Bibles still work." above every page (`offline-badge.tsx`)
+* [x] "Add to Home Screen" hint on Today and You (`install-hint.tsx`): an Install app button where the browser offers it (Chrome, Edge, Android), step-by-step text on iPhone and iPad Safari, nothing once installed or dismissed
+* The service worker only runs in a production build: test with `npm run build && npm run preview` (http://localhost:4173), not `npm run dev`
 
 **Done when:** with the network turned off in DevTools, a hard reload still opens the app and shows downloaded content.
 

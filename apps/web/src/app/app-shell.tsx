@@ -7,6 +7,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router'
+import { OfflineBadge } from '../features/pwa/offline-badge'
 
 type NavItem = {
   to: string
@@ -65,6 +66,7 @@ export function AppShell() {
       </nav>
 
       <main id="main" className="row-start-1 min-w-0 md:col-start-2">
+        <OfflineBadge />
         <Outlet />
       </main>
     </div>
