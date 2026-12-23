@@ -1,0 +1,11 @@
+// Cloudflare Workers deploy: serves the built app (dist) as static assets, no server code.
+// Cloudflare builds it with `npm run build`, then deploys with `npx wrangler deploy`.
+{
+  "name": "the-bible",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // Any path that is not a file (such as /read/kjv/jhn/3) gets index.html, so links open directly.
+    "not_found_handling": "single-page-application"
+  }
+}
