@@ -65,11 +65,11 @@ export function VerseActions({ translation, verseRef, onClose }: { translation: 
   // On phones, scroll the verse up if the sheet covers it.
   useLayoutEffect(() => {
     if (!panel.current || matchMedia(desktop).matches) return
-    const spans = document.querySelectorAll(`[data-verse="${verse}"]`)
-    const last = spans[spans.length - 1]
-    if (!last) return
+    const parts = [...document.querySelectorAll(`[data-verse="${verse}"]`)]
+    if (!parts.length) return
+    const bottom = Math.max(...parts.map((part) => part.getBoundingClientRect().bottom))
     const visibleBottom = panel.current.getBoundingClientRect().top - 16
-    const overlap = last.getBoundingClientRect().bottom - visibleBottom
+    const overlap = bottom - visibleBottom
     if (overlap > 0) scrollBy({ top: overlap, behavior: 'smooth' })
   }, [verse])
 
