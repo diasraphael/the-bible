@@ -69,6 +69,11 @@ describe('parseUsfx', () => {
     ])
   })
 
+  it('drops the KJV paragraph marks', () => {
+    const result = parseUsfx(wrap('<c id="1" /><p style="p"><v id="1" />¶ For God so loved the world.<ve /></p>'))
+    expect(result.books.get('PSA')![0]!.blocks[0]!.c).toEqual([{ v: 1 }, 'For God so loved the world.'])
+  })
+
   it('refuses unknown elements instead of losing text', () => {
     expect(() => parseUsfx(wrap('<c id="1" /><p style="p"><zzz>x</zzz></p>'))).toThrow(/unknown element/)
   })

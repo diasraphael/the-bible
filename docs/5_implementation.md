@@ -342,7 +342,7 @@ Mark downloaded ──► Today
 * [x] Tests: `navigation.test.ts` walks all 1,189 chapters forwards and backwards
 
 Notes:
-* KJV text contains the 1769 paragraph marks (¶), shown as in the source. Decide whether to hide them.
+* The KJV's 1769 paragraph marks (¶, 2,970 of them) are removed by the converter (`scripts/usfx.ts`), so they appear nowhere: not in the reader, search or copied text.
 * Words of Jesus are stored (`wj`) but not colored.
 * Highlights, bookmarks, notes and verse actions are step 9; Compare is step 10.
 
