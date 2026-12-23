@@ -1,8 +1,8 @@
 import type { BookId } from './books.ts'
 
 /**
- * Shape of the generated Bible files (public/bibles/<translation>/<book>.json).
- * Short keys keep the files small, since users download the whole translation.
+ * Shape of the generated Bible files: one file per translation (public/bibles/<translation>.json).
+ * Short keys keep the file small, since users download the whole translation at once.
  *
  * A chapter is a list of blocks (paragraphs, poetry lines, headings). A verse is not
  * a block: it starts at a `{ v }` marker inside a block and runs until the next marker,
@@ -28,6 +28,9 @@ export type Chapter = { n: number; blocks: Block[] }
 
 export type BookFile = { id: BookId; chapters: Chapter[] }
 
+/** Contents of `public/bibles/<translation>.json`. */
+export type TranslationFile = { id: string; books: BookFile[] }
+
 /** Entry in `public/bibles/manifest.json`. */
 export type TranslationManifest = {
   id: string
@@ -37,9 +40,13 @@ export type TranslationManifest = {
   license: string
   licenseNote: string
   source: { name: string; url: string; date: string }
+  /** File to download, relative to `public/bibles/`. */
+  file: string
+  /** Uncompressed size, to show download progress while the response streams in. */
+  bytes: number
   verseCount: number
-  totalBytes: number
-  books: { id: BookId; file: string; bytes: number; chapters: number; verses: number }[]
+  /** Expected shape, to validate a download before marking it complete. */
+  books: { id: BookId; chapters: number; verses: number }[]
 }
 
 export type Manifest = {

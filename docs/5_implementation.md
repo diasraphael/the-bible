@@ -97,7 +97,7 @@ React Native + Expo (the `Native` screens) comes **after** v1, reusing the data 
 Bible text is **static JSON files** served as assets, then copied into the browser's database.
 
 ```text
-Build time:  source data ──► script ──► JSON files (per translation / per book)
+Build time:  source data ──► script ──► one JSON file per translation
 Run time:    browser ──► fetch JSON ──► IndexedDB ──► read offline
 ```
 
@@ -133,9 +133,9 @@ Tailwind is web-only: the later Expo app reuses the token **values**, not the CS
 | Risk | Mitigation |
 | ---- | ---------- |
 | **iOS Safari can evict site data** if the site is unused for about a week, unless installed to the Home Screen | Request persistent storage; prompt "Add to Home Screen"; detect missing data and offer re-download |
-| Download interrupted | Download per book, track progress per book, resume only missing books |
-| Corrupt / partial data | Validate counts per book before marking "downloaded" |
-| Large single file is slow to parse | Split into 66 book files plus a manifest |
+| Download interrupted | One file of about 1.3 MB gzipped, so a retry is cheap. Nothing is marked downloaded until the whole file is validated and stored |
+| Corrupt / partial data | Validate book, chapter and verse counts against the manifest before marking "downloaded" |
+| Parsing a 5 MB file blocks the page briefly (about 50 ms for `JSON.parse`) | Acceptable. If it ever shows, parse in a Web Worker |
 | Offline first load fails | Service worker precaches the app shell; test with network off |
 
 ---
@@ -199,14 +199,12 @@ Notes:
 
 ```text
 public/bibles/
-├── manifest.json      # translations, license, source, per-book bytes/chapters/verses
-├── kjv/
-│   ├── gen.json       # one file per book, lowercase USFM id
-│   ├── ...
-│   └── rev.json
-└── web/ ...
+├── manifest.json   # translations, license, source, file name, size in bytes, expected book/chapter/verse counts
+├── kjv.json        # whole translation: { id, books: [ { id, chapters } ] }
+└── web.json
 ```
 
+* [x] One file per translation (about 5 MB, about 1.3 MB gzipped on the wire): one request, one progress bar, no partial state to repair. The manifest has the exact byte size so step 4 can show progress while the response streams in.
 * [x] Data model (`src/features/bible/types.ts`): a chapter is a list of **blocks** (`p`, `q1`-`q3` poetry, `li`, `d` psalm superscription, `s` heading, `sp`, `b` stanza break). Text is plain strings plus `{ t, i, wj }` runs (italic = words added by translators, `wj` = words of Jesus) and `{ v }` verse markers. A verse is whatever follows its marker, so it can span several poetry lines. `versesOf(chapter)` flattens to plain verses for search, copy and compare.
 
 ```text
@@ -245,8 +243,8 @@ Notes and decisions:
 
 ```text
 translations   id, name, abbreviation, status, downloadedAt, version
-verses         [translationId+bookId+chapter+verse], text, …
-downloadProgress translationId, booksDone, booksTotal
+chapters       [translationId+bookId+chapter], blocks      (formatted text, for the reader)
+verses         [translationId+bookId+chapter+verse], text  (plain text, for search, copy, compare)
 readingProgress  id, translationId, bookId, chapter, verse, updatedAt
 highlights     id, translationId?, bookId, chapter, verse, color, updatedAt, deletedAt
 bookmarks      id, bookId, chapter, verse, updatedAt, deletedAt
@@ -281,7 +279,7 @@ Online? ──No──► "Connect to the internet to download" + retry
 Choose translation (KJV / WEB, size shown)
    │
    ▼
-Download book by book, progress bar
+Download one file, progress bar
    │
    ▼
 Validate ──fail──► Retry failed books
@@ -291,14 +289,14 @@ Mark downloaded ──► Today
 ```
 
 * [ ] Welcome / choose translation screen
-* [ ] Fetch `manifest.json`, then each book file, store in `verses`
-* [ ] Progress (`23 of 66 books`), cancel, retry
-* [ ] Resume after reload (skip books already stored)
+* [ ] Fetch `manifest.json`, then the translation file as a stream so progress can be shown against `bytes`; parse it and store all verses in one database transaction
+* [ ] Progress in MB (`2.1 of 5.1 MB`), cancel, retry
+* [ ] No partial resume: an interrupted download starts again, and any half-written data is removed on the next launch
 * [ ] Validate counts, then set status `downloaded`
 * [ ] Request persistent storage
 * [ ] You tab: list downloaded translations, size, delete, download another
 
-**Done when:** you can download KJV, kill the tab mid-download, reopen, resume, and finish.
+**Done when:** you can download KJV, kill the tab mid-download, reopen, restart the download and finish, with no leftover partial data.
 
 ---
 
@@ -374,7 +372,7 @@ Mark downloaded ──► Today
 
 * [ ] Empty / loading / error states audited against requirements section 6
 * [ ] Accessibility pass: contrast, focus order, screen-reader labels, 44px touch targets
-* [ ] Tests: reference parser, download resume, repositories, a Playwright offline flow
+* [ ] Tests: reference parser, interrupted download cleanup, repositories, a Playwright offline flow
 * [ ] Deploy the web app (static host, provider still to decide)
 * [ ] Verify on real iPhone and Android: install, download, airplane mode
 

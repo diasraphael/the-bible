@@ -2,7 +2,7 @@
  * Build the downloadable Bible files from the vendored USFX sources.
  *
  *   data/sources/translations.json + *.xml.gz  ->  public/bibles/manifest.json
- *                                                  public/bibles/<translation>/<book>.json
+ *                                                  public/bibles/<translation>.json
  *
  * Run with `npm run build:bibles`. Skips work when sources and scripts are unchanged.
  */
@@ -12,7 +12,7 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gunzipSync } from 'node:zlib'
 import { books, type BookId } from '../src/features/bible/books.ts'
-import type { BookFile, Chapter, Manifest, TranslationManifest } from '../src/features/bible/types.ts'
+import type { Chapter, Manifest, TranslationFile, TranslationManifest } from '../src/features/bible/types.ts'
 import { versesOf } from '../src/features/bible/verses.ts'
 import { parseUsfx } from './usfx.ts'
 
@@ -24,7 +24,8 @@ const scriptsDir = dirname(fileURLToPath(import.meta.url))
 /** Total verses in the Protestant canon (KJV versification). */
 const KJV_VERSE_TOTAL = 31102
 
-type SourceConfig = Omit<TranslationManifest, 'verseCount' | 'totalBytes' | 'books'> & {
+type SourceConfig = Omit<TranslationManifest, 'file' | 'bytes' | 'verseCount' | 'books'> & {
+  /** Source file under data/sources. */
   file: string
   /** Critical-text translations such as WEB leave some verses empty (with a footnote in the source). */
   allowEmptyVerses?: boolean
@@ -96,9 +97,9 @@ function build() {
   const manifest: Manifest = { schema: 1, generatedFrom, translations: [] }
   const verseCounts = new Map<string, Map<string, number>>()
 
-  for (const { file, allowEmptyVerses = false, ...config } of sources) {
+  for (const { file: sourceFile, allowEmptyVerses = false, ...config } of sources) {
     const started = Date.now()
-    const xml = gunzipSync(readFileSync(resolve(sourcesDir, file))).toString('utf8')
+    const xml = gunzipSync(readFileSync(resolve(sourcesDir, sourceFile))).toString('utf8')
     const { books: parsed, problems } = parseUsfx(xml)
     if (problems.length > 0) fail(`${config.id}: ${problems.length} problems, first: ${problems[0]}`)
 
@@ -107,33 +108,35 @@ function build() {
       fail(`kjv: expected ${KJV_VERSE_TOTAL} verses, found ${verseCount}`)
     }
 
-    const dir = resolve(outDir, config.id)
-    mkdirSync(dir, { recursive: true })
-
-    const entry: TranslationManifest = { ...config, verseCount, totalBytes: 0, books: [] }
-    const perChapter = new Map<string, number>()
-    for (const book of books) {
-      const chapters = parsed.get(book.id)!
-      const json = JSON.stringify({ id: book.id, chapters } satisfies BookFile)
-      const bytes = Buffer.byteLength(json)
-      const fileName = `${book.id.toLowerCase()}.json`
-      writeFileSync(resolve(dir, fileName), json)
-
-      let verses = 0
-      for (const chapter of chapters) {
-        const count = versesOf(chapter).length
-        verses += count
-        perChapter.set(`${book.id} ${chapter.n}`, count)
-      }
-      entry.books.push({ id: book.id, file: fileName, bytes, chapters: chapters.length, verses })
-      entry.totalBytes += bytes
+    const translation: TranslationFile = {
+      id: config.id,
+      books: books.map((book) => ({ id: book.id, chapters: parsed.get(book.id)! })),
     }
+    const json = JSON.stringify(translation)
+    const file = `${config.id}.json`
+    mkdirSync(outDir, { recursive: true })
+    writeFileSync(resolve(outDir, file), json)
+
+    const perChapter = new Map<string, number>()
+    const entry: TranslationManifest = {
+      ...config,
+      file,
+      bytes: Buffer.byteLength(json),
+      verseCount,
+      books: translation.books.map(({ id, chapters }) => {
+        let verses = 0
+        for (const chapter of chapters) {
+          const count = versesOf(chapter).length
+          verses += count
+          perChapter.set(`${id} ${chapter.n}`, count)
+        }
+        return { id, chapters: chapters.length, verses }
+      }),
+    }
+    console.log(`✓ ${config.abbreviation}: ${verseCount} verses, ${(entry.bytes / 1e6).toFixed(1)} MB, ${Date.now() - started} ms`)
     if (empty.length > 0) console.log(`  ${empty.length} verses are intentionally empty in ${config.abbreviation}: ${empty.join(', ')}`)
     manifest.translations.push(entry)
     verseCounts.set(config.id, perChapter)
-    console.log(
-      `✓ ${config.abbreviation}: ${verseCount} verses, ${(entry.totalBytes / 1e6).toFixed(1)} MB, ${Date.now() - started} ms`,
-    )
   }
 
   // Versification differences matter for the compare view, so report them (not an error).
