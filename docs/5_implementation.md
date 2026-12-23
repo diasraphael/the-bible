@@ -97,7 +97,7 @@ React Native + Expo (the `Native` screens) comes **after** v1, reusing the data 
 Bible text is **static JSON files** served as assets, then copied into the browser's database.
 
 ```text
-Build time:  source data ──► script ──► JSON files (per translation / per book)
+Build time:  source data ──► script ──► one JSON file per translation
 Run time:    browser ──► fetch JSON ──► IndexedDB ──► read offline
 ```
 
@@ -133,9 +133,9 @@ Tailwind is web-only: the later Expo app reuses the token **values**, not the CS
 | Risk | Mitigation |
 | ---- | ---------- |
 | **iOS Safari can evict site data** if the site is unused for about a week, unless installed to the Home Screen | Request persistent storage; prompt "Add to Home Screen"; detect missing data and offer re-download |
-| Download interrupted | Download per book, track progress per book, resume only missing books |
-| Corrupt / partial data | Validate counts per book before marking "downloaded" |
-| Large single file is slow to parse | Split into 66 book files plus a manifest |
+| Download interrupted | One file of about 1.3 MB gzipped, so a retry is cheap. Nothing is marked downloaded until the whole file is validated and stored |
+| Corrupt / partial data | Validate book, chapter and verse counts against the manifest before marking "downloaded" |
+| Parsing a 5 MB file blocks the page briefly (about 50 ms for `JSON.parse`) | Acceptable. If it ever shows, parse in a Web Worker |
 | Offline first load fails | Service worker precaches the app shell; test with network off |
 
 ---
@@ -147,7 +147,7 @@ Each step ends with a **Done when** check. Do them in order.
 ## Step 0 — Confirm decisions
 
 * [ ] Agree D1–D6
-* [ ] Confirm KJV + WEB source and license text
+* [x] Confirm KJV + WEB source and license text (eBible.org, see Step 2 notes; UK printing note for KJV still open)
 * [ ] Decide what happens to Plans tab and Audio icon (hide vs. placeholder)
 * [ ] Update `1_product-requirements.md` and `2_architecture.md` to mention the v1 narrowing
 
@@ -191,31 +191,48 @@ Notes:
 
 ---
 
-## Step 2 — Bible data pipeline
+## Step 2 — Bible data pipeline  (built)
 
-* [ ] Pick a reliable source for KJV and WEB (no scraping, see requirements)
-* [ ] Write a script in `scripts/` that converts the source into:
+* [x] Source: **eBible.org USFX** (structured XML) for KJV and WEB. No scraping, no hand parsing of text. The files are **vendored** in `data/sources/` (gzipped, about 6 MB) with their copyright pages, because eBible republishes the files periodically and builds must be reproducible. `data/sources/translations.json` holds the metadata, license note and source URL/date per translation.
+* [x] Converter: `apps/web/scripts/usfx.ts` (parser) and `build-bibles.ts` (build + validation). Run `npm run build:bibles`; `dev` and `build` run it first, and it skips work when sources and scripts are unchanged.
+* [x] Output (git-ignored, generated into `apps/web/public/bibles/`):
 
 ```text
 public/bibles/
-├── manifest.json            # translations, version, size, book list, counts
-├── kjv/
-│   ├── 01-genesis.json
-│   ├── ...
-│   └── 66-revelation.json
-└── web/ ...
+├── manifest.json   # translations, license, source, file name, size in bytes, expected book/chapter/verse counts
+├── kjv.json        # whole translation: { id, books: [ { id, chapters } ] }
+└── web.json
 ```
 
-* [ ] Book file shape (keep formatting room: paragraphs, headings, poetry, italics):
+* [x] One file per translation (about 5 MB, about 1.3 MB gzipped on the wire): one request, one progress bar, no partial state to repair. The manifest has the exact byte size so step 4 can show progress while the response streams in.
+* [x] Data model (`src/features/bible/types.ts`): a chapter is a list of **blocks** (`p`, `q1`-`q3` poetry, `li`, `d` psalm superscription, `s` heading, `sp`, `b` stanza break). Text is plain strings plus `{ t, i, wj }` runs (italic = words added by translators, `wj` = words of Jesus) and `{ v }` verse markers. A verse is whatever follows its marker, so it can span several poetry lines. `versesOf(chapter)` flattens to plain verses for search, copy and compare.
 
 ```text
-{ book: "psalms", chapters: [ { n: 23, title?, verses: [ { n: 1, text: "…" } ] } ] }
+{"k":"q1","c":[{"v":1},"The LORD ",{"t":"is","i":1}," my shepherd; I shall not want."]}
 ```
 
-* [ ] Static data for the 66 books: id, name, testament, chapter count
-* [ ] Script validates verse counts per book against a known table
+* [x] Book list (`src/features/bible/books.ts`): id, name, testament, chapter count for the 66 books.
+* [x] Validation, build fails on any of these: all 66 books present, chapter counts per book, chapters in order, verses numbered 1..N without gaps, no empty verses (except WEB's known omissions), no scripture text outside a verse, unknown XML elements, verse ranges. KJV must total exactly 31,102 verses.
+* [x] Tests: `npm test` (parser and `versesOf`).
 
-**Done when:** `npm run build:bibles` produces files and the validation passes for both translations.
+Results:
+
+| Translation | Verses | Size | Gzipped |
+| ----------- | ------ | ---- | ------- |
+| KJV | 31,102 | 5.1 MB | about 1.4 MB |
+| WEB | 31,103 | 4.9 MB | about 1.3 MB |
+
+Notes and decisions:
+
+* **Left out on purpose:** footnotes, cross references, Strong's numbers, Apocrypha, book introductions. They can be added later without changing the model for verses.
+* **WEB omitted verses.** Five verses are empty in WEB because it follows the older manuscripts: Luke 17:36, Acts 8:37, 15:34, 24:7, Romans 16:25. The reader should show them as omitted, not as an error.
+* **Versification differs in Romans.** WEB places the closing doxology at the end of chapter 14 (14:24-26) and KJV at the end of chapter 16 (16:25-27). Romans 14 has 23 verses in KJV and 26 in WEB, Romans 16 has 27 and 25. The compare view (step 10) must match verses by chapter and verse and tolerate gaps.
+* **Edition.** The design mock shows "Yahweh is my shepherd". The source we use is the updated WEB, which reads "The LORD is my shepherd". Same translation family, different edition. Confirm which one you want.
+* **Licensing.** Both are public domain. WEB: the name is a trademark of eBible.org, so do not change the words and still call it WEB (dropping notes is fine). KJV: outside the UK it is free; inside the UK the Crown's letters patent cover **printing**, not apparently digital use, but check this before a UK store release.
+* **Offline caching.** `public/bibles` is about 10 MB. The service worker (step 5) must **not** precache it, because step 4 downloads one translation on demand.
+* **Updating a source.** Download the new `*_usfx.zip` from eBible.org, gzip the `.xml` into `data/sources/<id>/`, update `source.date` in `translations.json`, run `npm run build:bibles`. Validation shows what changed.
+
+**Done when:** `npm run build:bibles` produces files and the validation passes for both translations. ✅
 
 ---
 
@@ -226,8 +243,8 @@ public/bibles/
 
 ```text
 translations   id, name, abbreviation, status, downloadedAt, version
-verses         [translationId+bookId+chapter+verse], text, …
-downloadProgress translationId, booksDone, booksTotal
+chapters       [translationId+bookId+chapter], blocks      (formatted text, for the reader)
+verses         [translationId+bookId+chapter+verse], text  (plain text, for search, copy, compare)
 readingProgress  id, translationId, bookId, chapter, verse, updatedAt
 highlights     id, translationId?, bookId, chapter, verse, color, updatedAt, deletedAt
 bookmarks      id, bookId, chapter, verse, updatedAt, deletedAt
@@ -262,24 +279,24 @@ Online? ──No──► "Connect to the internet to download" + retry
 Choose translation (KJV / WEB, size shown)
    │
    ▼
-Download book by book, progress bar
+Download one file, progress bar
    │
    ▼
-Validate ──fail──► Retry failed books
+Validate ──fail──► Delete partial data, retry download
    │ ok
    ▼
 Mark downloaded ──► Today
 ```
 
 * [ ] Welcome / choose translation screen
-* [ ] Fetch `manifest.json`, then each book file, store in `verses`
-* [ ] Progress (`23 of 66 books`), cancel, retry
-* [ ] Resume after reload (skip books already stored)
+* [ ] Fetch `manifest.json`, then the translation file as a stream so progress can be shown against `bytes`; parse it and store all verses in one database transaction
+* [ ] Progress in MB (`2.1 of 5.1 MB`), cancel, retry
+* [ ] No partial resume: an interrupted download starts again, and any half-written data is removed on the next launch
 * [ ] Validate counts, then set status `downloaded`
 * [ ] Request persistent storage
 * [ ] You tab: list downloaded translations, size, delete, download another
 
-**Done when:** you can download KJV, kill the tab mid-download, reopen, resume, and finish.
+**Done when:** you can download KJV, kill the tab mid-download, reopen, restart the download and finish, with no leftover partial data.
 
 ---
 
@@ -355,7 +372,7 @@ Mark downloaded ──► Today
 
 * [ ] Empty / loading / error states audited against requirements section 6
 * [ ] Accessibility pass: contrast, focus order, screen-reader labels, 44px touch targets
-* [ ] Tests: reference parser, download resume, repositories, a Playwright offline flow
+* [ ] Tests: reference parser, interrupted download cleanup, repositories, a Playwright offline flow
 * [ ] Deploy the web app (static host, provider still to decide)
 * [ ] Verify on real iPhone and Android: install, download, airplane mode
 

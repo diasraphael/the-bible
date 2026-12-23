@@ -1,0 +1,84 @@
+import { describe, expect, it } from 'vitest'
+import { versesOf } from '../src/features/bible/verses.ts'
+import { parseUsfx } from './usfx.ts'
+
+const wrap = (body: string) => `<usfx><book id="PSA">${body}</book><book id="TOB"><c id="1" /><p style="p"><v id="1" />Skipped.<ve /></p></book></usfx>`
+
+describe('parseUsfx', () => {
+  const xml = wrap(`
+    <id id="PSA">Psalms</id>
+    <p style="mt1">Psalms</p>
+    <c id="23" />
+    <d style="d">A <w s="H4210">Psalm</w> of David.</d>
+    <q style="q1"><v id="1" bcv="PSA.23.1" />The
+      <nd><w>LORD</w></nd>
+      <add>is</add> my
+      <w>shepherd</w>; I shall not
+      <w>want</w>.<f caller="+"><fr>23.1</fr><ft>footnote text</ft></f>
+      <ve />
+    </q>
+    <q style="q2"><v id="2" bcv="PSA.23.2" />He maketh me, <qs>Selah.</qs>
+      <ve />
+    </q>
+    <b style="b" />
+    <p style="p"><v id="3" />He said, <wj>Follow <add>me</add>.</wj><ve /></p>
+  `)
+
+  const { books, problems } = parseUsfx(xml)
+  const chapter = books.get('PSA')![0]!
+
+  it('keeps only canonical books and reports no problems', () => {
+    expect([...books.keys()]).toEqual(['PSA'])
+    expect(problems).toEqual([])
+  })
+
+  it('drops titles, footnotes and Strong numbers', () => {
+    expect(chapter.n).toBe(23)
+    expect(JSON.stringify(chapter)).not.toMatch(/footnote|Psalms|H4210/)
+  })
+
+  it('keeps block kinds, including superscription, poetry levels and stanza breaks', () => {
+    expect(chapter.blocks.map((b) => b.k)).toEqual(['d', 'q1', 'q2', 'b', 'p'])
+    expect(chapter.blocks[0]!.c).toEqual(['A Psalm of David.'])
+  })
+
+  it('marks verse starts and italics, and normalizes whitespace', () => {
+    expect(chapter.blocks[1]!.c).toEqual([
+      { v: 1 },
+      'The LORD ',
+      { t: 'is', i: 1 },
+      ' my shepherd; I shall not want.',
+    ])
+  })
+
+  it('combines words of Jesus and italics', () => {
+    expect(chapter.blocks[4]!.c).toEqual([
+      { v: 3 },
+      'He said, ',
+      { t: 'Follow ', wj: 1 },
+      { t: 'me', i: 1, wj: 1 },
+      { t: '.', wj: 1 },
+    ])
+  })
+
+  it('flattens to plain verses', () => {
+    expect(versesOf(chapter)).toEqual([
+      { n: 1, text: 'The LORD is my shepherd; I shall not want.' },
+      { n: 2, text: 'He maketh me, Selah.' },
+      { n: 3, text: 'He said, Follow me.' },
+    ])
+  })
+
+  it('refuses unknown elements instead of losing text', () => {
+    expect(() => parseUsfx(wrap('<c id="1" /><p style="p"><zzz>x</zzz></p>'))).toThrow(/unknown element/)
+  })
+
+  it('reports scripture text that is outside a verse', () => {
+    const result = parseUsfx(wrap('<c id="1" /><p style="p">Orphan text<v id="1" />Fine.<ve /></p>'))
+    expect(result.problems[0]).toMatch(/outside a verse/)
+  })
+
+  it('does not support verse ranges', () => {
+    expect(() => parseUsfx(wrap('<c id="1" /><p style="p"><v id="1-2" />Text<ve /></p>'))).toThrow(/range/)
+  })
+})

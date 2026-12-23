@@ -1,0 +1,57 @@
+import type { BookId } from './books.ts'
+
+/**
+ * Shape of the generated Bible files: one file per translation (public/bibles/<translation>.json).
+ * Short keys keep the file small, since users download the whole translation at once.
+ *
+ * A chapter is a list of blocks (paragraphs, poetry lines, headings). A verse is not
+ * a block: it starts at a `{ v }` marker inside a block and runs until the next marker,
+ * so one verse can span several poetry lines or paragraphs.
+ */
+
+/** p paragraph, q1-q3 poetry (indent level), li list item, d psalm superscription,
+ *  s section heading, sp speaker label, b blank line / stanza break. */
+export type BlockKind = 'p' | 'q1' | 'q2' | 'q3' | 'li' | 'd' | 's' | 'sp' | 'b'
+
+/** Styled text. `i` italic (words added by the translators), `wj` words of Jesus. */
+export type TextRun = { t: string; i?: 1; wj?: 1 }
+
+/** Start of verse `v`. */
+export type VerseMark = { v: number }
+
+/** Plain strings are unstyled text. */
+export type Inline = string | TextRun | VerseMark
+
+export type Block = { k: BlockKind; c: Inline[] }
+
+export type Chapter = { n: number; blocks: Block[] }
+
+export type BookFile = { id: BookId; chapters: Chapter[] }
+
+/** Contents of `public/bibles/<translation>.json`. */
+export type TranslationFile = { id: string; books: BookFile[] }
+
+/** Entry in `public/bibles/manifest.json`. */
+export type TranslationManifest = {
+  id: string
+  abbreviation: string
+  name: string
+  language: string
+  license: string
+  licenseNote: string
+  source: { name: string; url: string; date: string }
+  /** File to download, relative to `public/bibles/`. */
+  file: string
+  /** Uncompressed size, to show download progress while the response streams in. */
+  bytes: number
+  verseCount: number
+  /** Expected shape, to validate a download before marking it complete. */
+  books: { id: BookId; chapters: number; verses: number }[]
+}
+
+export type Manifest = {
+  schema: 1
+  /** Hash of the sources and generator; lets the build skip unchanged output. */
+  generatedFrom: string
+  translations: TranslationManifest[]
+}
