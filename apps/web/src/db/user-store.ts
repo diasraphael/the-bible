@@ -64,8 +64,8 @@ async function forChapter<T extends VerseRecordBase>(table: EntityTable<T, 'id'>
 
 /** Live records, most recently changed first. */
 async function newestFirst<T extends VerseRecordBase>(table: EntityTable<T, 'id'>): Promise<T[]> {
-  const records = await table.orderBy('updatedAt').reverse().toArray()
-  return records.filter((record) => record.deletedAt === null)
+  const records = await table.toArray()
+  return records.filter((record) => record.deletedAt === null).sort((a, b) => b.updatedAt - a.updatedAt)
 }
 
 // Highlights
@@ -80,6 +80,14 @@ export function removeHighlight(ref: VerseRef): Promise<void> {
 
 export function getChapterHighlights(bookId: BookId, chapter: number): Promise<HighlightRecord[]> {
   return forChapter(db.highlights, bookId, chapter)
+}
+
+export async function getHighlight(ref: VerseRef): Promise<HighlightRecord | undefined> {
+  return live(await findForVerse(db.highlights, ref))
+}
+
+export function listHighlights(): Promise<HighlightRecord[]> {
+  return newestFirst(db.highlights)
 }
 
 // Bookmarks

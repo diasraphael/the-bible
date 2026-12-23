@@ -5,6 +5,8 @@ import { Link } from 'react-router'
 import { getVerse, listTranslations } from '../../db/bible-store'
 import { getBookmark, getLastReadingProgress, removeBookmark, saveBookmark } from '../../db/user-store'
 import { chapterTitle, readerPath, verseTitle } from '../bible/navigation'
+import { getReadingTranslation } from '../bible/reading-translation'
+import { shareText, verseMessage } from '../bible/share-verse'
 import { InstallHint } from '../pwa/install-hint'
 import { verseForDate } from './verse-of-the-day'
 
@@ -69,9 +71,7 @@ function ContinueReading() {
 function VerseOfTheDay({ date }: { date: Date }) {
   const ref = verseForDate(date)
   const data = useLiveQuery(async () => {
-    const [progress, installed, bookmark] = await Promise.all([getLastReadingProgress(), listTranslations(), getBookmark(ref)])
-    // Show it in the translation the user reads, else the first one on the device.
-    const translation = installed.find((t) => t.id === progress?.translationId) ?? installed[0]
+    const [translation, bookmark] = await Promise.all([getReadingTranslation(), getBookmark(ref)])
     const verse = translation && (await getVerse(translation.id, ref))
     return { translation, text: verse?.text, bookmarked: Boolean(bookmark) }
   }, [ref.bookId, ref.chapter, ref.verse])
@@ -82,18 +82,12 @@ function VerseOfTheDay({ date }: { date: Date }) {
   const reference = verseTitle(ref)
 
   async function share() {
-    const message = `“${text}” ${reference} (${translation.abbreviation})`
-    try {
-      if (navigator.share) {
-        await navigator.share({ text: message })
-      } else {
-        await navigator.clipboard.writeText(message)
-        setShareNote('Copied')
-        setTimeout(() => setShareNote(null), 2000)
-      }
-    } catch (error) {
-      // Closing the share sheet is not an error.
-      if ((error as Error).name !== 'AbortError') setShareNote("Couldn't share")
+    const result = await shareText(verseMessage(text, ref, translation.abbreviation))
+    if (result === 'copied') {
+      setShareNote('Copied')
+      setTimeout(() => setShareNote(null), 2000)
+    } else if (result === 'failed') {
+      setShareNote("Couldn't share")
     }
   }
 

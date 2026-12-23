@@ -1,15 +1,26 @@
 import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { TranslationFile, TranslationManifest } from '../features/bible/types.ts'
-import { deleteTranslation, getChapter, getChapterVerses, getTranslation, listTranslations, storeTranslation } from './bible-store.ts'
+import {
+  deleteTranslation,
+  getChapter,
+  getChapterVerses,
+  getTranslation,
+  getVerses,
+  listTranslations,
+  storeTranslation,
+} from './bible-store.ts'
 import { db } from './database.ts'
 import {
   getChapterBookmarks,
   getChapterHighlights,
+  getHighlight,
   getLastReadingProgress,
   getNote,
   getSetting,
   listBookmarks,
+  listHighlights,
+  listNotes,
   removeBookmark,
   removeHighlight,
   saveBookmark,
@@ -80,6 +91,12 @@ describe('Bible text', () => {
       { translationId: 'kjv', bookId: 'GEN', chapter: 1, verse: 2, text: 'And the earth was without form.' },
     ])
     expect(await getTranslation('kjv')).toMatchObject({ abbreviation: 'KJV', status: 'downloaded', version: 'v1' })
+    const verses = await getVerses('kjv', [
+      { bookId: 'PSA', chapter: 1, verse: 1 },
+      { bookId: 'GEN', chapter: 9, verse: 9 },
+      { bookId: 'GEN', chapter: 1, verse: 2 },
+    ])
+    expect(verses.map((v) => v?.text)).toEqual(['Blessed is the man', undefined, 'And the earth was without form.'])
   })
 
   it('keeps translations apart and replaces one without touching another', async () => {
@@ -143,6 +160,26 @@ describe('User data', () => {
 
     await removeHighlight(john316)
     expect((await getChapterHighlights('JHN', 3)).map((h) => h.verse)).toEqual([17])
+    expect(await getHighlight(john316)).toBeUndefined()
+  })
+
+  it('lists highlights and notes newest first, without removed ones', async () => {
+    tickingClock()
+    const genesis = { bookId: 'GEN', chapter: 1, verse: 1 } as const
+    await saveHighlight(john316, 'yellow')
+    await saveHighlight(genesis, 'green')
+    await saveHighlight(john316, 'pink')
+    expect((await listHighlights()).map((h) => [h.bookId, h.color])).toEqual([
+      ['JHN', 'pink'],
+      ['GEN', 'green'],
+    ])
+    await removeHighlight(john316)
+    expect((await listHighlights()).map((h) => h.bookId)).toEqual(['GEN'])
+
+    await saveNote(genesis, 'Beginning')
+    await saveNote(john316, 'Loved')
+    await saveNote(genesis, 'In the beginning')
+    expect((await listNotes()).map((n) => n.body)).toEqual(['In the beginning', 'Loved'])
   })
 
   it('saves a note and removes it when emptied', async () => {
