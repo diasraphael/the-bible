@@ -18,14 +18,14 @@
     "abbreviation": "WEB",
     "name": "World English Bible",
     "language": "en",
-    "file": "web/engwebp_usfx.xml.gz",
+    "file": "web/eng-web_usfx.xml.gz",
     "allowEmptyVerses": true,
     "license": "Public Domain",
-    "licenseNote": "Public domain. The name \"World English Bible\" is a trademark of eBible.org: do not change the words and still call it WEB. Footnotes, cross references and Strong's numbers are omitted, the wording is unchanged. See web/copr.htm.",
+    "licenseNote": "Public domain. World English Bible Classic (2020 stable text), which uses the name \"Yahweh\". The name \"World English Bible\" is a trademark of eBible.org: do not change the words and still call it WEB. Footnotes, cross references and Strong's numbers are omitted, the wording is unchanged. See web/copr.htm.",
     "source": {
-      "name": "eBible.org (engwebp)",
-      "url": "https://ebible.org/Scriptures/engwebp_usfx.zip",
-      "date": "2026-12-07"
+      "name": "eBible.org (eng-web)",
+      "url": "https://ebible.org/Scriptures/eng-web_usfx.zip",
+      "date": "2026-12-23"
     }
   }
 ]

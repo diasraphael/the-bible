@@ -40,17 +40,23 @@ Screens are in `docs/design/`.
 
 ![Reader desktop](design/responsive-1280-desktop.png)
 
-### Design tokens (from the screens, to confirm)
+### Design tokens (from the "Bible App Design" canvas)
 
-| Token            | Value (approx.)                    |
-| ---------------- | ---------------------------------- |
-| Brand / primary  | deep maroon `#862633`              |
-| Background       | warm cream `#FAF6EE`               |
-| Surface / cards  | darker cream `#F0EBE0`             |
-| Section label    | gold/brown `#8A5A00`, uppercase    |
-| Highlight colors | yellow, green, blue, pink          |
-| Font             | DM Sans                            |
-| App name         | The Bible                          |
+Light mode uses the design's **light** (cream) theme, not its white option. Dark mode uses its **midnight** theme. The You tab has a **Theme** setting: System (follows the device, the default), Light or Dark. It is kept in `localStorage` rather than the database so it applies before the first paint, without a flash (`src/features/theme/`).
+
+| Token            | Light                   | Dark (midnight)         |
+| ---------------- | ----------------------- | ----------------------- |
+| Background       | cream `#FAF7F0`         | `#0F1420`               |
+| Surface / cards  | darker cream `#F2EDE2`  | `#18202F`               |
+| Lines            | `#E4DDCE`               | `#2A3447`               |
+| Text             | `#1E1A14`               | `#EEF0F5`               |
+| Muted text       | `#6B6354`               | `#A9B2C6`               |
+| Brand / accent   | deep maroon `#832732`   | gold `#F0C27A`          |
+| Accent tint      | `#EBDDC9`               | `#2B3248`               |
+| Section label    | gold/brown `#8A5A0B`, uppercase | `#F0C27A`       |
+| Highlight colors | gold `#F6E7B8`, sage `#CFE6CD`, sky `#CDE1F5`, rose `#F5CFD3` | to define |
+| Font             | DM Sans                 |                         |
+| App name         | The Bible (the design's "Selah" is not used) |   |
 
 ### Layout rule
 
@@ -227,7 +233,7 @@ Notes and decisions:
 * **Left out on purpose:** footnotes, cross references, Strong's numbers, Apocrypha, book introductions. They can be added later without changing the model for verses.
 * **WEB omitted verses.** Five verses are empty in WEB because it follows the older manuscripts: Luke 17:36, Acts 8:37, 15:34, 24:7, Romans 16:25. The reader should show them as omitted, not as an error.
 * **Versification differs in Romans.** WEB places the closing doxology at the end of chapter 14 (14:24-26) and KJV at the end of chapter 16 (16:25-27). Romans 14 has 23 verses in KJV and 26 in WEB, Romans 16 has 27 and 25. The compare view (step 10) must match verses by chapter and verse and tolerate gaps.
-* **Edition.** The design mock shows "Yahweh is my shepherd". The source we use is the updated WEB, which reads "The LORD is my shepherd". Same translation family, different edition. Confirm which one you want.
+* **Edition.** WEB is **World English Bible Classic** (eBible.org `eng-web`, the 2020 stable text), which reads "Yahweh is my shepherd" as in the design. The "Updated" edition (`engwebp`, "The LORD is my shepherd") was used at first and replaced.
 * **Licensing.** Both are public domain. WEB: the name is a trademark of eBible.org, so do not change the words and still call it WEB (dropping notes is fine). KJV: outside the UK it is free; inside the UK the Crown's letters patent cover **printing**, not apparently digital use, but check this before a UK store release.
 * **Offline caching.** `public/bibles` is about 10 MB. The service worker (step 5) must **not** precache it, because step 4 downloads one translation on demand.
 * **Updating a source.** Download the new `*_usfx.zip` from eBible.org, gzip the `.xml` into `data/sources/<id>/`, update `source.date` in `translations.json`, run `npm run build:bibles`. Validation shows what changed.
@@ -298,7 +304,7 @@ Validate ──fail──► Delete partial data, retry download
 Mark downloaded ──► Today
 ```
 
-* [ ] Welcome / choose translation screen
+* [ ] Welcome / choose translation screen, using the design's **"Bible versions" sheet** (translation picker option B): an "On this device" list and an "Available" list with a Download button and size per translation. The same sheet is used later to download another translation
 * [ ] Fetch `manifest.json`, then the translation file as a stream so progress can be shown against `bytes`; parse it and store all verses in one database transaction
 * [ ] Progress in MB (`2.1 of 5.1 MB`), cancel, retry
 * [ ] No partial resume: an interrupted download starts again, and any half-written data is removed on the next launch
