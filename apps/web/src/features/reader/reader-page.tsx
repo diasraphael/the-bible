@@ -1,12 +1,13 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useEffect, useState, type ReactNode } from 'react'
-import { Link, Navigate, useParams } from 'react-router'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Link, Navigate, useLocation, useParams } from 'react-router'
 import { getChapter, listTranslations } from '../../db/bible-store'
 import { getLastReadingProgress, saveReadingProgress } from '../../db/user-store'
 import { chapterTitle, getBook, parseChapterRef, readerPath, type ChapterRef } from '../bible/navigation'
 import { BookPicker } from './book-picker'
 import { ChapterPager } from './chapter-pager'
 import { ChapterText } from './chapter-text'
+import { scrollToVerse, useReadingPosition } from './reading-position'
 import { ReaderToolbar } from './reader-toolbar'
 import { useTextSize } from './text-size'
 
@@ -44,12 +45,23 @@ export function ReaderPage() {
   const translation = installed?.find((t) => t.id === translationId)
   const title = ref ? chapterTitle(ref) : null
 
-  // A new chapter starts at the top, and becomes the place to continue reading from.
+  const { hash } = useLocation()
+  const targetVerse = Number(/^#v(\d+)$/.exec(hash)?.[1]) || null
+  const textRef = useRef<HTMLDivElement>(null)
+  // Set once the chapter's text is on screen, so positioning runs once per chapter (and per #vN).
+  const shown = chapter && translation ? `${translationId}/${bookId}/${chapterNumber}` : null
+
+  // Open a chapter at the top, or at the verse in the URL (`#v4`, used by Continue reading),
+  // and make that the place to continue reading from.
   useEffect(() => {
-    if (!bookId || !chapterNumber || !translation) return
-    window.scrollTo(0, 0)
-    void saveReadingProgress(translationId, { bookId, chapter: chapterNumber, verse: 1 })
-  }, [translationId, translation, bookId, chapterNumber])
+    if (!shown || !bookId || !chapterNumber) return
+    const verse = targetVerse && scrollToVerse(targetVerse) ? targetVerse : 1
+    if (verse === 1) window.scrollTo(0, 0)
+    void saveReadingProgress(translationId, { bookId, chapter: chapterNumber, verse })
+  }, [shown, targetVerse, translationId, bookId, chapterNumber])
+
+  // Then follow the verse at the top of the screen as the user scrolls.
+  useReadingPosition(textRef, translationId, shown && bookId ? bookId : null, chapterNumber ?? 0)
 
   useEffect(() => {
     if (title && translation) document.title = `${title} (${translation.abbreviation}) · The Bible`
@@ -90,7 +102,7 @@ export function ReaderPage() {
         <h1 id="chapter-title" className="mt-1.5 mb-7 text-[2.375rem] leading-[1.1] font-medium tracking-tight">
           {title}
         </h1>
-        <div style={{ fontSize: `${textSize}px` }}>
+        <div ref={textRef} style={{ fontSize: `${textSize}px` }}>
           {chapter === undefined ? null : chapter === null ? (
             <p className="text-ink-muted">This chapter could not be loaded. Try removing and downloading the translation again from You.</p>
           ) : (

@@ -2,8 +2,10 @@ import { existsSync, readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { expect, it } from 'vitest'
-import type { Manifest } from '../src/features/bible/types.ts'
+import type { Manifest, TranslationFile } from '../src/features/bible/types.ts'
+import { versesOf } from '../src/features/bible/verses.ts'
 import { validateTranslation } from '../src/features/download/validate.ts'
+import { dailyVerses } from '../src/features/today/verse-of-the-day.ts'
 
 const generated = resolve(dirname(fileURLToPath(import.meta.url)), '../public/bibles')
 
@@ -13,5 +15,17 @@ it.skipIf(!existsSync(resolve(generated, 'manifest.json')))('generated translati
   for (const translation of manifest.translations) {
     const data: unknown = JSON.parse(readFileSync(resolve(generated, translation.file), 'utf8'))
     expect(validateTranslation(data, translation)).toEqual([])
+  }
+})
+
+it.skipIf(!existsSync(resolve(generated, 'manifest.json')))('every verse of the day has text in every translation', () => {
+  const manifest: Manifest = JSON.parse(readFileSync(resolve(generated, 'manifest.json'), 'utf8'))
+  for (const translation of manifest.translations) {
+    const data: TranslationFile = JSON.parse(readFileSync(resolve(generated, translation.file), 'utf8'))
+    for (const ref of dailyVerses) {
+      const chapter = data.books.find((book) => book.id === ref.bookId)?.chapters[ref.chapter - 1]
+      const text = chapter && versesOf(chapter).find((verse) => verse.n === ref.verse)?.text
+      expect(text, `${translation.id} ${ref.bookId} ${ref.chapter}:${ref.verse}`).toBeTruthy()
+    }
   }
 })

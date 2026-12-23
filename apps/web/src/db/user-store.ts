@@ -96,6 +96,10 @@ export function getChapterBookmarks(bookId: BookId, chapter: number): Promise<Bo
   return forChapter(db.bookmarks, bookId, chapter)
 }
 
+export async function getBookmark(ref: VerseRef): Promise<BookmarkRecord | undefined> {
+  return live(await findForVerse(db.bookmarks, ref))
+}
+
 export function listBookmarks(): Promise<BookmarkRecord[]> {
   return newestFirst(db.bookmarks)
 }
