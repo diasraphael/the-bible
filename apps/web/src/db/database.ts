@@ -1,0 +1,85 @@
+import { Dexie, type EntityTable, type Table } from 'dexie'
+import type { BookId } from '../features/bible/books.ts'
+import type { Block } from '../features/bible/types.ts'
+
+/**
+ * The on-device database (IndexedDB through Dexie). Screens never use it directly:
+ * they go through the functions in `bible-store.ts` and `user-store.ts`.
+ *
+ * Bible text is read-only and replaced as a whole per translation. User data
+ * (progress, highlights, bookmarks, notes) is sync-ready: a UUID `id`, `updatedAt`, and
+ * `deletedAt` for soft delete, so last-write-wins sync can be added later without migrating.
+ */
+
+/** Epoch milliseconds. */
+export type Timestamp = number
+
+export type TranslationRecord = {
+  id: string
+  name: string
+  abbreviation: string
+  /** Only `downloaded` translations are readable. Step 4 sets `downloading` while it fetches. */
+  status: 'downloading' | 'downloaded'
+  downloadedAt: Timestamp | null
+  /** `generatedFrom` hash of the manifest the text came from, to detect a newer edition. */
+  version: string
+}
+
+/** Formatted chapter text, for the reader. */
+export type ChapterRecord = {
+  translationId: string
+  bookId: BookId
+  chapter: number
+  blocks: Block[]
+}
+
+/** Plain verse text, for search, copy and compare. */
+export type VerseRecord = {
+  translationId: string
+  bookId: BookId
+  chapter: number
+  verse: number
+  text: string
+}
+
+/** Where a piece of user data points. Not tied to a translation, so it follows the user across translations. */
+export type VerseRef = { bookId: BookId; chapter: number; verse: number }
+
+type SyncFields = { id: string; updatedAt: Timestamp; deletedAt: Timestamp | null }
+
+/** Last reading position, one per translation. */
+export type ReadingProgressRecord = SyncFields & VerseRef & { translationId: string }
+
+export const highlightColors = ['yellow', 'green', 'blue', 'pink'] as const
+export type HighlightColor = (typeof highlightColors)[number]
+
+export type HighlightRecord = SyncFields & VerseRef & { color: HighlightColor }
+export type BookmarkRecord = SyncFields & VerseRef
+export type NoteRecord = SyncFields & VerseRef & { body: string }
+
+export type SettingRecord = { key: string; value: unknown }
+
+export type BibleDatabase = Dexie & {
+  translations: EntityTable<TranslationRecord, 'id'>
+  chapters: Table<ChapterRecord, [translationId: string, bookId: BookId, chapter: number]>
+  verses: Table<VerseRecord, [translationId: string, bookId: BookId, chapter: number, verse: number]>
+  readingProgress: EntityTable<ReadingProgressRecord, 'id'>
+  highlights: EntityTable<HighlightRecord, 'id'>
+  bookmarks: EntityTable<BookmarkRecord, 'id'>
+  notes: EntityTable<NoteRecord, 'id'>
+  settings: EntityTable<SettingRecord, 'key'>
+}
+
+export const db = new Dexie('the-bible') as BibleDatabase
+
+// First entry is the primary key; `&` marks a unique index. One highlight, bookmark and note per verse.
+db.version(1).stores({
+  translations: 'id',
+  chapters: '[translationId+bookId+chapter]',
+  verses: '[translationId+bookId+chapter+verse]',
+  readingProgress: 'id, &translationId, updatedAt',
+  highlights: 'id, &[bookId+chapter+verse]',
+  bookmarks: 'id, &[bookId+chapter+verse], updatedAt',
+  notes: 'id, &[bookId+chapter+verse], updatedAt',
+  settings: 'key',
+})
