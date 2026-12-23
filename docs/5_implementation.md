@@ -413,12 +413,14 @@ Highlights, bookmarks and notes belong to a verse, not a translation (`VerseRef`
 
 ---
 
-## Step 11 — Polish and release
+## Step 11 — Polish and release  (built; deploy and real-device check pending)
 
-* [ ] Empty / loading / error states audited against requirements section 6
-* [ ] Accessibility pass: contrast, focus order, screen-reader labels, 44px touch targets
-* [ ] Tests: reference parser, interrupted download cleanup, repositories, a Playwright offline flow
-* [ ] Deploy the web app (static host, provider still to decide)
+* [x] Every screen checked in a browser (Playwright Firefox screenshots, phone and desktop, light and dark). Fixed: the bottom tab bar could be painted over by verse numbers; tab page titles and layout now match; the verse actions sheet scrolls the verse into view when the note editor opens
+* [x] Empty / loading / error states against requirements section 6: no search results, no bookmarks / highlights / notes, no internet (offline label; "Connect to the internet to download a translation" with retry), failed download (message and Try again), loading lists and chapters. Sync status waits for sync (after v1)
+* [x] Accessibility pass: axe-core (WCAG 2.2 AA) on every screen in both themes, in the e2e tests. Fixed: two buttons whose names did not include their visible text (translation menu, chapter pager). Every token pair checked for contrast; muted text darkened slightly (#665e50) to pass on the accent tint. Highlights and marks never rely on color alone (check mark on the chosen color, icons for saved and notes)
+* [x] Tests: Playwright e2e against the production build and its service worker (`npm run test:e2e`): download KJV, go offline, read, page chapters, highlight, save, note, search by words and reference, reload, Saved tab, continue reading; text size and theme survive reload; compare after downloading WEB. Firefox, at phone and desktop widths
+* [x] CI: GitHub Actions runs lint, build, unit tests and e2e on every pull request (`.github/workflows/ci.yml`)
+* [ ] Deploy the web app (static host still to choose; `public/_headers` has cache rules for Cloudflare Pages / Netlify)
 * [ ] Verify on real iPhone and Android: install, download, airplane mode
 
 **Done when:** the v1 Definition of Done below passes.

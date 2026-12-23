@@ -1,6 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Bookmark, Highlighter, MessageSquare, type LucideIcon } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router'
+import { Page } from '../../components/page'
+import { PageTitle } from '../../components/page-title'
 import { getVerses } from '../../db/bible-store'
 import type { HighlightColor, VerseRef } from '../../db/database'
 import { listBookmarks, listHighlights, listNotes } from '../../db/user-store'
@@ -33,8 +35,8 @@ export function LibraryPage() {
   }, [tab.id])
 
   return (
-    <div className="mx-auto flex max-w-xl flex-col px-5 pt-7 pb-10 md:px-8 md:pt-10">
-      <h1 className="text-4xl font-medium tracking-tight">Saved</h1>
+    <Page>
+      <PageTitle>Saved</PageTitle>
 
       <div className="mt-5 flex rounded-md bg-surface p-1" role="group" aria-label="Show">
         {tabs.map((t) => (
@@ -64,7 +66,7 @@ export function LibraryPage() {
             ))}
           </ul>
         ))}
-    </div>
+    </Page>
   )
 }
 

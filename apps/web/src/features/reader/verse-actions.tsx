@@ -62,7 +62,8 @@ export function VerseActions({ translation, verseRef, onClose }: { translation: 
     }
   }, [])
 
-  // On phones, scroll the verse up if the sheet covers it.
+  // On phones, scroll the verse up if the sheet covers it, also when the sheet grows (note editor).
+  const noteShown = noteOpen || Boolean(data?.note)
   useLayoutEffect(() => {
     if (!panel.current || matchMedia(desktop).matches) return
     const parts = [...document.querySelectorAll(`[data-verse="${verse}"]`)]
@@ -71,7 +72,7 @@ export function VerseActions({ translation, verseRef, onClose }: { translation: 
     const visibleBottom = panel.current.getBoundingClientRect().top - 16
     const overlap = bottom - visibleBottom
     if (overlap > 0) scrollBy({ top: overlap, behavior: 'smooth' })
-  }, [verse])
+  }, [verse, noteShown])
 
   const reference = verseTitle(verseRef)
   const say = (message: string) => setStatus({ verse, message })
