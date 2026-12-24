@@ -6,7 +6,7 @@ export function RedLetterSwitch() {
   return (
     <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3">
       <span>
-        <span className="block text-[0.9375rem] font-medium">Words of Jesus in red</span>
+        <span className="block text-[0.9375rem] font-medium">Words of Jesus in color</span>
         <span className="block text-sm text-ink-muted">
           Like a <span className="text-wj">red-letter</span> Bible
         </span>

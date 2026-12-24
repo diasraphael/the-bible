@@ -106,8 +106,8 @@ test('the reader keeps the text size, font, layout, spacing, alignment, red lett
   // Relaxed spacing: 2.05 x 21px.
   await page.locator('label', { hasText: 'Relaxed' }).click()
   await expect(text.locator('> div')).toHaveCSS('line-height', /^43\./)
-  await page.locator('label', { hasText: 'Words of Jesus in red' }).click()
-  await expect(page.getByRole('switch', { name: /Words of Jesus in red/ })).toBeChecked()
+  await page.locator('label', { hasText: 'Words of Jesus in color' }).click()
+  await expect(page.getByRole('switch', { name: /Words of Jesus in color/ })).toBeChecked()
   await page.locator('label', { hasText: 'Dark' }).click()
   await expect(page.getByRole('radio', { name: 'Dark' })).toBeChecked()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
@@ -120,9 +120,9 @@ test('the reader keeps the text size, font, layout, spacing, alignment, red lett
   await expect(text.locator('> div')).toHaveCSS('line-height', /^43\./)
   await page.getByRole('button', { name: 'Text settings' }).click()
   await expect(page.getByText('21 px')).toBeVisible()
-  // Genesis 1 has no words of Jesus; John 3:3 does, in red (dark theme).
+  // Genesis 1 has no words of Jesus; John 3:3 does, in the dark theme's gold accent.
   await page.goto('./read/kjv/jhn/3')
-  await expect(page.locator('[data-wj]').first()).toHaveCSS('color', 'rgb(232, 160, 168)')
+  await expect(page.locator('[data-wj]').first()).toHaveCSS('color', 'rgb(240, 194, 122)')
 })
 
 test('compare is offered once a second translation is downloaded', async ({ page }) => {

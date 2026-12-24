@@ -1,6 +1,6 @@
 import { storedChoice } from '../../lib/stored-choice'
 
-/** Words of Jesus in red ("red letter"), or in the normal text color (the default). */
+/** Words of Jesus in the brand accent ("red letter": maroon in light, gold in dark), or in the normal text color (the default). */
 export type RedLetter = 'off' | 'on'
 
 const redLetter = storedChoice<RedLetter>('redLetter', ['off', 'on'], 'off')
