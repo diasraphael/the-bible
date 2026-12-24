@@ -33,6 +33,10 @@ export async function storeTranslation(entry: TranslationManifest, version: stri
       downloadedAt: Date.now(),
       bytes: entry.bytes,
       version,
+      language: entry.language,
+      ...(entry.attribution ? { attribution: entry.attribution } : {}),
+      ...(entry.licenseUrl ? { licenseUrl: entry.licenseUrl } : {}),
+      ...(entry.bookNames ? { bookNames: entry.bookNames } : {}),
     })
   })
 }

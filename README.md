@@ -66,6 +66,16 @@ Translations, all public domain worldwide (each source's copyright page is in `d
 
 Bible in Basic English is left out: it is public domain only in the United States.
 
+Other languages:
+
+| | Translation | Licence |
+|---|---|---|
+| **IRV** | Tamil Indian Revised Version (2017, 2019) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), © Bridge Connectivity Solutions, from eBible.org |
+
+A CC BY-SA Bible is free to share but must carry its credit and licence, so the reader shows them under
+every chapter. Footnotes and book introductions are left out; the wording is unchanged. Book names come from
+the translation's `BookNames.xml`, and search accepts them ("யோவான் 3:16", "1 கொரி 13").
+
 ## Run it
 
 ```sh

@@ -41,11 +41,11 @@ export function ReaderToolbar({
       <button
         type="button"
         onClick={onOpenPicker}
-        aria-label={`Choose book and chapter, currently ${chapterTitle(current)}`}
+        aria-label={`Choose book and chapter, currently ${chapterTitle(current, translation.bookNames)}`}
         aria-haspopup="dialog"
         className="inline-flex h-11 items-center gap-1.5 rounded-full bg-surface ps-4.5 pe-3.5 font-semibold hover:bg-accent-tint"
       >
-        {chapterTitle(current)}
+        {chapterTitle(current, translation.bookNames)}
         <ChevronDown className="size-4 flex-none" strokeWidth={2.25} aria-hidden="true" />
       </button>
       <TranslationMenu current={current} translation={translation} installed={installed} />

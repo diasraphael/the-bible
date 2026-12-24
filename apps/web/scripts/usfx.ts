@@ -15,9 +15,10 @@ const canon = new Set<string>(books.map((book) => book.id))
 
 /** Elements whose whole content is ignored. */
 const skipTags = new Set(['id', 'ide', 'h', 'toc', 'rem', 'cl', 'f', 'x', 'fig'])
-/** Paragraph styles that are metadata, not scripture: book titles and similar, and `r` / `mr`,
- *  the parallel-passage references under a heading (cross references, like `x`). */
-const skipStyle = /^(mt|imt|mte|h|toc|r|mr)\d?$/
+/** Paragraph styles that are metadata, not scripture: book titles and similar, `r` / `mr`, the
+ *  parallel-passage references under a heading (cross references, like `x`), and book
+ *  introductions (`ip`, `is`, `io`, `iot`, ...), which the reader does not show. */
+const skipStyle = /^(mt|imt|mte|h|toc|r|mr|ip|ipi|ipr|is|io|iot|iq|ib|ili|im|imi|ie)\d?$/
 
 /** Inline elements that keep their text without styling. */
 const transparentTags = new Set(['w', 'nd', 'qs', 'bk', 'wh', 'bd', 'sc'])
@@ -175,14 +176,20 @@ export function parseUsfx(xml: string): ParseResult {
 
     switch (name) {
       case 'v': {
-        if (!/^\d+$/.test(attrs.id!)) {
-          throw new Error(`${where()}: verse range or unusual verse id "${attrs.id}" is not supported`)
-        }
+        // A combined verse ("17-18", once in the Tamil IRV) keeps its text under the first number;
+        // the others follow as empty verses, like skipped ones.
+        const range = /^(\d+)(?:-(\d+))?$/.exec(attrs.id!)
+        if (!range) throw new Error(`${where()}: unusual verse id "${attrs.id}" is not supported`)
         if (!block) throw new Error(`${where()}: verse ${attrs.id} outside a block`)
+        // A verse that starts on a speaker-label line ends the label: the verse is a new paragraph.
+        if (block.k === 'sp' && block.c.length > 0) {
+          finishBlock()
+          block = { k: 'p', c: [] }
+        }
         // A verse inside a title-style block (BSB sets some opening verses, such as Zechariah 12:1,
         // this way) is scripture, so the block becomes an ordinary paragraph.
         if (block.k === 'd') block.k = 'p'
-        const verse = Number(attrs.id)
+        const verse = Number(range[1])
         // Some translations (BSB) leave out verses such as Matthew 17:21 and skip the number. Keep
         // the number as an empty verse, as WEB does, so every translation numbers verses alike.
         for (let missing = lastVerse + 1; missing < verse; missing++) block.c.push({ v: missing })
@@ -201,6 +208,11 @@ export function parseUsfx(xml: string): ParseResult {
         return
       case 'wj':
         wj++
+        return
+      case 'k':
+        // A line that is only a keyword is a speaker label (Song of Songs in the Tamil IRV:
+        // "the bride", "the bridegroom"), like WEB's `sp` lines. Elsewhere it is plain text.
+        if (block && block.c.length === 0) block.k = 'sp'
         return
       default:
         if (transparentTags.has(name)) return

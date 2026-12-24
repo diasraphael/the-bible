@@ -1,6 +1,7 @@
 import { Dexie, type EntityTable, type Table } from 'dexie'
 import type { BookId } from '../features/bible/books.ts'
 import type { Block } from '../features/bible/types.ts'
+import type { BookNames } from '../features/bible/navigation.ts'
 
 /**
  * The on-device database (IndexedDB through Dexie). Screens never use it directly:
@@ -28,6 +29,13 @@ export type TranslationRecord = {
   bytes: number
   /** `generatedFrom` hash of the manifest the text came from, to detect a newer edition. */
   version: string
+  /** BCP 47 language of the text (`en`, `ta`). Missing on translations stored before it was kept. */
+  language?: string
+  /** Credit line the license asks for, shown under each chapter (see TranslationManifest). */
+  attribution?: string
+  licenseUrl?: string
+  /** Book names in the translation's language, for translations not in English. */
+  bookNames?: BookNames
 }
 
 /** Formatted chapter text, for the reader. */
