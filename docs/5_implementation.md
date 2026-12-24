@@ -119,6 +119,11 @@ FastAPI and PostgreSQL come with accounts and sync, not with offline reading.
 Both are shown in the design and both are public domain, so display, download, caching and store distribution are not blocked by licensing.
 **Still to verify:** exact source and license wording for the files we use (`1_product-requirements.md` → Translation checklist).
 
+**Since then:** the rule is that only translations anyone may use freely, without asking permission, are added. That means either public domain worldwide, or an open license whose conditions the app meets. There are now 11, all from eBible.org, each with its copyright page saved in `data/sources/<id>/copr.htm` (README → Translations):
+* Public domain: KJV, WEB, BSB, ASV, RV, YLT, Darby, Webster, Geneva. Bible in Basic English is left out: it is public domain only in the US.
+* CC BY-SA 4.0: Tamil IRV (Bridge Connectivity Solutions) and Tamil TCV (Biblica). Every chapter shows their credit line with Source and License links, and says what changed (footnotes and introductions left out) and that the licensor does not endorse it. TCV is named without the Biblica® trademark, as its license requires for a changed copy.
+* Not allowed: the Bible Society of India Tamil versions and the Tamil Easy-to-Read Version (its license forbids hosting on a server and any change).
+
 ### D5. Search: in the browser
 
 Reference parser for `John 3:16`, `John 3`, `Genesis`, and a small full-text index (MiniSearch or FlexSearch, to be chosen in step 8) built from the downloaded translation.
@@ -199,7 +204,7 @@ Notes:
 
 ## Step 2 — Bible data pipeline  (built)
 
-* [x] Source: **eBible.org USFX** (structured XML) for KJV and WEB. No scraping, no hand parsing of text. The files are **vendored** in `data/sources/` (gzipped, about 6 MB) with their copyright pages, because eBible republishes the files periodically and builds must be reproducible. `data/sources/translations.json` holds the metadata, license note and source URL/date per translation.
+* [x] Source: **eBible.org USFX** (structured XML) for KJV and WEB. No scraping, no hand parsing of text. The files are **vendored** in `data/sources/` (gzipped, about 6 MB) with their copyright pages, because eBible republishes the files periodically and builds must be reproducible. `data/sources/translations.json` holds the metadata, license note and source URL/date per translation (now 11 translations, see D4).
 * [x] Converter: `apps/web/scripts/usfx.ts` (parser) and `build-bibles.ts` (build + validation). Run `npm run build:bibles`; `dev` and `build` run it first, and it skips work when sources and scripts are unchanged.
 * [x] Output (git-ignored, generated into `apps/web/public/bibles/`):
 
@@ -304,7 +309,7 @@ Validate ──fail──► Delete partial data, retry download
 Mark downloaded ──► Today
 ```
 
-* [x] Welcome / choose translation screen (`src/features/download/welcome-page.tsx`), shown instead of the app while no translation is on the device. It uses the design's **"Bible versions" sheet** (translation picker option B, `bible-versions.tsx`): "On this device" and "Available" lists, each translation with its license and size and a Download button. The design's version search and language chips are left out while there are only two English translations
+* [x] Welcome / choose translation screen (`src/features/download/welcome-page.tsx`), shown instead of the app while no translation is on the device. It uses the design's **"Bible versions" sheet** (translation picker option B, `bible-versions.tsx`): "On this device" and "Available" lists, each translation with its license and size and a Download button. The design's version search is left out. Since there are more translations, each has a one-line description, and language chips (All · English · தமிழ்) filter the Available list
 * [x] Fetch `manifest.json`, then the translation file as a stream, with progress against `bytes`; parse, validate and store it in one database transaction (`download.ts`)
 * [x] Progress in MB (`2.1 of 5.1 MB`), Cancel, and Try again on failure. Offline shows "Connect to the internet to download a translation" and retries by itself when the connection returns
 * [x] No partial resume: nothing is written until the whole file has arrived and passed validation, so an interrupted download leaves no data and simply starts again. There is no `downloading` status to clean up on the next launch
@@ -346,7 +351,8 @@ Mark downloaded ──► Today
 
 Notes:
 * The KJV's 1769 paragraph marks (¶, 2,970 of them) are removed by the converter (`scripts/usfx.ts`), so they appear nowhere: not in the reader, search or copied text.
-* Words of Jesus are stored (`wj`) but not colored.
+* Words of Jesus are stored (`wj`); coloring them is an option in Reading settings (see section 6a).
+* The `Aa` button is now a gear ("Reading settings") with more reading options (section 6a).
 * Highlights, bookmarks, notes and verse actions are step 9; Compare is step 10.
 
 **Done when:** Genesis 1 through Revelation 22 can be read offline, with correct next/previous.
@@ -359,7 +365,7 @@ Follows the design's "Native · Today" screen: date, Today title, a settings but
 
 * [x] Continue Reading card from `readingProgress`: "Psalm 23", "King James Version · Verse 4", Resume. Opens the reader at that verse (`/read/kjv/psa/23#v4`). New users get "Start reading · Genesis 1"
 * [x] Reading position is now per verse: the reader saves the verse at the top of the screen once scrolling stops (`src/features/reader/reading-position.ts`), and `#vN` in a reader URL opens the chapter at that verse
-* [x] Verse of the Day from a bundled list of **366** well-known verses (`src/features/today/verse-of-the-day.ts`), one for each date of the year (29 February included), so the same date shows the same verse every year and nothing repeats within a year. Lamentations 3:23 on 1 January, Luke 2:10 on 25 December; never two days in a row from the same book. Changes at local midnight and is shown in the translation the user reads. Tests check every verse has text in KJV and WEB. Tapping the verse opens it in the reader
+* [x] Verse of the Day from a bundled list of **366** well-known verses (`src/features/today/verse-of-the-day.ts`), one for each date of the year (29 February included), so the same date shows the same verse every year and nothing repeats within a year. Lamentations 3:23 on 1 January, Luke 2:10 on 25 December; never two days in a row from the same book. Changes at local midnight and is shown in the translation the user reads. Tests check every verse has text in every translation. A translation that combines a daily verse with the one before it (TCV joins Psalm 1:1–2) shows that verse, labelled with the range. Tapping the verse opens it in the reader
 * [x] Bookmark (toggles, saved as a normal bookmark) and Share (Web Share API, else copy to clipboard) on that card
 * [x] The Add to Home Screen hint stays below the cards
 
@@ -439,6 +445,18 @@ A new user can:
 * [ ] Close and reopen the app and continue where they left off
 * [ ] Delete a downloaded translation and download another
 * [ ] Use the app on phone, tablet and desktop widths
+
+---
+
+# 6a. Built after the plan
+
+Added after the v1 steps above, each in its own pull request:
+
+* **Readability** (Reading settings, the gear in the reader and on Today): Literata serif or DM Sans; paragraphs or verse by verse, with optional lines between verses; left or justified; compact, normal or relaxed line spacing; words of Jesus in the brand color; line length follows text size; verse numbers in a margin; softer text in dark mode; on phones the top bar hides while reading down
+* **More translations**: the seven other public-domain English Bibles, then Tamil IRV and TCV, with each Bible's own book names in the reader, book list, Today, Saved, Search and shared verses. Search reads Tamil words and Tamil references (`யோவான் 3:16`). See D4 for the license rules
+* **Credit lines** for CC BY-SA translations under every chapter, with Source and License links
+* **Updates for downloaded Bibles**: the manifest gives each translation a `textHash`. When the app starts online, it brings downloaded Bibles' names, credit lines, links and book names up to date without a new download. A changed text shows "Update available" in You → Bibles and a notice on Today. Bibles downloaded before this change get their own hash only if they came from the same build; otherwise no update is offered for them
+* **Bible list**: a line about each translation, and language chips
 
 ---
 
