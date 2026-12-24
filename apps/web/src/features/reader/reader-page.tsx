@@ -188,7 +188,7 @@ export function ReaderPage() {
         <h1 id="chapter-title" className="mt-1.5 mb-7 text-[2.375rem] leading-[1.1] font-medium tracking-tight">
           {title}
         </h1>
-        <div ref={textRef} className={`${fontClass} ${textAlignClasses(textAlign)} ${redLetterClass(redLetter)}`} style={{ fontSize: `${textSize}px`, '--reading-leading': lineHeights[lineSpacing] } as CSSProperties}>
+        <div ref={textRef} className={`text-reading ${fontClass} ${textAlignClasses(textAlign)} ${redLetterClass(redLetter)}`} style={{ fontSize: `${textSize}px`, '--reading-leading': lineHeights[lineSpacing] } as CSSProperties}>
           {chapter === undefined ? null : chapter === null ? (
             <p className="text-ink-muted">This chapter could not be loaded. Try removing and downloading the translation again from You.</p>
           ) : (

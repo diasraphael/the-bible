@@ -15,6 +15,8 @@
   --color-surface: #f2ede2;
   --color-line: #e4ddce;
   --color-ink: #1e1a14;
+  /* Bible text in the reader. Same as ink in light mode; softer in dark mode */
+  --color-reading: var(--color-ink);
   --color-ink-muted: #665e50;
   --color-accent: #832732;
   --color-accent-hover: #6b1f29;
@@ -62,6 +64,8 @@
     --color-surface: #18202f;
     --color-line: #2a3447;
     --color-ink: #eef0f5;
+    /* Softer than ink for long reading (13:1, at least 7:1 on every highlight), to avoid glare */
+    --color-reading: #d6dce6;
     --color-ink-muted: #a9b2c6;
     --color-accent: #f0c27a;
     --color-accent-hover: #f5d49b;
