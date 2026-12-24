@@ -2,6 +2,8 @@
 
 > **Purpose:** Describe how the Web, Mobile, API, database, offline storage, and synchronization fit together.
 
+> **v1 scope (built):** v1 is only the web app (PWA) in `apps/web`, with **no backend**. Bible text is static JSON served from GitHub Pages and stored in IndexedDB (Dexie); user data stays on the device. The FastAPI API, PostgreSQL, sync and the React Native app below describe the full design and come **after v1**. See `5_implementation.md` → Key Decisions for v1.
+
 ---
 
 # 1. Architecture Overview
