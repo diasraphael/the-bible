@@ -86,8 +86,13 @@ test('the reader keeps the text size, font, layout, spacing, alignment, verse li
   await downloadKjv(page)
   await page.goto('./read/kjv/gen/1')
   await page.getByRole('button', { name: 'Reading settings' }).click()
+  // Larger screens start larger (21px from 80rem wide); a choice then sticks.
+  const wide = (page.viewportSize()?.width ?? 0) >= 1280
+  await expect(page.getByText(wide ? '21 px' : '19 px')).toBeVisible()
+  const size = wide ? 23 : 21
   await page.getByRole('button', { name: 'Larger text' }).click()
-  await expect(page.getByText('21 px')).toBeVisible()
+  await expect(page.getByText(`${size} px`)).toBeVisible()
+  const relaxed = new RegExp(`^${Math.floor(2.05 * size)}\\.`)
   // Radios are visually hidden; users tap their labels.
   // Verse by verse: Genesis 1:1 and 1:2 share a paragraph, and get one each.
   const paragraphOf = (verse: number) => page.locator(`p:has(> sup#v${verse})`)
@@ -103,9 +108,9 @@ test('the reader keeps the text size, font, layout, spacing, alignment, verse li
   await expect(text).toHaveCSS('text-align', 'left')
   await page.locator('label', { hasText: 'Justified' }).click()
   await expect(text).toHaveCSS('text-align', 'justify')
-  // Relaxed spacing: 2.05 x 21px.
+  // Relaxed spacing: 2.05 x the text size.
   await page.locator('label', { hasText: 'Relaxed' }).click()
-  await expect(text.locator('> div')).toHaveCSS('line-height', /^43\./)
+  await expect(text.locator('> div')).toHaveCSS('line-height', relaxed)
   // Lines between verses (verse by verse is on): off by default.
   await expect(paragraphOf(2)).toHaveCSS('border-bottom-width', '0px')
   await page.locator('label', { hasText: 'Lines between verses' }).click()
@@ -121,9 +126,9 @@ test('the reader keeps the text size, font, layout, spacing, alignment, verse li
   await expect(paragraphOf(2)).not.toContainText('In the beginning')
   await expect(text).toHaveCSS('font-family', /DM Sans/)
   await expect(text).toHaveCSS('text-align', 'justify')
-  await expect(text.locator('> div')).toHaveCSS('line-height', /^43\./)
+  await expect(text.locator('> div')).toHaveCSS('line-height', relaxed)
   await page.getByRole('button', { name: 'Reading settings' }).click()
-  await expect(page.getByText('21 px')).toBeVisible()
+  await expect(page.getByText(`${size} px`)).toBeVisible()
   await expect(paragraphOf(2)).toHaveCSS('border-bottom-width', '1px')
   // Genesis 1 has no words of Jesus; John 3:3 does, in the dark theme's gold accent.
   await page.goto('./read/kjv/jhn/3')
@@ -174,6 +179,36 @@ test('a downloaded Bible takes new details by itself, and offers a corrected tex
   await page.goto('./you')
   await expect(page.getByRole('button', { name: 'Remove KJV from this device' })).toBeVisible()
   await expect(page.getByRole('button', { name: /^Update KJV/ })).toHaveCount(0)
+})
+
+test('wide screens: chapter panel and arrow keys', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) < 768, 'Runs once, in the desktop project, made wider')
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await downloadKjv(page)
+  await page.goto('./read/kjv/gen/1')
+  await expect(page.getByRole('heading', { name: 'Genesis 1', level: 1 })).toBeVisible()
+
+  // The panel beside the text: this book's chapters, and the verses marked in this chapter.
+  const panel = page.getByRole('complementary', { name: 'This book and chapter' })
+  await expect(panel.getByRole('link', { name: 'Genesis 1', exact: true })).toHaveAttribute('aria-current', 'page')
+  await expect(panel).toContainText('Select a verse to highlight it')
+  await page.locator('span[data-verse="3"]').first().click()
+  const actions = page.getByRole('dialog', { name: 'Genesis 1:3' })
+  await actions.getByRole('button', { name: 'Yellow' }).click()
+  await actions.getByRole('button', { name: 'Close' }).click()
+  await expect(panel.getByRole('button', { name: /Verse 3/ })).toBeVisible()
+  await panel.getByRole('link', { name: 'Genesis 3', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Genesis 3', level: 1 })).toBeVisible()
+
+  // ← and → turn the chapter.
+  await page.keyboard.press('ArrowRight')
+  await expect(page.getByRole('heading', { name: 'Genesis 4', level: 1 })).toBeVisible()
+  await page.keyboard.press('ArrowLeft')
+  await expect(page.getByRole('heading', { name: 'Genesis 3', level: 1 })).toBeVisible()
+  await page.goto('./read/kjv/gen/1')
+  await expect(page.getByRole('heading', { name: 'Genesis 1', level: 1 })).toBeVisible()
+  await page.keyboard.press('ArrowLeft')
+  await expect(page.getByRole('heading', { name: 'Genesis 1', level: 1 })).toBeVisible()
 })
 
 test('on phones the reader bar slides away while reading down, and back on scrolling up', async ({ page }) => {

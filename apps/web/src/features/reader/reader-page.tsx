@@ -26,6 +26,8 @@ import { lineHeights, useLineSpacing } from './line-spacing'
 import { redLetterClass, useRedLetter } from './red-letter'
 import { useVerseLines } from './verse-lines'
 import { VerseActions } from './verse-actions'
+import { useChapterKeys } from './chapter-keys'
+import { ChapterPanel, MarginArrows } from './wide-reading'
 import type { VerseMarks } from './verse-select'
 
 const genesis1: ChapterRef = { bookId: 'GEN', chapter: 1 }
@@ -134,6 +136,9 @@ export function ReaderPage() {
   const selectVerse = useCallback((verse: number | null) => setSelection(verse && shown ? { chapter: shown, verse } : null), [shown])
   const closeActions = useCallback(() => setSelection(null), [])
 
+  // Wide screens: ← / → turn the chapter while nothing else wants the keys.
+  useChapterKeys(ref, translationId, Boolean(translation) && !pickerOpen && !selectedVerse)
+
   // Then follow the verse at the top of the screen as the user scrolls.
   useReadingPosition(textRef, translationId, shown && bookId ? bookId : null, chapterNumber ?? 0)
 
@@ -169,7 +174,12 @@ export function ReaderPage() {
 
   // About 62 characters a line at any text size (both fonts average ~0.53em a character),
   // plus the translation labels in compare mode, plus the article's side padding (md:px-10).
+  // Wide screens compare in two columns of about 30em. There the column also leaves 5rem on
+  // each side for the margin arrows.
   const measure = (partner ? 36 : 33) * textSize
+  const wideMeasure = partner ? 62 * textSize : measure
+  // The chapter panel needs the room that compare's second column and the verse panel take.
+  const showPanel = !partner && !selectedVerse
   return (
     // On desktop the verse actions panel takes the right side, so the page makes room for it.
     <div className={selectedVerse ? 'lg:pe-[21.25rem]' : undefined}>
@@ -181,44 +191,52 @@ export function ReaderPage() {
         compare={others.length ? { partner, onToggle: toggleCompare } : undefined}
         onBeforeLayoutChange={noteVerse}
       />
-      <article
-        style={{ maxWidth: `calc(${measure}px + 5rem)` }}
-        className={`mx-auto w-full px-7 pt-10 md:px-10 md:pt-12 ${selectedVerse ? 'pb-[24rem] lg:pb-12' : 'pb-12'}`}
-        aria-labelledby="chapter-title"
-      >
-        <p lang={translation.language} className="text-[0.8125rem] font-semibold tracking-widest text-label uppercase">
-          {bookName(ref.bookId, translation.bookNames)}
-        </p>
-        <h1 id="chapter-title" lang={translation.language} className="mt-1.5 mb-7 text-[2.375rem] leading-[1.1] font-medium tracking-tight">
-          {title}
-        </h1>
-        <div ref={textRef} lang={translation.language} className={`text-reading ${fontClass} ${textAlignClasses(textAlign)} ${redLetterClass(redLetter)}`} style={{ fontSize: `${textSize}px`, '--reading-leading': lineHeights[lineSpacing] } as CSSProperties}>
-          {chapter === undefined ? null : chapter === null ? (
-            <p className="text-ink-muted">This chapter could not be loaded. Try removing and downloading the translation again from You.</p>
-          ) : (
-            partner ? (
-              compareRowsReady && (
-                <CompareText
-                  rows={compareRowsReady}
-                  mainLabel={translation.abbreviation}
-                  otherLabel={partner.abbreviation}
-                  marks={marks}
-                  selected={selectedVerse}
-                  onSelectVerse={selectVerse}
-                />
-              )
-            ) : (
-              <ChapterText
-                blocks={chapter.blocks}
-                layout={verseLayout}
-                lines={verseLines === 'on'}
-                marks={marks} selected={selectedVerse} onSelectVerse={selectVerse} />
-            )
-          )}
+      <div className="flex">
+        <div className="relative min-w-0 flex-1">
+          <MarginArrows current={ref} translationId={translationId} names={translation.bookNames} />
+          <article
+            style={{ '--measure': `${measure}px`, '--wide-measure': `${wideMeasure}px` } as CSSProperties}
+            className={`mx-auto w-full max-w-[calc(var(--measure)+5rem)] px-7 pt-10 md:px-10 md:pt-12 xl:max-w-[min(calc(var(--wide-measure)+5rem),calc(100%-10rem))] ${selectedVerse ? 'pb-[24rem] lg:pb-12' : 'pb-12'}`}
+            aria-labelledby="chapter-title"
+          >
+            <p lang={translation.language} className="text-[0.8125rem] font-semibold tracking-widest text-label uppercase">
+              {bookName(ref.bookId, translation.bookNames)}
+            </p>
+            <h1 id="chapter-title" lang={translation.language} className="mt-1.5 mb-7 text-[2.375rem] leading-[1.1] font-medium tracking-tight">
+              {title}
+            </h1>
+            <div ref={textRef} lang={translation.language} className={`text-reading ${fontClass} ${textAlignClasses(textAlign)} ${redLetterClass(redLetter)}`} style={{ fontSize: `${textSize}px`, '--reading-leading': lineHeights[lineSpacing] } as CSSProperties}>
+              {chapter === undefined ? null : chapter === null ? (
+                <p className="text-ink-muted">This chapter could not be loaded. Try removing and downloading the translation again from You.</p>
+              ) : (
+                partner ? (
+                  compareRowsReady && (
+                    <CompareText
+                      rows={compareRowsReady}
+                      mainLabel={translation.abbreviation}
+                      otherLabel={partner.abbreviation}
+                      marks={marks}
+                      selected={selectedVerse}
+                      onSelectVerse={selectVerse}
+                    />
+                  )
+                ) : (
+                  <ChapterText
+                    blocks={chapter.blocks}
+                    layout={verseLayout}
+                    lines={verseLines === 'on'}
+                    marks={marks} selected={selectedVerse} onSelectVerse={selectVerse} />
+                )
+              )}
+            </div>
+            {chapter && <Credits translations={partner ? [translation, partner] : [translation]} />}
+            <ChapterPager current={ref} translationId={translationId} onOpenPicker={() => setPickerOpen(true)} />
+          </article>
         </div>
-        {chapter && <Credits translations={partner ? [translation, partner] : [translation]} />}
-        <ChapterPager current={ref} translationId={translationId} onOpenPicker={() => setPickerOpen(true)} />
-      </article>
+        {showPanel && (
+          <ChapterPanel current={ref} translationId={translationId} names={translation.bookNames} language={translation.language} marks={marks} />
+        )}
+      </div>
       {selectedVerse && (
         <VerseActions translation={translation} verseRef={{ ...ref, verse: selectedVerse }} onClose={closeActions} />
       )}
