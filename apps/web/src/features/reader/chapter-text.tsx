@@ -140,8 +140,16 @@ export function VerseNumber({ verse, marks, selected, gutter = false }: { verse:
 function Runs({ items }: { items: (string | TextRun)[] }) {
   return items.map((item, index) => {
     if (typeof item === 'string') return item
-    // Italics mark words the translators added; words of Jesus are kept but not colored.
-    return item.i ? <em key={index}>{item.t}</em> : item.t
+    // Italics mark words the translators added. Words of Jesus are marked `data-wj`, which the
+    // reader colors red when that setting is on.
+    const text = item.i ? <em key={index}>{item.t}</em> : item.t
+    return item.wj ? (
+      <span key={index} data-wj="">
+        {text}
+      </span>
+    ) : (
+      text
+    )
   })
 }
 

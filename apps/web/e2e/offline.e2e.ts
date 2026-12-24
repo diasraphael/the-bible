@@ -82,7 +82,7 @@ test('download KJV, then read, search and keep notes offline', async ({ page }) 
   await expect(page.getByRole('link', { name: /Continue reading/ })).toContainText('John 3')
 })
 
-test('the reader keeps the text size, font, layout, spacing, alignment and theme', async ({ page }) => {
+test('the reader keeps the text size, font, layout, spacing, alignment, red letters and theme', async ({ page }) => {
   await downloadKjv(page)
   await page.goto('./read/kjv/gen/1')
   await page.getByRole('button', { name: 'Text settings' }).click()
@@ -106,6 +106,8 @@ test('the reader keeps the text size, font, layout, spacing, alignment and theme
   // Relaxed spacing: 2.05 x 21px.
   await page.locator('label', { hasText: 'Relaxed' }).click()
   await expect(text.locator('> div')).toHaveCSS('line-height', /^43\./)
+  await page.locator('label', { hasText: 'Words of Jesus in red' }).click()
+  await expect(page.getByRole('switch', { name: /Words of Jesus in red/ })).toBeChecked()
   await page.locator('label', { hasText: 'Dark' }).click()
   await expect(page.getByRole('radio', { name: 'Dark' })).toBeChecked()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
@@ -118,6 +120,9 @@ test('the reader keeps the text size, font, layout, spacing, alignment and theme
   await expect(text.locator('> div')).toHaveCSS('line-height', /^43\./)
   await page.getByRole('button', { name: 'Text settings' }).click()
   await expect(page.getByText('21 px')).toBeVisible()
+  // Genesis 1 has no words of Jesus; John 3:3 does, in red (dark theme).
+  await page.goto('./read/kjv/jhn/3')
+  await expect(page.locator('[data-wj]').first()).toHaveCSS('color', 'rgb(255, 155, 148)')
 })
 
 test('compare is offered once a second translation is downloaded', async ({ page }) => {

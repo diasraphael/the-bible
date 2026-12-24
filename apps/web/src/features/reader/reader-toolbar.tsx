@@ -7,6 +7,7 @@ import { ThemePicker } from '../theme/theme-picker'
 import { AlignPicker } from './align-picker'
 import { FontPicker } from './font-picker'
 import { LayoutPicker } from './layout-picker'
+import { RedLetterSwitch } from './red-letter-switch'
 import { SpacingPicker } from './spacing-picker'
 import { setTextSize, stepTextSize, textSizes, useTextSize } from './text-size'
 
@@ -171,6 +172,9 @@ function TextPanel({ onBeforeLayoutChange }: { onBeforeLayoutChange?: () => void
         </div>
         <div className="mt-5">
           <AlignPicker />
+        </div>
+        <div className="mt-4">
+          <RedLetterSwitch />
         </div>
         <div className="mt-5">
           <ThemePicker />
