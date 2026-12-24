@@ -1,10 +1,11 @@
 import { Bookmark, MessageSquare } from 'lucide-react'
 import { useMemo } from 'react'
 import type { Block, BlockKind, Inline, TextRun } from '../bible/types'
-import { versePartsOf, type VersePart } from './verse-parts'
+import type { VerseLayout } from './verse-layout'
+import { verseBlocksOf, versePartsOf, type VersePart } from './verse-parts'
 import { verseTapHandler, verseTextClasses, type VerseMarks, type VerseSelection } from './verse-select'
 
-type Props = VerseSelection & { blocks: Block[] }
+type Props = VerseSelection & { blocks: Block[]; layout?: VerseLayout }
 
 /**
  * Renders a chapter's blocks. Text sizes are in `em`, so the reader's text size setting
@@ -12,14 +13,17 @@ type Props = VerseSelection & { blocks: Block[] }
  *
  * Each verse's text is wrapped in spans marked `data-verse`, so a verse can be tapped,
  * highlighted and shown as selected, even when it runs over several poetry lines.
+ *
+ * In the verse-by-verse layout each verse becomes its own paragraph.
  */
-export function ChapterText({ blocks, marks, selected = null, onSelectVerse }: Props) {
+export function ChapterText({ blocks: chapterBlocks, layout = 'paragraphs', marks, selected = null, onSelectVerse }: Props) {
+  const blocks = useMemo(() => (layout === 'verses' ? verseBlocksOf(chapterBlocks) : chapterBlocks), [layout, chapterBlocks])
   const parts = useMemo(() => versePartsOf(blocks), [blocks])
   const onClick = verseTapHandler(selected, onSelectVerse)
 
   return (
     // Keyboard users select a verse with its number, which is a button; this adds tapping the text.
-    <div className="leading-[1.75]" onClick={onClick}>
+    <div className={layout === 'verses' ? 'leading-[1.7] [&>p]:mb-[0.55em]' : 'leading-[1.75]'} onClick={onClick}>
       {blocks.map((block, index) => (
         <BlockView key={index} block={block} parts={parts[index]} marks={marks} selected={selected} />
       ))}

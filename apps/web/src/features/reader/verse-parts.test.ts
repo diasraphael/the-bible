@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Block } from '../bible/types'
-import { versePartsOf } from './verse-parts'
+import { verseBlocksOf, versePartsOf } from './verse-parts'
 
 describe('versePartsOf', () => {
   it('tags each run of text with its verse, carrying a verse over poetry lines', () => {
@@ -30,5 +30,24 @@ describe('versePartsOf', () => {
 
   it('leaves text before the first verse number untagged', () => {
     expect(versePartsOf([{ k: 'p', c: ['Intro'] }])).toEqual([[{ kind: 'text', verse: null, items: ['Intro'] }]])
+  })
+})
+
+describe('verseBlocksOf', () => {
+  it('puts each verse in its own paragraph, joining poetry lines and paragraphs', () => {
+    const blocks: Block[] = [
+      { k: 's', c: ['The Shepherd'] },
+      { k: 'q1', c: [{ v: 1 }, 'The LORD is my shepherd;'] },
+      { k: 'q2', c: ['I shall not want.'] },
+      { k: 'b', c: [] },
+      { k: 'p', c: [{ v: 2 }, 'He maketh me ', { t: 'to', i: 1 }, ' lie down. ', { v: 3 }, 'He restoreth'] },
+      { k: 'p', c: [' my soul.'] },
+    ]
+    expect(verseBlocksOf(blocks)).toEqual([
+      { k: 's', c: ['The Shepherd'] },
+      { k: 'p', c: [{ v: 1 }, 'The LORD is my shepherd;', ' ', 'I shall not want.'] },
+      { k: 'p', c: [{ v: 2 }, 'He maketh me ', { t: 'to', i: 1 }, ' lie down. '] },
+      { k: 'p', c: [{ v: 3 }, 'He restoreth', ' my soul.'] },
+    ])
   })
 })

@@ -18,6 +18,7 @@ import { CompareText } from './compare-text'
 import { scrollToVerse, useReadingPosition, verseAtReadingLine } from './reading-position'
 import { ReaderToolbar } from './reader-toolbar'
 import { useTextSize } from './text-size'
+import { useVerseLayout } from './verse-layout'
 import { VerseActions } from './verse-actions'
 import type { VerseMarks } from './verse-select'
 
@@ -50,6 +51,7 @@ export function ReaderPage() {
     [translationId, bookId, chapterNumber],
   )
   const textSize = useTextSize()
+  const verseLayout = useVerseLayout()
   const [pickerOpen, setPickerOpen] = useState(false)
 
   const translation = installed?.find((t) => t.id === translationId)
@@ -75,8 +77,8 @@ export function ReaderPage() {
   // Set once the chapter's text is on screen, so positioning runs once per chapter (and per #vN).
   const shown =
     chapter && translation && (!partnerId || compareRowsReady) ? `${translationId}/${bookId}/${chapterNumber}` : null
-  const layout = partnerId ?? 'single'
-  // The verse being read when compare mode is switched, to stay on it in the new layout.
+  const layout = `${partnerId ?? 'single'}/${verseLayout}`
+  // The verse being read when compare mode or the layout is switched, to stay on it in the new layout.
   const keepVerse = useRef<number | null>(null)
 
   // Open a chapter at the top, or at the verse in the URL (`#v4`, used by Continue reading),
@@ -91,8 +93,11 @@ export function ReaderPage() {
   }, [shown, layout, targetVerse, translationId, bookId, chapterNumber])
 
   const others = installed?.filter((t) => t.id !== translationId) ?? []
-  const toggleCompare = () => {
+  const noteVerse = () => {
     keepVerse.current = textRef.current ? verseAtReadingLine(textRef.current) : null
+  }
+  const toggleCompare = () => {
+    noteVerse()
     setCompareWith(partner ? null : (others[0]?.id ?? null))
   }
 
@@ -161,6 +166,7 @@ export function ReaderPage() {
         installed={installed}
         onOpenPicker={() => setPickerOpen(true)}
         compare={others.length ? { partner, onToggle: toggleCompare } : undefined}
+        onBeforeLayoutChange={noteVerse}
       />
       <article
         className={`mx-auto w-full max-w-[42.5rem] px-7 pt-10 md:px-10 md:pt-12 ${selectedVerse ? 'pb-[24rem] lg:pb-12' : 'pb-12'}`}
@@ -186,7 +192,7 @@ export function ReaderPage() {
                 />
               )
             ) : (
-              <ChapterText blocks={chapter.blocks} marks={marks} selected={selectedVerse} onSelectVerse={selectVerse} />
+              <ChapterText blocks={chapter.blocks} layout={verseLayout} marks={marks} selected={selectedVerse} onSelectVerse={selectVerse} />
             )
           )}
         </div>

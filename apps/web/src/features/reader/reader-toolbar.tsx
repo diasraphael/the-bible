@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import type { TranslationRecord } from '../../db/database'
 import { chapterTitle, readerPath, type ChapterRef } from '../bible/navigation'
 import { ThemePicker } from '../theme/theme-picker'
+import { LayoutPicker } from './layout-picker'
 import { setTextSize, stepTextSize, textSizes, useTextSize } from './text-size'
 
 /** Reader top bar: passage button, translation menu and the Aa (text) panel. */
@@ -13,6 +14,7 @@ export function ReaderToolbar({
   installed,
   onOpenPicker,
   compare,
+  onBeforeLayoutChange,
 }: {
   current: ChapterRef
   translation: TranslationRecord
@@ -20,6 +22,8 @@ export function ReaderToolbar({
   onOpenPicker: () => void
   /** Offered only when another translation is downloaded. `partner` is set while comparing. */
   compare?: { partner: TranslationRecord | undefined; onToggle: () => void }
+  /** Called just before the layout setting changes, to keep the reader on the same verse. */
+  onBeforeLayoutChange?: () => void
 }) {
   return (
     <header className="sticky top-0 z-10 flex items-center gap-1 border-b border-line bg-canvas py-2.5 ps-4 pe-3 md:py-3">
@@ -46,7 +50,7 @@ export function ReaderToolbar({
         </button>
       )}
       <span className="flex-1" />
-      <TextPanel />
+      <TextPanel onBeforeLayoutChange={onBeforeLayoutChange} />
     </header>
   )
 }
@@ -114,7 +118,7 @@ function TranslationMenu({
   )
 }
 
-function TextPanel() {
+function TextPanel({ onBeforeLayoutChange }: { onBeforeLayoutChange?: () => void }) {
   const size = useTextSize()
   const smallest = size === textSizes[0]
   const largest = size === textSizes[textSizes.length - 1]
@@ -152,6 +156,9 @@ function TextPanel() {
           >
             <Plus className="size-5" strokeWidth={2} aria-hidden="true" />
           </button>
+        </div>
+        <div className="mt-5">
+          <LayoutPicker onBeforeChange={onBeforeLayoutChange} />
         </div>
         <div className="mt-5">
           <ThemePicker />

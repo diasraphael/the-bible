@@ -13,11 +13,11 @@ export function ThemePicker() {
   return (
     <fieldset>
       <legend className="mb-2 text-xs font-semibold tracking-widest text-ink-muted uppercase">Theme</legend>
-      <div className="inline-flex gap-1 rounded-lg bg-surface p-1">
+      <div className="grid w-full max-w-sm grid-cols-3 gap-1 rounded-lg bg-surface p-1">
         {options.map(({ value, label, icon: Icon }) => (
           <label
             key={value}
-            className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md px-4 text-sm font-medium text-ink-muted has-checked:bg-accent has-checked:text-on-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent not-has-checked:hover:bg-accent-tint"
+            className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-md px-2 text-sm font-medium text-ink-muted has-checked:bg-accent has-checked:text-on-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent not-has-checked:hover:bg-accent-tint"
           >
             <input
               type="radio"

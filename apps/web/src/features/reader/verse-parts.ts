@@ -35,3 +35,49 @@ export function versePartsOf(blocks: Block[]): (VersePart[] | null)[] {
     return parts
   })
 }
+
+/**
+ * Re-flow a chapter as one paragraph per verse, for the verse-by-verse layout.
+ * Poetry lines and paragraph breaks inside a verse are joined with a space; headings,
+ * superscriptions and speaker labels stay as they are; stanza breaks are dropped.
+ */
+export function verseBlocksOf(blocks: Block[]): Block[] {
+  const out: Block[] = []
+  let current: Block | null = null
+  // Set at the end of a block, so text continuing the verse in the next block gets a space.
+  let joinNext = false
+  for (const block of blocks) {
+    if (!verseBlockKinds.has(block.k)) {
+      if (block.k !== 'b') {
+        out.push(block)
+        current = null
+      }
+      continue
+    }
+    for (const inline of block.c) {
+      if (typeof inline !== 'string' && 'v' in inline) {
+        current = { k: 'p', c: [inline] }
+        out.push(current)
+        joinNext = false
+        continue
+      }
+      if (!current) {
+        current = { k: 'p', c: [] }
+        out.push(current)
+      } else if (joinNext && needsSpace(current.c.at(-1), inline)) {
+        current.c.push(' ')
+      }
+      joinNext = false
+      current.c.push(inline)
+    }
+    joinNext = true
+  }
+  return out
+}
+
+function needsSpace(before: Inline | undefined, after: string | TextRun): boolean {
+  if (!before || (typeof before !== 'string' && 'v' in before)) return false
+  const left = typeof before === 'string' ? before : before.t
+  const right = typeof after === 'string' ? after : after.t
+  return !/\s$/.test(left) && !/^\s/.test(right)
+}

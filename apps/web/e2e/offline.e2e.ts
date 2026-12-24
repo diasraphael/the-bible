@@ -82,19 +82,26 @@ test('download KJV, then read, search and keep notes offline', async ({ page }) 
   await expect(page.getByRole('link', { name: /Continue reading/ })).toContainText('John 3')
 })
 
-test('the reader keeps the text size and theme', async ({ page }) => {
+test('the reader keeps the text size, layout and theme', async ({ page }) => {
   await downloadKjv(page)
   await page.goto('./read/kjv/gen/1')
   await page.getByRole('button', { name: 'Text settings' }).click()
   await page.getByRole('button', { name: 'Larger text' }).click()
   await expect(page.getByText('21 px')).toBeVisible()
-  // The radio is visually hidden; users tap its label.
+  // Radios are visually hidden; users tap their labels.
+  // Verse by verse: Genesis 1:1 and 1:2 share a paragraph, and get one each.
+  const paragraphOf = (verse: number) => page.locator(`p:has(> sup#v${verse})`)
+  await expect(paragraphOf(2)).toContainText('In the beginning')
+  await page.locator('label', { hasText: 'Verse by verse' }).click()
+  await expect(page.getByRole('radio', { name: 'Verse by verse' })).toBeChecked()
+  await expect(paragraphOf(2)).not.toContainText('In the beginning')
   await page.locator('label', { hasText: 'Dark' }).click()
   await expect(page.getByRole('radio', { name: 'Dark' })).toBeChecked()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
 
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await expect(paragraphOf(2)).not.toContainText('In the beginning')
   await page.getByRole('button', { name: 'Text settings' }).click()
   await expect(page.getByText('21 px')).toBeVisible()
 })
