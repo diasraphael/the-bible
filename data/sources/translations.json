@@ -153,5 +153,24 @@
       "url": "https://ebible.org/Scriptures/tam2017_usfx.zip",
       "date": "2026-12-24"
     }
+  },
+  {
+    "id": "tamtcv",
+    "abbreviation": "TCV",
+    "name": "Tamil Contemporary Version",
+    "language": "ta",
+    "file": "tamtcv/tamtcv_usfx.xml.gz",
+    "bookNamesFile": "tamtcv/BookNames.xml",
+    "allowEmptyVerses": true,
+    "license": "CC BY-SA 4.0",
+    "licenseNote": "Copyright © 2005, 2020, 2022 Biblica, Inc. Licensed under the Creative Commons Attribution-ShareAlike 4.0 International License (https://creativecommons.org/licenses/by-sa/4.0/). The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible. Changes by this app: footnotes, cross references and book introductions are left out; the wording is unchanged. As the license requires for a changed copy, the Biblica® trademark is not used in the name, and Biblica, Inc. does not necessarily endorse these changes. The changed text is shared under the same license. See tamtcv/copr.htm.",
+    "attribution": "திறந்தநிலை தமிழ் சமகால பதிப்பு (Tamil Contemporary Version). © 2005, 2020, 2022 Biblica, Inc., CC BY-SA 4.0. The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible. Footnotes and book introductions left out; wording unchanged; not endorsed by Biblica, Inc.",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://ebible.org/tamtcv/",
+    "source": {
+      "name": "eBible.org (tamtcv)",
+      "url": "https://ebible.org/Scriptures/tamtcv_usfx.zip",
+      "date": "2026-12-24"
+    }
   }
 ]

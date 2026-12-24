@@ -40,10 +40,13 @@ function blockKind(tag: string, rawStyle: string): BlockKind | 'skip' {
       if (/^(ms|s)\d?$/.test(style)) return 's'
       // Right-aligned poetry lines ("Selah"), shown as ordinary poetry lines.
       if (style === 'qr') return 'q1'
+      // Embedded poetry (a song quoted inside prose), shown as ordinary poetry lines.
+      if (style === 'qm' || style === 'qm1') return 'q1'
+      if (style === 'qm2') return 'q2'
       // Acrostic letters ("Aleph") in Psalm 119 and Lamentations, as `qa` (BSB) or centered `qc`
       // (ASV): like WEB's, a superscription line. If a verse starts in one, it becomes a paragraph.
       if (style === 'qa' || style === 'qc') return 'd'
-      if (/^(p|m|nb|pi\d?|mi|pc|pm|pmo|pmc|pmr|cls)$/.test(style)) return 'p'
+      if (/^(p|m|nb|pi\d?|mi|pc|pr|pm|pmo|pmc|pmr|cls)$/.test(style)) return 'p'
       break
     case 'q':
       if (style === 'q1' || style === 'q') return 'q1'
@@ -171,6 +174,9 @@ export function parseUsfx(xml: string): ParseResult {
       }
       if (block) throw new Error(`${where()}: <${name}> nested inside another block`)
       block = { k: kind, c: [] }
+      // Embedded poetry (`qm`): some sources (Tamil TCV) close the verse after its first line, but
+      // the later lines carry on that verse, so they are not text outside a verse.
+      if (/^qm\d?$/.test(attrs.style ?? '') && lastVerse > 0) inVerse = true
       return
     }
 

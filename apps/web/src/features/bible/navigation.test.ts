@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { books } from './books.ts'
-import { chapterTitle, nextChapter, parseChapterRef, previousChapter, readerPath, type ChapterRef } from './navigation.ts'
+import { chapterTitle, nextChapter, parseChapterRef, previousChapter, readerPath, verseTitle, type ChapterRef } from './navigation.ts'
 
 describe('chapter navigation', () => {
   it('moves within a book and across book boundaries', () => {
@@ -41,6 +41,15 @@ describe('reader URLs', () => {
     expect(parseChapterRef('gen', '0')).toBeNull()
     expect(parseChapterRef('gen', '1.5')).toBeNull()
     expect(parseChapterRef('gen', undefined)).toBeNull()
+  })
+})
+
+describe('verseTitle', () => {
+  it('names a verse, or the range of a combined verse, in the translation\'s language', () => {
+    expect(verseTitle({ bookId: 'JHN', chapter: 3, verse: 16 })).toBe('John 3:16')
+    expect(verseTitle({ bookId: 'PSA', chapter: 1, verse: 1, through: 2 })).toBe('Psalm 1:1–2')
+    expect(verseTitle({ bookId: 'PSA', chapter: 1, verse: 2, through: 2 })).toBe('Psalm 1:2')
+    expect(verseTitle({ bookId: 'JHN', chapter: 3, verse: 16 }, { JHN: 'யோவான்' })).toBe('யோவான் 3:16')
   })
 })
 

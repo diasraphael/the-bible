@@ -57,6 +57,7 @@ export function chapterTitle({ bookId, chapter }: ChapterRef, names?: BookNames)
 }
 
 /** "John 3:16", "Psalm 23:4". */
-export function verseTitle(ref: ChapterRef & { verse: number }, names?: BookNames): string {
-  return `${chapterTitle(ref, names)}:${ref.verse}`
+export function verseTitle(ref: ChapterRef & { verse: number; through?: number }, names?: BookNames): string {
+  const range = ref.through && ref.through > ref.verse ? `–${ref.through}` : ''
+  return `${chapterTitle(ref, names)}:${ref.verse}${range}`
 }

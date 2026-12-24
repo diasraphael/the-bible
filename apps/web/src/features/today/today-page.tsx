@@ -74,16 +74,23 @@ function ContinueReading() {
 
 function VerseOfTheDay({ date }: { date: Date }) {
   const fontClass = useReadingFontClass()
-  const ref = verseForDate(date)
+  const day = verseForDate(date)
   const data = useLiveQuery(async () => {
-    const [translation, bookmark] = await Promise.all([getReadingTranslation(), getBookmark(ref)])
-    const verse = translation && (await getVerse(translation.id, ref))
-    return { translation, text: verse?.text, bookmarked: Boolean(bookmark) }
-  }, [ref.bookId, ref.chapter, ref.verse])
+    const translation = await getReadingTranslation()
+    if (!translation) return { translation }
+    // A translation that combines verses (Tamil TCV joins Psalm 1:1–2) keeps the text under the
+    // first: show that verse, labelled with the whole range.
+    let verse = day.verse
+    let text = (await getVerse(translation.id, day))?.text
+    while (!text && verse > 1) text = (await getVerse(translation.id, { ...day, verse: --verse }))?.text
+    const ref = { ...day, verse, through: day.verse }
+    const bookmark = await getBookmark(ref)
+    return { translation, text, ref, bookmarked: Boolean(bookmark) }
+  }, [day.bookId, day.chapter, day.verse])
   const [shareNote, setShareNote] = useState<string | null>(null)
 
   if (!data?.translation || !data.text) return null
-  const { translation, text, bookmarked } = data
+  const { translation, text, ref, bookmarked } = data
   const reference = verseTitle(ref, translation.bookNames)
 
   async function share() {

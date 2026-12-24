@@ -25,7 +25,9 @@ it.skipIf(!existsSync(resolve(generated, 'manifest.json')))('every verse of the 
     const data: TranslationFile = JSON.parse(readFileSync(resolve(generated, translation.file), 'utf8'))
     for (const ref of dailyVerses) {
       const chapter = data.books.find((book) => book.id === ref.bookId)?.chapters[ref.chapter - 1]
-      const text = chapter && versesOf(chapter).find((verse) => verse.n === ref.verse)?.text
+      // A combined verse (Tamil TCV joins Psalm 1:1–2) has its text under an earlier number, which
+      // the Today page shows instead.
+      const text = chapter && versesOf(chapter).findLast((verse) => verse.n <= ref.verse && verse.text)?.text
       expect(text, `${translation.id} ${ref.bookId} ${ref.chapter}:${ref.verse}`).toBeTruthy()
     }
   }
