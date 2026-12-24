@@ -7,24 +7,38 @@ import { useSyncExternalStore } from 'react'
 export const textSizes = [16, 17, 19, 21, 23, 26, 30] as const
 export const defaultTextSize = 19
 
+/**
+ * Until the user picks a size, larger screens read larger: a laptop sits further from the eyes
+ * than a phone, and the text column (which follows the text size) then fills more of the screen.
+ */
+const wideDefaults = [
+  { query: '(min-width: 100rem)', size: 23 },
+  { query: '(min-width: 80rem)', size: 21 },
+] as const
+
 const storageKey = 'textSize'
 const listeners = new Set<() => void>()
-let current = read()
+let chosen = read()
 
-function read(): number {
+function read(): number | null {
   try {
     const stored = Number(localStorage.getItem(storageKey))
-    return (textSizes as readonly number[]).includes(stored) ? stored : defaultTextSize
+    return (textSizes as readonly number[]).includes(stored) ? stored : null
   } catch {
-    return defaultTextSize
+    return null
   }
 }
 
+function screenDefault(): number {
+  if (typeof matchMedia !== 'function') return defaultTextSize
+  return wideDefaults.find(({ query }) => matchMedia(query).matches)?.size ?? defaultTextSize
+}
+
+/** The user's choice, kept even when it equals the screen's default. */
 export function setTextSize(size: number) {
-  current = size
+  chosen = size
   try {
-    if (size === defaultTextSize) localStorage.removeItem(storageKey)
-    else localStorage.setItem(storageKey, String(size))
+    localStorage.setItem(storageKey, String(size))
   } catch {
     // Storage blocked: the size still applies until the page reloads.
   }
@@ -37,13 +51,20 @@ export function stepTextSize(size: number, direction: 1 | -1): number {
   return textSizes[Math.min(textSizes.length - 1, Math.max(0, index + direction))]!
 }
 
+function subscribe(listener: () => void) {
+  listeners.add(listener)
+  const queries = typeof matchMedia === 'function' ? wideDefaults.map(({ query }) => matchMedia(query)) : []
+  for (const query of queries) query.addEventListener('change', listener)
+  return () => {
+    listeners.delete(listener)
+    for (const query of queries) query.removeEventListener('change', listener)
+  }
+}
+
 export function useTextSize(): number {
   return useSyncExternalStore(
-    (listener) => {
-      listeners.add(listener)
-      return () => listeners.delete(listener)
-    },
-    () => current,
+    subscribe,
+    () => chosen ?? screenDefault(),
     () => defaultTextSize,
   )
 }
