@@ -4,13 +4,13 @@ import { expect, test, type Page } from '@playwright/test'
 /** Automated accessibility checks (axe-core, WCAG 2.2 A and AA) on each screen, in both themes. */
 
 const screens = [
-  ['Today', '/'],
-  ['Reader', '/read/kjv/psa/23'],
-  ['Search results', '/search?q=love%20God'],
-  ['Search reference', '/search?q=John%203:16'],
-  ['Search books', '/search'],
-  ['Saved', '/saved'],
-  ['You', '/you'],
+  ['Today', './'],
+  ['Reader', './read/kjv/psa/23'],
+  ['Search results', './search?q=love%20God'],
+  ['Search reference', './search?q=John%203:16'],
+  ['Search books', './search'],
+  ['Saved', './saved'],
+  ['You', './you'],
 ] as const
 
 async function scan(page: Page) {
@@ -25,7 +25,7 @@ async function scan(page: Page) {
 test.skip(({ viewport }) => (viewport?.width ?? 0) > 800, 'Scanned at phone width only')
 
 test('welcome screen', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('./')
   await expect(page.getByRole('button', { name: /^Download KJV/ })).toBeVisible()
   expect(await scan(page)).toEqual([])
 })
@@ -33,7 +33,7 @@ test('welcome screen', async ({ page }) => {
 for (const theme of ['light', 'dark'] as const) {
   test(`every screen, ${theme}`, async ({ page }) => {
     test.setTimeout(180_000)
-    await page.goto('/')
+    await page.goto('./')
     await page.evaluate((t) => localStorage.setItem('theme', t), theme)
     await page.getByRole('button', { name: /^Download KJV/ }).click()
     await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible({ timeout: 30_000 })
@@ -46,7 +46,7 @@ for (const theme of ['light', 'dark'] as const) {
     }
 
     // The verse actions, with a highlight and the note editor open.
-    await page.goto('/read/kjv/psa/23')
+    await page.goto('./read/kjv/psa/23')
     await page.locator('span[data-verse="4"]').first().click()
     await page.getByRole('button', { name: 'Yellow' }).click()
     await page.getByRole('button', { name: 'Note', exact: true }).click()

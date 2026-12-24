@@ -15,7 +15,8 @@ export function App() {
   const translationCount = useLiveQuery(() => db.translations.count())
 
   return (
-    <BrowserRouter>
+    // On GitHub Pages the app lives under /the-bible/ (Vite's base); routes stay /read/..., /search, ...
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
       <UpdatePrompt />
       {translationCount === undefined ? null : translationCount === 0 ? (
         <WelcomePage />
