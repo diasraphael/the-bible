@@ -6,6 +6,7 @@ import { PageTitle } from '../../components/page-title'
 import { getVerses } from '../../db/bible-store'
 import type { HighlightColor, VerseRef } from '../../db/database'
 import { listBookmarks, listHighlights, listNotes } from '../../db/user-store'
+import type { TranslationRecord } from '../../db/database'
 import { readerPath, verseTitle } from '../bible/navigation'
 import { getReadingTranslation } from '../bible/reading-translation'
 import { highlightStyles } from '../reader/highlight-colors'
@@ -62,7 +63,7 @@ export function LibraryPage() {
           <ul className="mt-2" aria-label={tab.label}>
             {data.items.map((item) => (
               <li key={item.id} className="border-b border-line">
-                <SavedVerse item={item} translationId={data.translation?.id} kind={tab.id} />
+                <SavedVerse item={item} translation={data.translation} kind={tab.id} />
               </li>
             ))}
           </ul>
@@ -71,16 +72,19 @@ export function LibraryPage() {
   )
 }
 
-function SavedVerse({ item, translationId, kind }: { item: Item & { text?: string }; translationId?: string; kind: TabId }) {
+function SavedVerse({ item, translation, kind }: { item: Item & { text?: string }; translation?: TranslationRecord; kind: TabId }) {
+  const translationId = translation?.id
   const fontClass = useReadingFontClass()
   const content = (
     <>
       <span className="flex items-baseline justify-between gap-3">
-        <span className="font-semibold">{verseTitle(item)}</span>
+        <span lang={translation?.language} className="font-semibold">
+          {verseTitle(item, translation?.bookNames)}
+        </span>
         <span className="text-sm text-ink-muted">{dateFormat.format(item.updatedAt)}</span>
       </span>
       {item.text && (
-        <span className={`mt-1.5 line-clamp-3 leading-relaxed text-ink-muted ${fontClass}`}>
+        <span lang={translation?.language} className={`mt-1.5 line-clamp-3 leading-relaxed text-ink-muted ${fontClass}`}>
           {kind === 'highlights' && item.color ? (
             <span className={`rounded-[0.25em] py-[0.15em] text-ink box-decoration-clone ${highlightStyles[item.color].text}`}>
               {item.text}

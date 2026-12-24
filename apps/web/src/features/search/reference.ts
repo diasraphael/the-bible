@@ -1,5 +1,5 @@
 import { books, type BookId } from '../bible/books.ts'
-import { getBook } from '../bible/navigation.ts'
+import { bookName, getBook, type BookNames } from '../bible/navigation.ts'
 
 /**
  * Bible references typed into search: `John 3:16`, `John 3`, `jn 3`, `Genesis`, `1 Cor 13:4`,
@@ -55,25 +55,45 @@ export function findBook(name: string): BookId | null {
   return candidates.length === 1 ? candidates[0]!.id : null
 }
 
+/**
+ * A book named in the translation's own language ("யோவான்", "1 கொரி"): the exact name with spaces
+ * and dots ignored, or a prefix that only one book's name starts with.
+ */
+function findOwnBook(name: string, names: BookNames): BookId | null {
+  const squash = (text: string) => text.toLowerCase().replace(/[\s.]+/g, '')
+  const key = squash(name)
+  if ([...key].length < 2) return null
+  const entries = Object.entries(names) as [BookId, string][]
+  const exactMatch = entries.find(([, own]) => squash(own) === key)
+  if (exactMatch) return exactMatch[0]
+  const candidates = entries.filter(([, own]) => squash(own).startsWith(key))
+  return candidates.length === 1 ? candidates[0]![0] : null
+}
+
 const pattern = /^\s*((?:[123]|i{1,3}|first|second|third|1st|2nd|3rd)?\s*[a-z][a-z.\s]*?)\s*(?:(\d+)(?:\s*[:.]\s*(\d+)(?:\s*[-–]\s*\d+)?)?)?\s*$/i
+const ownPattern = /^\s*([123]?\s*[\p{L}\p{M}][\p{L}\p{M}.\s]*?)\s*(?:(\d+)(?:\s*[:.]\s*(\d+)(?:\s*[-–]\s*\d+)?)?)?\s*$/u
 
 /**
  * Parse a search as a reference. Returns null when it does not look like one (so it is a word
  * search), or a message when it names a book but the chapter does not exist. Verse numbers are
  * checked against the stored text by the caller, which knows how many verses a chapter has.
  */
-export function parseReference(input: string): ReferenceResult | null {
-  const match = pattern.exec(input)
-  if (!match) return null
-  const [, name, chapterText, verseText] = match
-  const bookId = findBook(name!)
-  if (!bookId) return null
+export function parseReference(input: string, names?: BookNames): ReferenceResult | null {
+  const english = pattern.exec(input)
+  let match = english
+  let bookId = english ? findBook(english[1]!) : null
+  if (!bookId && names) {
+    match = ownPattern.exec(input)
+    bookId = match ? findOwnBook(match[1]!, names) : null
+  }
+  if (!bookId || !match) return null
+  const [, , chapterText, verseText] = match
   const book = getBook(bookId)
   if (!chapterText) return { ok: true, reference: { kind: 'book', bookId } }
   const chapter = Number(chapterText)
   if (chapter < 1 || chapter > book.chapters) {
     const count = book.chapters === 1 ? '1 chapter' : `${book.chapters} chapters`
-    return { ok: false, message: `${book.name} has ${count}.` }
+    return { ok: false, message: `${bookName(bookId, names)} has ${count}.` }
   }
   if (!verseText) return { ok: true, reference: { kind: 'chapter', bookId, chapter } }
   const verse = Number(verseText)

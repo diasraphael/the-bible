@@ -2,7 +2,8 @@ import { ChevronDown, ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { books, type BookId, type Testament } from '../bible/books'
-import { getBook, readerPath, type ChapterRef } from '../bible/navigation'
+import { bookName, getBook, readerPath, type ChapterRef } from '../bible/navigation'
+import { useBookNames } from '../bible/use-book-names'
 
 /**
  * The design's book list: Old / New Testament, then the books, where the open book shows a
@@ -22,6 +23,7 @@ export function BookList({
 }) {
   const [testament, setTestament] = useState<Testament>(current ? getBook(current.bookId).testament : 'OT')
   const [expanded, setExpanded] = useState<BookId | null>(current?.bookId ?? null)
+  const names = useBookNames(translationId)
 
   return (
     <>
@@ -44,6 +46,7 @@ export function BookList({
           .filter((book) => book.testament === testament)
           .map((book) => {
             const isOpen = expanded === book.id
+            const name = bookName(book.id, names)
             return (
               <li key={book.id} data-book={book.id} className="border-b border-line">
                 <button
@@ -52,7 +55,7 @@ export function BookList({
                   onClick={() => setExpanded(isOpen ? null : book.id)}
                   className="flex min-h-13 w-full items-center justify-between text-start text-xl aria-expanded:font-medium aria-expanded:text-accent"
                 >
-                  {book.name}
+                  {name}
                   {isOpen ? (
                     <ChevronDown className="size-5 flex-none" strokeWidth={2.25} aria-hidden="true" />
                   ) : (
@@ -60,7 +63,7 @@ export function BookList({
                   )}
                 </button>
                 {isOpen && (
-                  <nav aria-label={`${book.name} chapters`} className="grid grid-cols-6 gap-2 pb-4">
+                  <nav aria-label={`${name} chapters`} className="grid grid-cols-6 gap-2 pb-4">
                     {Array.from({ length: book.chapters }, (_, i) => i + 1).map((chapter) => {
                       const isCurrent = book.id === current?.bookId && chapter === current.chapter
                       return (
@@ -69,7 +72,7 @@ export function BookList({
                           to={readerPath(translationId, { bookId: book.id, chapter })}
                           onClick={onSelect}
                           aria-current={isCurrent ? 'page' : undefined}
-                          aria-label={`${book.name} ${chapter}`}
+                          aria-label={`${name} ${chapter}`}
                           className="flex h-11 items-center justify-center rounded-md bg-surface text-[0.95rem] font-medium hover:bg-accent-tint aria-[current=page]:bg-accent aria-[current=page]:font-semibold aria-[current=page]:text-on-accent"
                         >
                           {chapter}

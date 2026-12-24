@@ -74,17 +74,17 @@ export function VerseActions({ translation, verseRef, onClose }: { translation: 
     if (overlap > 0) scrollBy({ top: overlap, behavior: 'smooth' })
   }, [verse, noteShown])
 
-  const reference = verseTitle(verseRef)
+  const reference = verseTitle(verseRef, translation.bookNames)
   const say = (message: string) => setStatus({ verse, message })
 
   async function copy() {
     if (!data?.text) return
-    say((await copyText(verseMessage(data.text, verseRef, translation.abbreviation))) ? 'Copied' : "Couldn't copy")
+    say((await copyText(verseMessage(data.text, verseRef, translation))) ? 'Copied' : "Couldn't copy")
   }
 
   async function share() {
     if (!data?.text) return
-    const result = await shareText(verseMessage(data.text, verseRef, translation.abbreviation))
+    const result = await shareText(verseMessage(data.text, verseRef, translation))
     if (result === 'copied') say('Copied to share')
     if (result === 'failed') say("Couldn't share")
   }

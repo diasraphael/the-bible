@@ -32,6 +32,8 @@ type SourceConfig = Omit<TranslationManifest, 'file' | 'bytes' | 'verseCount' | 
   allowEmptyVerses?: boolean
   /** The source has no paragraph breaks (one block per chapter): give each verse its own paragraph. */
   versePerParagraph?: boolean
+  /** eBible's BookNames.xml, for a translation not in English: its `long` names become `bookNames`. */
+  bookNamesFile?: string
 }
 
 const sources: SourceConfig[] = JSON.parse(readFileSync(resolve(sourcesDir, 'translations.json'), 'utf8'))
@@ -40,7 +42,7 @@ function hashInputs(): string {
   const hash = createHash('sha256')
   const files = [
     resolve(sourcesDir, 'translations.json'),
-    ...sources.map((s) => resolve(sourcesDir, s.file)),
+    ...sources.flatMap((s) => [s.file, ...(s.bookNamesFile ? [s.bookNamesFile] : [])].map((f) => resolve(sourcesDir, f))),
     ...['build-bibles.ts', 'usfx.ts'].map((f) => resolve(scriptsDir, f)),
     resolve(scriptsDir, '../src/features/bible/books.ts'),
     resolve(scriptsDir, '../src/features/bible/verses.ts'),
@@ -86,6 +88,18 @@ function validate(
   return { verseTotal, empty }
 }
 
+/** Long book names from an eBible BookNames.xml; every one of the 66 books must have one. */
+function readBookNames(translationId: string, file: string): Partial<Record<BookId, string>> {
+  const xml = readFileSync(resolve(sourcesDir, file), 'utf8')
+  const names: Partial<Record<BookId, string>> = {}
+  for (const match of xml.matchAll(/<book code="([0-9A-Z]{3})"[^>]*\blong="([^"]+)"/g)) {
+    if (books.some((book) => book.id === match[1])) names[match[1] as BookId] = match[2]!.trim()
+  }
+  const missing = books.filter((book) => !names[book.id]).map((book) => book.id)
+  if (missing.length > 0) fail(`${translationId}: no book name for ${missing.join(', ')}`)
+  return names
+}
+
 function build() {
   const generatedFrom = hashInputs()
   const manifestPath = resolve(outDir, 'manifest.json')
@@ -101,7 +115,7 @@ function build() {
   const manifest: Manifest = { schema: 1, generatedFrom, translations: [] }
   const verseCounts = new Map<string, Map<string, number>>()
 
-  for (const { file: sourceFile, allowEmptyVerses = false, versePerParagraph = false, ...config } of sources) {
+  for (const { file: sourceFile, allowEmptyVerses = false, versePerParagraph = false, bookNamesFile, ...config } of sources) {
     const started = Date.now()
     const xml = gunzipSync(readFileSync(resolve(sourcesDir, sourceFile))).toString('utf8')
     const { books: parsed, problems } = parseUsfx(xml)
@@ -127,6 +141,7 @@ function build() {
     const perChapter = new Map<string, number>()
     const entry: TranslationManifest = {
       ...config,
+      ...(bookNamesFile ? { bookNames: readBookNames(config.id, bookNamesFile) } : {}),
       file,
       bytes: Buffer.byteLength(json),
       verseCount,

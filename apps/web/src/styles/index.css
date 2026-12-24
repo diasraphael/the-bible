@@ -106,3 +106,11 @@
 :root {
   --reading-leading: 1.75;
 }
+
+/*
+ * Tamil letters are built from joined parts; letter spacing (the small caps labels) pulls them
+ * apart. Outside any layer, so it wins over the tracking utilities.
+ */
+:lang(ta) {
+  letter-spacing: normal;
+}

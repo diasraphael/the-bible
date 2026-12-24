@@ -7,6 +7,23 @@ const ok = (input: string) => {
 }
 
 describe('parseReference', () => {
+  it('reads book names in the translation\'s language when given them', () => {
+    const names = { JHN: 'யோவான்', '1JN': '1 யோவான்', '1CO': '1 கொரிந்தியர்', GEN: 'ஆதியாகமம்', JOL: 'யோவேல்' } as const
+    const own = (input: string) => {
+      const result = parseReference(input, names)
+      return result?.ok ? result.reference : result
+    }
+    expect(own('யோவான் 3:16')).toEqual({ kind: 'verse', bookId: 'JHN', chapter: 3, verse: 16 })
+    expect(own('1 யோவான் 4')).toEqual({ kind: 'chapter', bookId: '1JN', chapter: 4 })
+    expect(own('1 கொரி 13:4')).toEqual({ kind: 'verse', bookId: '1CO', chapter: 13, verse: 4 })
+    expect(own('ஆதி')).toEqual({ kind: 'book', bookId: 'GEN' })
+    expect(own('யோவ 3')).toBeNull() // John or Joel
+    expect(own('John 3:16')).toEqual({ kind: 'verse', bookId: 'JHN', chapter: 3, verse: 16 })
+    expect(parseReference('யோவான் 3:16')).toBeNull()
+    expect(parseReference('யோவான் 30', names)).toEqual({ ok: false, message: 'யோவான் has 21 chapters.' })
+  })
+
+
   it('reads books, chapters and verses', () => {
     expect(ok('John 3:16')).toEqual({ kind: 'verse', bookId: 'JHN', chapter: 3, verse: 16 })
     expect(ok('John 3')).toEqual({ kind: 'chapter', bookId: 'JHN', chapter: 3 })
