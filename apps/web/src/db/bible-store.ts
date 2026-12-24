@@ -1,6 +1,6 @@
 import { Dexie } from 'dexie'
 import type { BookId } from '../features/bible/books.ts'
-import type { TranslationFile, TranslationManifest } from '../features/bible/types.ts'
+import type { Manifest, TranslationFile, TranslationManifest } from '../features/bible/types.ts'
 import { versesOf } from '../features/bible/verses.ts'
 import { db, type ChapterRecord, type TranslationRecord, type VerseRecord, type VerseRef } from './database.ts'
 
@@ -27,19 +27,54 @@ export async function storeTranslation(entry: TranslationManifest, version: stri
     await db.verses.bulkPut(verses)
     await db.translations.put({
       id: entry.id,
-      name: entry.name,
-      abbreviation: entry.abbreviation,
       status: 'downloaded',
       downloadedAt: Date.now(),
       bytes: entry.bytes,
       version,
-      language: entry.language,
-      ...(entry.attribution ? { attribution: entry.attribution } : {}),
-      ...(entry.licenseUrl ? { licenseUrl: entry.licenseUrl } : {}),
-      ...(entry.sourceUrl ? { sourceUrl: entry.sourceUrl } : {}),
-      ...(entry.bookNames ? { bookNames: entry.bookNames } : {}),
+      textHash: entry.textHash,
+      ...detailsOf(entry),
     })
   })
+}
+
+/** What a translation record keeps from its manifest entry, apart from the text itself. */
+function detailsOf(entry: TranslationManifest) {
+  return {
+    name: entry.name,
+    abbreviation: entry.abbreviation,
+    language: entry.language,
+    ...(entry.attribution ? { attribution: entry.attribution } : {}),
+    ...(entry.licenseUrl ? { licenseUrl: entry.licenseUrl } : {}),
+    ...(entry.sourceUrl ? { sourceUrl: entry.sourceUrl } : {}),
+    ...(entry.bookNames ? { bookNames: entry.bookNames } : {}),
+  }
+}
+
+const detailKeys = ['name', 'abbreviation', 'language', 'attribution', 'licenseUrl', 'sourceUrl', 'bookNames'] as const
+
+/**
+ * Bring downloaded translations up to date with a newer manifest, without downloading them
+ * again: names, credit lines, links and book names. Text changes need a new download (see
+ * hasNewerText). Translations stored before `textHash` was kept get it when they came from
+ * the same build, which has the same text.
+ */
+export async function applyManifest(manifest: Manifest): Promise<void> {
+  await db.transaction('rw', db.translations, async () => {
+    for (const record of await db.translations.toArray()) {
+      const entry = manifest.translations.find((t) => t.id === record.id)
+      if (!entry) continue
+      const next: TranslationRecord = { ...record }
+      for (const key of detailKeys) delete next[key]
+      Object.assign(next, detailsOf(entry))
+      if (!next.textHash && record.version === manifest.generatedFrom) next.textHash = entry.textHash
+      if (JSON.stringify(next) !== JSON.stringify(record)) await db.translations.put(next)
+    }
+  })
+}
+
+/** Whether the manifest has a different text than the one on the device. */
+export function hasNewerText(record: TranslationRecord, entry: TranslationManifest | undefined): boolean {
+  return Boolean(entry && record.textHash && record.textHash !== entry.textHash)
 }
 
 /** Remove a translation and its text. User data is kept: it is not tied to a translation. */

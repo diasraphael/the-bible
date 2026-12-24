@@ -25,6 +25,7 @@ const entry: TranslationManifest = {
   source: { name: 'test', url: 'https://example.org', date: '2026-01-01' },
   file: 'kjv.json',
   bytes: new TextEncoder().encode(json).byteLength,
+  textHash: 'abc',
   verseCount: 3,
   books: [
     { id: 'GEN', chapters: 1, verses: 2 },

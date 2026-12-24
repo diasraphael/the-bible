@@ -27,8 +27,13 @@ export type TranslationRecord = {
   downloadedAt: Timestamp
   /** Size of the downloaded file, shown in the You tab even when offline. */
   bytes: number
-  /** `generatedFrom` hash of the manifest the text came from, to detect a newer edition. */
+  /** `generatedFrom` hash of the manifest the text came from. */
   version: string
+  /**
+   * The manifest's `textHash` for the stored text: a different one in a newer manifest means
+   * an updated text. Missing on translations stored before it was kept.
+   */
+  textHash?: string
   /** BCP 47 language of the text (`en`, `ta`). Missing on translations stored before it was kept. */
   language?: string
   /** Credit line the license asks for, shown under each chapter (see TranslationManifest). */

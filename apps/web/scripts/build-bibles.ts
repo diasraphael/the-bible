@@ -25,7 +25,7 @@ const scriptsDir = dirname(fileURLToPath(import.meta.url))
 /** Total verses in the Protestant canon (KJV versification). */
 const KJV_VERSE_TOTAL = 31102
 
-type SourceConfig = Omit<TranslationManifest, 'file' | 'bytes' | 'verseCount' | 'books'> & {
+type SourceConfig = Omit<TranslationManifest, 'file' | 'bytes' | 'textHash' | 'verseCount' | 'books'> & {
   /** Source file under data/sources. */
   file: string
   /** Critical-text translations such as WEB leave some verses empty (with a footnote in the source). */
@@ -144,6 +144,7 @@ function build() {
       ...(bookNamesFile ? { bookNames: readBookNames(config.id, bookNamesFile) } : {}),
       file,
       bytes: Buffer.byteLength(json),
+      textHash: createHash('sha256').update(json).digest('hex').slice(0, 16),
       verseCount,
       books: translation.books.map(({ id, chapters }) => {
         let verses = 0

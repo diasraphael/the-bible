@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Check, Download, RotateCw, Trash2, WifiOff, X } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { deleteTranslation, listTranslations } from '../../db/bible-store'
+import { deleteTranslation, hasNewerText, listTranslations } from '../../db/bible-store'
 import type { TranslationManifest } from '../bible/types'
 import { cancelDownload, dismissFailure, startDownload, useDownloads, type DownloadState } from './download-manager'
 import { formatMegabytes } from './format'
@@ -44,25 +44,48 @@ export function BibleVersions({
         <section aria-labelledby="versions-installed">
           <ListLabel id="versions-installed">On this device</ListLabel>
           <ul>
-            {installed.map((t) => (
-              <Row key={t.id} abbreviation={t.abbreviation} name={t.name} detail={formatMegabytes(t.bytes)}>
-                {allowDelete ? (
-                  <button
-                    type="button"
-                    onClick={() => remove(t.id, t.abbreviation)}
-                    aria-label={`Remove ${t.abbreviation} from this device`}
-                    className="flex size-11 items-center justify-center rounded-full text-ink-muted hover:bg-surface hover:text-accent"
-                  >
-                    <Trash2 className="size-5" strokeWidth={1.75} aria-hidden="true" />
-                  </button>
-                ) : (
-                  <span className="flex items-center gap-1.5 text-sm font-semibold text-accent">
-                    <Check className="size-4.5" strokeWidth={2.5} aria-hidden="true" />
-                    Downloaded
-                  </span>
-                )}
-              </Row>
-            ))}
+            {installed.map((t) => {
+              const entry = state.status === 'ready' ? state.manifest.translations.find((e) => e.id === t.id) : undefined
+              const update = entry && hasNewerText(t, entry) ? entry : undefined
+              return (
+                <Row
+                  key={t.id}
+                  abbreviation={t.abbreviation}
+                  name={t.name}
+                  detail={update ? `Update available · ${formatMegabytes(update.bytes)}` : formatMegabytes(t.bytes)}
+                  below={update && <DownloadStatus entry={update} state={downloads[t.id]} onRetry={() => download(update)} />}
+                >
+                  <div className="flex items-center gap-1">
+                    {update && !downloads[t.id] && (
+                      <button
+                        type="button"
+                        onClick={() => download(update)}
+                        aria-label={`Update ${t.abbreviation}, ${formatMegabytes(update.bytes)}`}
+                        className="flex h-11 items-center gap-2 rounded-full border-[1.5px] border-accent px-4 text-sm font-semibold text-accent hover:bg-accent-tint"
+                      >
+                        <RotateCw className="size-4.5" strokeWidth={2} aria-hidden="true" />
+                        Update
+                      </button>
+                    )}
+                    {allowDelete ? (
+                      <button
+                        type="button"
+                        onClick={() => remove(t.id, t.abbreviation)}
+                        aria-label={`Remove ${t.abbreviation} from this device`}
+                        className="flex size-11 items-center justify-center rounded-full text-ink-muted hover:bg-surface hover:text-accent"
+                      >
+                        <Trash2 className="size-5" strokeWidth={1.75} aria-hidden="true" />
+                      </button>
+                    ) : (
+                      <span className="flex items-center gap-1.5 text-sm font-semibold text-accent">
+                        <Check className="size-4.5" strokeWidth={2.5} aria-hidden="true" />
+                        Downloaded
+                      </span>
+                    )}
+                  </div>
+                </Row>
+              )
+            })}
           </ul>
         </section>
       )}

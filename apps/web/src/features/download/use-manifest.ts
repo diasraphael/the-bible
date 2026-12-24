@@ -1,5 +1,8 @@
-import { useCallback, useEffect, useState } from 'react'
-import type { Manifest } from '../bible/types.ts'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
+import { applyManifest, hasNewerText, listTranslations } from '../../db/bible-store.ts'
+import type { TranslationRecord } from '../../db/database.ts'
+import type { Manifest, TranslationManifest } from '../bible/types.ts'
 import { fetchManifest } from './download.ts'
 
 export type ManifestState =
@@ -7,6 +10,48 @@ export type ManifestState =
   | { status: 'ready'; manifest: Manifest }
   | { status: 'offline' }
   | { status: 'error' }
+
+let latest: Manifest | null = null
+const listeners = new Set<() => void>()
+
+/**
+ * Fetch the manifest, bring the downloaded translations' details up to date with it (credit
+ * lines, links, book names), and share it with the rest of the app. The app shell calls this
+ * once when it starts; offline it simply fails.
+ */
+export async function loadManifest(signal?: AbortSignal): Promise<Manifest> {
+  const manifest = await fetchManifest(signal)
+  latest = manifest
+  listeners.forEach((listener) => listener())
+  // Best effort: a failure here only means the old details stay until the next start.
+  await applyManifest(manifest).catch(() => undefined)
+  return manifest
+}
+
+/** The manifest loaded most recently in this session, or null before one has loaded. */
+export function useLatestManifest(): Manifest | null {
+  return useSyncExternalStore(
+    (listener) => {
+      listeners.add(listener)
+      return () => listeners.delete(listener)
+    },
+    () => latest,
+    () => null,
+  )
+}
+
+export type TranslationUpdate = { record: TranslationRecord; entry: TranslationManifest }
+
+/** Downloaded translations whose text has changed since they were downloaded. */
+export function useTranslationUpdates(): TranslationUpdate[] {
+  const manifest = useLatestManifest()
+  const installed = useLiveQuery(listTranslations)
+  if (!manifest || !installed) return []
+  return installed.flatMap((record) => {
+    const entry = manifest.translations.find((t) => t.id === record.id)
+    return entry && hasNewerText(record, entry) ? [{ record, entry }] : []
+  })
+}
 
 /** The list of translations available to download. Retries by itself when the device comes back online. */
 export function useManifest(): { state: ManifestState; retry: () => void } {
@@ -19,7 +64,7 @@ export function useManifest(): { state: ManifestState; retry: () => void } {
 
   useEffect(() => {
     const controller = new AbortController()
-    fetchManifest(controller.signal).then(
+    loadManifest(controller.signal).then(
       (manifest) => setState({ status: 'ready', manifest }),
       () => {
         if (!controller.signal.aborted) setState({ status: navigator.onLine ? 'error' : 'offline' })

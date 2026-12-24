@@ -6,7 +6,9 @@ import {
   User,
   type LucideIcon,
 } from 'lucide-react'
+import { useEffect } from 'react'
 import { NavLink, Outlet } from 'react-router'
+import { loadManifest } from '../features/download/use-manifest'
 import { OfflineBadge } from '../features/pwa/offline-badge'
 
 type NavItem = {
@@ -31,6 +33,12 @@ const navItems: NavItem[] = [
  * lg (desktop): full sidebar with labels and brand.
  */
 export function AppShell() {
+  // Bring downloaded Bibles' credits and names up to date, and learn about newer texts. Offline
+  // or on error nothing changes.
+  useEffect(() => {
+    loadManifest().catch(() => undefined)
+  }, [])
+
   return (
     <div className="grid min-h-dvh grid-cols-[minmax(0,1fr)] grid-rows-[1fr_auto] md:grid-cols-[4.5rem_minmax(0,1fr)] md:grid-rows-1 lg:grid-cols-[12.5rem_minmax(0,1fr)]">
       <a
