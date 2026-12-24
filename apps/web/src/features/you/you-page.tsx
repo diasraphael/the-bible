@@ -2,6 +2,7 @@ import { Page } from '../../components/page'
 import { PageTitle } from '../../components/page-title'
 import { BibleVersions } from '../download/bible-versions'
 import { InstallHint } from '../pwa/install-hint'
+import { AlignPicker } from '../reader/align-picker'
 import { FontPicker } from '../reader/font-picker'
 import { LayoutPicker } from '../reader/layout-picker'
 import { ThemePicker } from '../theme/theme-picker'
@@ -23,6 +24,7 @@ export function YouPage() {
           <div className="max-w-sm">
             <LayoutPicker />
           </div>
+          <AlignPicker />
           <ThemePicker />
         </section>
       </div>

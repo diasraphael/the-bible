@@ -20,6 +20,7 @@ import { ReaderToolbar } from './reader-toolbar'
 import { useTextSize } from './text-size'
 import { useVerseLayout } from './verse-layout'
 import { useReadingFontClass } from './reading-font'
+import { textAlignClasses, useTextAlign } from './text-align'
 import { VerseActions } from './verse-actions'
 import type { VerseMarks } from './verse-select'
 
@@ -54,6 +55,7 @@ export function ReaderPage() {
   const textSize = useTextSize()
   const verseLayout = useVerseLayout()
   const fontClass = useReadingFontClass()
+  const textAlign = useTextAlign()
   const [pickerOpen, setPickerOpen] = useState(false)
 
   const translation = installed?.find((t) => t.id === translationId)
@@ -182,7 +184,7 @@ export function ReaderPage() {
         <h1 id="chapter-title" className="mt-1.5 mb-7 text-[2.375rem] leading-[1.1] font-medium tracking-tight">
           {title}
         </h1>
-        <div ref={textRef} className={fontClass} style={{ fontSize: `${textSize}px` }}>
+        <div ref={textRef} className={`${fontClass} ${textAlignClasses(textAlign)}`} style={{ fontSize: `${textSize}px` }}>
           {chapter === undefined ? null : chapter === null ? (
             <p className="text-ink-muted">This chapter could not be loaded. Try removing and downloading the translation again from You.</p>
           ) : (
