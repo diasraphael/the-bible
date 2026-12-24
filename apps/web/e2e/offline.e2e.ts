@@ -82,7 +82,7 @@ test('download KJV, then read, search and keep notes offline', async ({ page }) 
   await expect(page.getByRole('link', { name: /Continue reading/ })).toContainText('John 3')
 })
 
-test('the reader keeps the text size, font, layout, spacing, alignment, red letters and theme', async ({ page }) => {
+test('the reader keeps the text size, font, layout, spacing, alignment, verse lines, red letters and theme', async ({ page }) => {
   await downloadKjv(page)
   await page.goto('./read/kjv/gen/1')
   await page.getByRole('button', { name: 'Text settings' }).click()
@@ -92,7 +92,7 @@ test('the reader keeps the text size, font, layout, spacing, alignment, red lett
   // Verse by verse: Genesis 1:1 and 1:2 share a paragraph, and get one each.
   const paragraphOf = (verse: number) => page.locator(`p:has(> sup#v${verse})`)
   await expect(paragraphOf(2)).toContainText('In the beginning')
-  await page.locator('label', { hasText: 'Verse by verse' }).click()
+  await page.locator('label', { has: page.getByRole('radio', { name: 'Verse by verse' }) }).click()
   await expect(page.getByRole('radio', { name: 'Verse by verse' })).toBeChecked()
   await expect(paragraphOf(2)).not.toContainText('In the beginning')
   // Serif (Literata) by default; Sans switches the Bible text to the app's font.
@@ -106,6 +106,10 @@ test('the reader keeps the text size, font, layout, spacing, alignment, red lett
   // Relaxed spacing: 2.05 x 21px.
   await page.locator('label', { hasText: 'Relaxed' }).click()
   await expect(text.locator('> div')).toHaveCSS('line-height', /^43\./)
+  // Lines between verses (verse by verse is on): off by default.
+  await expect(paragraphOf(2)).toHaveCSS('border-bottom-width', '0px')
+  await page.locator('label', { hasText: 'Lines between verses' }).click()
+  await expect(paragraphOf(2)).toHaveCSS('border-bottom-width', '1px')
   await page.locator('label', { hasText: 'Words of Jesus in color' }).click()
   await expect(page.getByRole('switch', { name: /Words of Jesus in color/ })).toBeChecked()
   await page.locator('label', { hasText: 'Dark' }).click()
@@ -120,6 +124,7 @@ test('the reader keeps the text size, font, layout, spacing, alignment, red lett
   await expect(text.locator('> div')).toHaveCSS('line-height', /^43\./)
   await page.getByRole('button', { name: 'Text settings' }).click()
   await expect(page.getByText('21 px')).toBeVisible()
+  await expect(paragraphOf(2)).toHaveCSS('border-bottom-width', '1px')
   // Genesis 1 has no words of Jesus; John 3:3 does, in the dark theme's gold accent.
   await page.goto('./read/kjv/jhn/3')
   await expect(page.locator('[data-wj]').first()).toHaveCSS('color', 'rgb(240, 194, 122)')

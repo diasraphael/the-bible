@@ -23,6 +23,7 @@ import { useReadingFontClass } from './reading-font'
 import { textAlignClasses, useTextAlign } from './text-align'
 import { lineHeights, useLineSpacing } from './line-spacing'
 import { redLetterClass, useRedLetter } from './red-letter'
+import { useVerseLines } from './verse-lines'
 import { VerseActions } from './verse-actions'
 import type { VerseMarks } from './verse-select'
 
@@ -60,6 +61,7 @@ export function ReaderPage() {
   const textAlign = useTextAlign()
   const lineSpacing = useLineSpacing()
   const redLetter = useRedLetter()
+  const verseLines = useVerseLines()
   const [pickerOpen, setPickerOpen] = useState(false)
 
   const translation = installed?.find((t) => t.id === translationId)
@@ -204,7 +206,11 @@ export function ReaderPage() {
                 />
               )
             ) : (
-              <ChapterText blocks={chapter.blocks} layout={verseLayout} marks={marks} selected={selectedVerse} onSelectVerse={selectVerse} />
+              <ChapterText
+                blocks={chapter.blocks}
+                layout={verseLayout}
+                lines={verseLines === 'on'}
+                marks={marks} selected={selectedVerse} onSelectVerse={selectVerse} />
             )
           )}
         </div>

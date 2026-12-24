@@ -1,21 +1,28 @@
-import { setRedLetter, useRedLetter } from './red-letter'
+import type { ReactNode } from 'react'
 
-/** On/off switch for words of Jesus in red. A native checkbox with role="switch". */
-export function RedLetterSwitch() {
-  const on = useRedLetter() === 'on'
+/** An on/off reader setting. A native checkbox with role="switch", drawn as a sliding toggle. */
+export function SettingSwitch({
+  label,
+  description,
+  checked,
+  onChange,
+}: {
+  label: string
+  description?: ReactNode
+  checked: boolean
+  onChange: (checked: boolean) => void
+}) {
   return (
     <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3">
       <span>
-        <span className="block text-[0.9375rem] font-medium">Words of Jesus in color</span>
-        <span className="block text-sm text-ink-muted">
-          Like a <span className="text-wj">red-letter</span> Bible
-        </span>
+        <span className="block text-[0.9375rem] font-medium">{label}</span>
+        {description && <span className="block text-sm text-ink-muted">{description}</span>}
       </span>
       <input
         type="checkbox"
         role="switch"
-        checked={on}
-        onChange={(event) => setRedLetter(event.target.checked ? 'on' : 'off')}
+        checked={checked}
+        onChange={(event) => onChange(event.target.checked)}
         className="peer sr-only"
       />
       <span

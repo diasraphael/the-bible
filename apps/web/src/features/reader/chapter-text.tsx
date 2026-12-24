@@ -5,7 +5,12 @@ import type { VerseLayout } from './verse-layout'
 import { verseBlocksOf, versePartsOf, type VersePart } from './verse-parts'
 import { verseTapHandler, verseTextClasses, type VerseMarks, type VerseSelection } from './verse-select'
 
-type Props = VerseSelection & { blocks: Block[]; layout?: VerseLayout }
+type Props = VerseSelection & {
+  blocks: Block[]
+  layout?: VerseLayout
+  /** A light line under each verse (verse-by-verse layout only). */
+  lines?: boolean
+}
 
 /**
  * Renders a chapter's blocks. Text sizes are in `em`, so the reader's text size setting
@@ -15,9 +20,16 @@ type Props = VerseSelection & { blocks: Block[]; layout?: VerseLayout }
  * highlighted and shown as selected, even when it runs over several poetry lines.
  *
  * In the verse-by-verse layout each verse becomes its own paragraph, with its number in a
- * margin on the left so every verse's text starts at the same edge.
+ * margin on the left so every verse's text starts at the same edge, and (`lines`) a light line under it.
  */
-export function ChapterText({ blocks: chapterBlocks, layout = 'paragraphs', marks, selected = null, onSelectVerse }: Props) {
+export function ChapterText({
+  blocks: chapterBlocks,
+  layout = 'paragraphs',
+  lines = false,
+  marks,
+  selected = null,
+  onSelectVerse,
+}: Props) {
   const blocks = useMemo(() => (layout === 'verses' ? verseBlocksOf(chapterBlocks) : chapterBlocks), [layout, chapterBlocks])
   const parts = useMemo(() => versePartsOf(blocks), [blocks])
   const onClick = verseTapHandler(selected, onSelectVerse)
@@ -26,7 +38,7 @@ export function ChapterText({ blocks: chapterBlocks, layout = 'paragraphs', mark
     // Keyboard users select a verse with its number, which is a button; this adds tapping the text.
     <div className={`leading-(--reading-leading) ${layout === 'verses' ? '[&>p]:mb-[0.65em]' : ''}`} onClick={onClick}>
       {blocks.map((block, index) => (
-        <BlockView key={index} block={block} parts={parts[index]} marks={marks} selected={selected} gutter={layout === 'verses'} />
+        <BlockView key={index} block={block} parts={parts[index]} marks={marks} selected={selected} gutter={layout === 'verses'} lines={lines} />
       ))}
     </div>
   )
@@ -49,9 +61,12 @@ type BlockProps = {
   selected: number | null
   /** Verse numbers in a left margin (verse-by-verse layout). */
   gutter: boolean
+  lines: boolean
 }
 
-function BlockView({ block, parts, marks, selected, gutter }: BlockProps) {
+const verseLineClasses = 'border-b border-line/60 pb-[0.65em] last:border-b-0'
+
+function BlockView({ block, parts, marks, selected, gutter, lines }: BlockProps) {
   switch (block.k) {
     case 'b':
       return <div className="h-[0.75em]" aria-hidden="true" />
@@ -69,7 +84,7 @@ function BlockView({ block, parts, marks, selected, gutter }: BlockProps) {
       )
     default:
       return (
-        <p className={parts && gutter ? `${blockClasses[block.k]} relative ps-[1.6em]` : blockClasses[block.k]}>
+        <p className={parts && gutter ? `${blockClasses[block.k]} relative ps-[1.6em] ${lines ? verseLineClasses : ''}` : blockClasses[block.k]}>
           {parts ? <VerseParts parts={parts} marks={marks} selected={selected} gutter={gutter} /> : <Inlines items={block.c} />}
         </p>
       )

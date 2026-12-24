@@ -5,7 +5,7 @@ import { InstallHint } from '../pwa/install-hint'
 import { AlignPicker } from '../reader/align-picker'
 import { FontPicker } from '../reader/font-picker'
 import { LayoutPicker } from '../reader/layout-picker'
-import { RedLetterSwitch } from '../reader/red-letter-switch'
+import { ReaderSwitches } from '../reader/reader-switches'
 import { SpacingPicker } from '../reader/spacing-picker'
 import { ThemePicker } from '../theme/theme-picker'
 
@@ -29,7 +29,7 @@ export function YouPage() {
           <SpacingPicker />
           <AlignPicker />
           <div className="max-w-sm">
-            <RedLetterSwitch />
+            <ReaderSwitches />
           </div>
           <ThemePicker />
         </section>
