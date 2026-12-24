@@ -159,6 +159,9 @@ export function ReaderPage() {
   }
 
   const book = getBook(ref.bookId)
+  // About 62 characters a line at any text size (both fonts average ~0.53em a character),
+  // plus the translation labels in compare mode, plus the article's side padding (md:px-10).
+  const measure = (partner ? 36 : 33) * textSize
   return (
     // On desktop the verse actions panel takes the right side, so the page makes room for it.
     <div className={selectedVerse ? 'lg:pe-[21.25rem]' : undefined}>
@@ -171,7 +174,8 @@ export function ReaderPage() {
         onBeforeLayoutChange={noteVerse}
       />
       <article
-        className={`mx-auto w-full max-w-[42.5rem] px-7 pt-10 md:px-10 md:pt-12 ${selectedVerse ? 'pb-[24rem] lg:pb-12' : 'pb-12'}`}
+        style={{ maxWidth: `calc(${measure}px + 5rem)` }}
+        className={`mx-auto w-full px-7 pt-10 md:px-10 md:pt-12 ${selectedVerse ? 'pb-[24rem] lg:pb-12' : 'pb-12'}`}
         aria-labelledby="chapter-title"
       >
         <p className="text-[0.8125rem] font-semibold tracking-widest text-label uppercase">{book.name}</p>
