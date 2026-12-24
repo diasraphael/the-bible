@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link, Navigate, useLocation, useParams } from 'react-router'
 import { getChapter, getChapterVerses, listTranslations } from '../../db/bible-store'
 import {
@@ -18,6 +18,12 @@ import { CompareText } from './compare-text'
 import { scrollToVerse, useReadingPosition, verseAtReadingLine } from './reading-position'
 import { ReaderToolbar } from './reader-toolbar'
 import { useTextSize } from './text-size'
+import { useVerseLayout } from './verse-layout'
+import { useReadingFontClass } from './reading-font'
+import { textAlignClasses, useTextAlign } from './text-align'
+import { lineHeights, useLineSpacing } from './line-spacing'
+import { redLetterClass, useRedLetter } from './red-letter'
+import { useVerseLines } from './verse-lines'
 import { VerseActions } from './verse-actions'
 import type { VerseMarks } from './verse-select'
 
@@ -50,6 +56,12 @@ export function ReaderPage() {
     [translationId, bookId, chapterNumber],
   )
   const textSize = useTextSize()
+  const verseLayout = useVerseLayout()
+  const fontClass = useReadingFontClass()
+  const textAlign = useTextAlign()
+  const lineSpacing = useLineSpacing()
+  const redLetter = useRedLetter()
+  const verseLines = useVerseLines()
   const [pickerOpen, setPickerOpen] = useState(false)
 
   const translation = installed?.find((t) => t.id === translationId)
@@ -75,8 +87,8 @@ export function ReaderPage() {
   // Set once the chapter's text is on screen, so positioning runs once per chapter (and per #vN).
   const shown =
     chapter && translation && (!partnerId || compareRowsReady) ? `${translationId}/${bookId}/${chapterNumber}` : null
-  const layout = partnerId ?? 'single'
-  // The verse being read when compare mode is switched, to stay on it in the new layout.
+  const layout = `${partnerId ?? 'single'}/${verseLayout}`
+  // The verse being read when compare mode or the layout is switched, to stay on it in the new layout.
   const keepVerse = useRef<number | null>(null)
 
   // Open a chapter at the top, or at the verse in the URL (`#v4`, used by Continue reading),
@@ -91,8 +103,11 @@ export function ReaderPage() {
   }, [shown, layout, targetVerse, translationId, bookId, chapterNumber])
 
   const others = installed?.filter((t) => t.id !== translationId) ?? []
-  const toggleCompare = () => {
+  const noteVerse = () => {
     keepVerse.current = textRef.current ? verseAtReadingLine(textRef.current) : null
+  }
+  const toggleCompare = () => {
+    noteVerse()
     setCompareWith(partner ? null : (others[0]?.id ?? null))
   }
 
@@ -152,6 +167,9 @@ export function ReaderPage() {
   }
 
   const book = getBook(ref.bookId)
+  // About 62 characters a line at any text size (both fonts average ~0.53em a character),
+  // plus the translation labels in compare mode, plus the article's side padding (md:px-10).
+  const measure = (partner ? 36 : 33) * textSize
   return (
     // On desktop the verse actions panel takes the right side, so the page makes room for it.
     <div className={selectedVerse ? 'lg:pe-[21.25rem]' : undefined}>
@@ -161,16 +179,18 @@ export function ReaderPage() {
         installed={installed}
         onOpenPicker={() => setPickerOpen(true)}
         compare={others.length ? { partner, onToggle: toggleCompare } : undefined}
+        onBeforeLayoutChange={noteVerse}
       />
       <article
-        className={`mx-auto w-full max-w-[42.5rem] px-7 pt-10 md:px-10 md:pt-12 ${selectedVerse ? 'pb-[24rem] lg:pb-12' : 'pb-12'}`}
+        style={{ maxWidth: `calc(${measure}px + 5rem)` }}
+        className={`mx-auto w-full px-7 pt-10 md:px-10 md:pt-12 ${selectedVerse ? 'pb-[24rem] lg:pb-12' : 'pb-12'}`}
         aria-labelledby="chapter-title"
       >
         <p className="text-[0.8125rem] font-semibold tracking-widest text-label uppercase">{book.name}</p>
         <h1 id="chapter-title" className="mt-1.5 mb-7 text-[2.375rem] leading-[1.1] font-medium tracking-tight">
           {title}
         </h1>
-        <div ref={textRef} style={{ fontSize: `${textSize}px` }}>
+        <div ref={textRef} className={`text-reading ${fontClass} ${textAlignClasses(textAlign)} ${redLetterClass(redLetter)}`} style={{ fontSize: `${textSize}px`, '--reading-leading': lineHeights[lineSpacing] } as CSSProperties}>
           {chapter === undefined ? null : chapter === null ? (
             <p className="text-ink-muted">This chapter could not be loaded. Try removing and downloading the translation again from You.</p>
           ) : (
@@ -186,7 +206,11 @@ export function ReaderPage() {
                 />
               )
             ) : (
-              <ChapterText blocks={chapter.blocks} marks={marks} selected={selectedVerse} onSelectVerse={selectVerse} />
+              <ChapterText
+                blocks={chapter.blocks}
+                layout={verseLayout}
+                lines={verseLines === 'on'}
+                marks={marks} selected={selectedVerse} onSelectVerse={selectVerse} />
             )
           )}
         </div>

@@ -1,9 +1,15 @@
 import { Check, ChevronDown, Columns2, Minus, Plus } from 'lucide-react'
 import { useRef } from 'react'
+import { useHideOnScroll } from './hide-on-scroll'
 import { Link } from 'react-router'
 import type { TranslationRecord } from '../../db/database'
 import { chapterTitle, readerPath, type ChapterRef } from '../bible/navigation'
 import { ThemePicker } from '../theme/theme-picker'
+import { AlignPicker } from './align-picker'
+import { FontPicker } from './font-picker'
+import { LayoutPicker } from './layout-picker'
+import { ReaderSwitches } from './reader-switches'
+import { SpacingPicker } from './spacing-picker'
 import { setTextSize, stepTextSize, textSizes, useTextSize } from './text-size'
 
 /** Reader top bar: passage button, translation menu and the Aa (text) panel. */
@@ -13,6 +19,7 @@ export function ReaderToolbar({
   installed,
   onOpenPicker,
   compare,
+  onBeforeLayoutChange,
 }: {
   current: ChapterRef
   translation: TranslationRecord
@@ -20,9 +27,17 @@ export function ReaderToolbar({
   onOpenPicker: () => void
   /** Offered only when another translation is downloaded. `partner` is set while comparing. */
   compare?: { partner: TranslationRecord | undefined; onToggle: () => void }
+  /** Called just before the layout setting changes, to keep the reader on the same verse. */
+  onBeforeLayoutChange?: () => void
 }) {
+  const bar = useRef<HTMLElement>(null)
+  // On phones the bar slides away while reading down, for more text on screen.
+  const hidden = useHideOnScroll(bar)
   return (
-    <header className="sticky top-0 z-10 flex items-center gap-1 border-b border-line bg-canvas py-2.5 ps-4 pe-3 md:py-3">
+    <header
+      ref={bar}
+      className={`sticky top-0 z-10 flex items-center gap-1 border-b border-line bg-canvas py-2.5 ps-4 pe-3 transition-transform duration-200 motion-reduce:transition-none md:py-3 ${hidden ? 'max-md:-translate-y-full' : ''}`}
+    >
       <button
         type="button"
         onClick={onOpenPicker}
@@ -46,7 +61,7 @@ export function ReaderToolbar({
         </button>
       )}
       <span className="flex-1" />
-      <TextPanel />
+      <TextPanel onBeforeLayoutChange={onBeforeLayoutChange} />
     </header>
   )
 }
@@ -114,7 +129,7 @@ function TranslationMenu({
   )
 }
 
-function TextPanel() {
+function TextPanel({ onBeforeLayoutChange }: { onBeforeLayoutChange?: () => void }) {
   const size = useTextSize()
   const smallest = size === textSizes[0]
   const largest = size === textSizes[textSizes.length - 1]
@@ -128,7 +143,7 @@ function TextPanel() {
       >
         Aa
       </button>
-      <div id="text-panel" popover="auto" aria-label="Text settings" className={`${popoverClasses} p-4`}>
+      <div id="text-panel" popover="auto" aria-label="Text settings" className={`${popoverClasses} max-h-[calc(100dvh-5.5rem)] overflow-y-auto overscroll-contain p-4`}>
         <p className="mb-2 text-xs font-semibold tracking-widest text-ink-muted uppercase">Text size</p>
         <div className="flex items-center justify-between gap-2 rounded-lg bg-surface p-1">
           <button
@@ -152,6 +167,21 @@ function TextPanel() {
           >
             <Plus className="size-5" strokeWidth={2} aria-hidden="true" />
           </button>
+        </div>
+        <div className="mt-5">
+          <FontPicker />
+        </div>
+        <div className="mt-5">
+          <LayoutPicker onBeforeChange={onBeforeLayoutChange} />
+        </div>
+        <div className="mt-5">
+          <SpacingPicker />
+        </div>
+        <div className="mt-5">
+          <AlignPicker />
+        </div>
+        <div className="mt-4">
+          <ReaderSwitches />
         </div>
         <div className="mt-5">
           <ThemePicker />

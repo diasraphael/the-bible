@@ -82,21 +82,52 @@ test('download KJV, then read, search and keep notes offline', async ({ page }) 
   await expect(page.getByRole('link', { name: /Continue reading/ })).toContainText('John 3')
 })
 
-test('the reader keeps the text size and theme', async ({ page }) => {
+test('the reader keeps the text size, font, layout, spacing, alignment, verse lines, red letters and theme', async ({ page }) => {
   await downloadKjv(page)
   await page.goto('./read/kjv/gen/1')
   await page.getByRole('button', { name: 'Text settings' }).click()
   await page.getByRole('button', { name: 'Larger text' }).click()
   await expect(page.getByText('21 px')).toBeVisible()
-  // The radio is visually hidden; users tap its label.
+  // Radios are visually hidden; users tap their labels.
+  // Verse by verse: Genesis 1:1 and 1:2 share a paragraph, and get one each.
+  const paragraphOf = (verse: number) => page.locator(`p:has(> sup#v${verse})`)
+  await expect(paragraphOf(2)).toContainText('In the beginning')
+  await page.locator('label', { has: page.getByRole('radio', { name: 'Verse by verse' }) }).click()
+  await expect(page.getByRole('radio', { name: 'Verse by verse' })).toBeChecked()
+  await expect(paragraphOf(2)).not.toContainText('In the beginning')
+  // Serif (Literata) by default; Sans switches the Bible text to the app's font.
+  const text = page.locator('div.font-reading, div.font-sans').filter({ has: page.locator('sup#v1') })
+  await expect(text).toHaveCSS('font-family', /Literata/)
+  await page.locator('label', { hasText: 'Sans' }).click()
+  await expect(text).toHaveCSS('font-family', /DM Sans/)
+  await expect(text).toHaveCSS('text-align', 'left')
+  await page.locator('label', { hasText: 'Justified' }).click()
+  await expect(text).toHaveCSS('text-align', 'justify')
+  // Relaxed spacing: 2.05 x 21px.
+  await page.locator('label', { hasText: 'Relaxed' }).click()
+  await expect(text.locator('> div')).toHaveCSS('line-height', /^43\./)
+  // Lines between verses (verse by verse is on): off by default.
+  await expect(paragraphOf(2)).toHaveCSS('border-bottom-width', '0px')
+  await page.locator('label', { hasText: 'Lines between verses' }).click()
+  await expect(paragraphOf(2)).toHaveCSS('border-bottom-width', '1px')
+  await page.locator('label', { hasText: 'Words of Jesus in color' }).click()
+  await expect(page.getByRole('switch', { name: /Words of Jesus in color/ })).toBeChecked()
   await page.locator('label', { hasText: 'Dark' }).click()
   await expect(page.getByRole('radio', { name: 'Dark' })).toBeChecked()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
 
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await expect(paragraphOf(2)).not.toContainText('In the beginning')
+  await expect(text).toHaveCSS('font-family', /DM Sans/)
+  await expect(text).toHaveCSS('text-align', 'justify')
+  await expect(text.locator('> div')).toHaveCSS('line-height', /^43\./)
   await page.getByRole('button', { name: 'Text settings' }).click()
   await expect(page.getByText('21 px')).toBeVisible()
+  await expect(paragraphOf(2)).toHaveCSS('border-bottom-width', '1px')
+  // Genesis 1 has no words of Jesus; John 3:3 does, in the dark theme's gold accent.
+  await page.goto('./read/kjv/jhn/3')
+  await expect(page.locator('[data-wj]').first()).toHaveCSS('color', 'rgb(240, 194, 122)')
 })
 
 test('compare is offered once a second translation is downloaded', async ({ page }) => {
@@ -114,4 +145,17 @@ test('compare is offered once a second translation is downloaded', async ({ page
   await expect(page.getByRole('button', { name: /Compare translations, on: KJV and WEB/ })).toBeVisible()
   await expect(page.getByText('Yahweh is my shepherd')).toBeVisible()
   await expect(page.getByText('The LORD is my shepherd')).toBeVisible()
+})
+
+test('on phones the reader bar slides away while reading down, and back on scrolling up', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) >= 768, 'The bar stays put from tablet width up')
+  await downloadKjv(page)
+  await page.goto('./read/kjv/mat/5')
+  await expect(page.getByRole('heading', { name: 'Matthew 5', level: 1 })).toBeVisible()
+  const barTop = () => page.locator('header').first().evaluate((bar) => bar.getBoundingClientRect().top)
+  await page.mouse.move(200, 400)
+  for (let i = 0; i < 5; i++) await page.mouse.wheel(0, 200)
+  await expect.poll(barTop).toBeLessThan(0)
+  await page.mouse.wheel(0, -100)
+  await expect.poll(barTop).toBe(0)
 })

@@ -8,6 +8,7 @@ import { chapterTitle, readerPath, verseTitle } from '../bible/navigation'
 import { getReadingTranslation } from '../bible/reading-translation'
 import { shareText, verseMessage } from '../bible/share-verse'
 import { InstallHint } from '../pwa/install-hint'
+import { useReadingFontClass } from '../reader/reading-font'
 import { verseForDate } from './verse-of-the-day'
 
 const dateFormat = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
@@ -69,6 +70,7 @@ function ContinueReading() {
 }
 
 function VerseOfTheDay({ date }: { date: Date }) {
+  const fontClass = useReadingFontClass()
   const ref = verseForDate(date)
   const data = useLiveQuery(async () => {
     const [translation, bookmark] = await Promise.all([getReadingTranslation(), getBookmark(ref)])
@@ -96,7 +98,7 @@ function VerseOfTheDay({ date }: { date: Date }) {
       <h2 id="votd-label" className="text-xs font-semibold tracking-widest text-label uppercase">
         Verse of the day
       </h2>
-      <blockquote className="mt-3 text-xl leading-normal">
+      <blockquote className={`mt-3 text-xl leading-normal ${fontClass}`}>
         <Link to={`${readerPath(translation.id, ref)}#v${ref.verse}`} className="hover:text-accent">
           {text}
         </Link>
