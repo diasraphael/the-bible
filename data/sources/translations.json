@@ -27,5 +27,113 @@
       "url": "https://ebible.org/Scriptures/eng-web_usfx.zip",
       "date": "2026-12-23"
     }
+  },
+  {
+    "id": "bsb",
+    "abbreviation": "BSB",
+    "name": "Berean Standard Bible",
+    "language": "en",
+    "file": "bsb/engbsb_usfx.xml.gz",
+    "allowEmptyVerses": true,
+    "license": "Public Domain",
+    "licenseNote": "Dedicated to the public domain by BSB Publishing on 30 April 2023: \"All uses are freely permitted.\" A modern translation. The Berean name is used because the text is unchanged. See bsb/copr.htm and https://berean.bible/terms.htm.",
+    "source": {
+      "name": "eBible.org (engbsb)",
+      "url": "https://ebible.org/Scriptures/engbsb_usfx.zip",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "asv",
+    "abbreviation": "ASV",
+    "name": "American Standard Version",
+    "language": "en",
+    "file": "asv/eng-asv_usfx.xml.gz",
+    "allowEmptyVerses": true,
+    "license": "Public Domain",
+    "licenseNote": "Public domain. Published in 1901. See asv/copr.htm.",
+    "source": {
+      "name": "eBible.org (eng-asv)",
+      "url": "https://ebible.org/Scriptures/eng-asv_usfx.zip",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "rv",
+    "abbreviation": "RV",
+    "name": "Revised Version",
+    "language": "en",
+    "file": "rv/eng-rv_usfx.xml.gz",
+    "allowEmptyVerses": true,
+    "license": "Public Domain",
+    "licenseNote": "Public domain. The English Revised Version (Old Testament 1885, this edition 1895); the Apocrypha in the source is not included. See rv/copr.htm.",
+    "source": {
+      "name": "eBible.org (eng-rv)",
+      "url": "https://ebible.org/Scriptures/eng-rv_usfx.zip",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "ylt",
+    "abbreviation": "YLT",
+    "name": "Young's Literal Translation",
+    "language": "en",
+    "file": "ylt/engylt_usfx.xml.gz",
+    "allowEmptyVerses": true,
+    "versePerParagraph": true,
+    "license": "Public Domain",
+    "licenseNote": "Public domain. Robert Young's word-for-word translation (1898). See ylt/copr.htm.",
+    "source": {
+      "name": "eBible.org (engylt)",
+      "url": "https://ebible.org/Scriptures/engylt_usfx.zip",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "dby",
+    "abbreviation": "DBY",
+    "name": "Darby Translation",
+    "language": "en",
+    "file": "dby/engDBY_usfx.xml.gz",
+    "allowEmptyVerses": true,
+    "license": "Public Domain",
+    "licenseNote": "Public domain. J. N. Darby's translation from the original languages (1890). See dby/copr.htm.",
+    "source": {
+      "name": "eBible.org (engDBY)",
+      "url": "https://ebible.org/Scriptures/engDBY_usfx.zip",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "wbs",
+    "abbreviation": "WBS",
+    "name": "Webster Bible",
+    "language": "en",
+    "file": "wbs/engwebster_usfx.xml.gz",
+    "allowEmptyVerses": true,
+    "versePerParagraph": true,
+    "license": "Public Domain",
+    "licenseNote": "Public domain. Noah Webster's 1833 revision of the King James Version in American English. See wbs/copr.htm.",
+    "source": {
+      "name": "eBible.org (engwebster)",
+      "url": "https://ebible.org/Scriptures/engwebster_usfx.zip",
+      "date": "2026-12-24"
+    }
+  },
+  {
+    "id": "gnv",
+    "abbreviation": "GNV",
+    "name": "Geneva Bible 1599",
+    "language": "en",
+    "file": "gnv/enggnv_usfx.xml.gz",
+    "allowEmptyVerses": true,
+    "versePerParagraph": true,
+    "license": "Public Domain",
+    "licenseNote": "Public domain worldwide. The 1599 Geneva Bible in its original spelling, which is not modern English. See gnv/copr.htm.",
+    "source": {
+      "name": "eBible.org (enggnv)",
+      "url": "https://ebible.org/Scriptures/enggnv_usfx.zip",
+      "date": "2026-12-24"
+    }
   }
 ]

@@ -6,7 +6,7 @@ import type { Block, BlockKind, Chapter, TextRun } from '../src/features/bible/t
  * Convert a USFX document (https://ebible.org/usfx.xsd) into our chapter/block model.
  *
  * Kept: paragraphs, poetry levels, list items, headings, psalm superscriptions, stanza breaks,
- * verse starts, italics (`add`, `tl`) and words of Jesus (`wj`).
+ * verse starts, italics (`add`, `tl`, `it`) and words of Jesus (`wj`). Bold and small caps keep their text.
  * Dropped on purpose: footnotes, cross references, Strong's numbers, book titles, the KJV's
  * ¶ paragraph marks and the non-canonical books. Unknown tags throw, so a new source can never lose text silently.
  */
@@ -15,11 +15,12 @@ const canon = new Set<string>(books.map((book) => book.id))
 
 /** Elements whose whole content is ignored. */
 const skipTags = new Set(['id', 'ide', 'h', 'toc', 'rem', 'cl', 'f', 'x', 'fig'])
-/** Paragraph styles that are metadata, not scripture (book titles and similar). */
-const skipStyle = /^(mt|imt|mte|h|toc)\d?$/
+/** Paragraph styles that are metadata, not scripture: book titles and similar, and `r` / `mr`,
+ *  the parallel-passage references under a heading (cross references, like `x`). */
+const skipStyle = /^(mt|imt|mte|h|toc|r|mr)\d?$/
 
 /** Inline elements that keep their text without styling. */
-const transparentTags = new Set(['w', 'nd', 'qs', 'bk', 'wh'])
+const transparentTags = new Set(['w', 'nd', 'qs', 'bk', 'wh', 'bd', 'sc'])
 
 export type ParseResult = {
   books: Map<BookId, Chapter[]>
@@ -27,13 +28,20 @@ export type ParseResult = {
   problems: string[]
 }
 
-function blockKind(tag: string, style: string): BlockKind | 'skip' {
+function blockKind(tag: string, rawStyle: string): BlockKind | 'skip' {
+  // Some sources (Darby) leave the style out: a plain paragraph or first-level poetry line.
+  const style = rawStyle || (tag === 'q' ? 'q1' : tag)
   switch (tag) {
     case 'p':
       if (skipStyle.test(style)) return 'skip'
       if (/^li\d?$/.test(style)) return 'li'
       if (style === 'sp') return 'sp'
       if (/^(ms|s)\d?$/.test(style)) return 's'
+      // Right-aligned poetry lines ("Selah"), shown as ordinary poetry lines.
+      if (style === 'qr') return 'q1'
+      // Acrostic letters ("Aleph") in Psalm 119 and Lamentations, as `qa` (BSB) or centered `qc`
+      // (ASV): like WEB's, a superscription line. If a verse starts in one, it becomes a paragraph.
+      if (style === 'qa' || style === 'qc') return 'd'
       if (/^(p|m|nb|pi\d?|mi|pc|pm|pmo|pmc|pmr|cls)$/.test(style)) return 'p'
       break
     case 'q':
@@ -171,7 +179,14 @@ export function parseUsfx(xml: string): ParseResult {
           throw new Error(`${where()}: verse range or unusual verse id "${attrs.id}" is not supported`)
         }
         if (!block) throw new Error(`${where()}: verse ${attrs.id} outside a block`)
-        lastVerse = Number(attrs.id)
+        // A verse inside a title-style block (BSB sets some opening verses, such as Zechariah 12:1,
+        // this way) is scripture, so the block becomes an ordinary paragraph.
+        if (block.k === 'd') block.k = 'p'
+        const verse = Number(attrs.id)
+        // Some translations (BSB) leave out verses such as Matthew 17:21 and skip the number. Keep
+        // the number as an empty verse, as WEB does, so every translation numbers verses alike.
+        for (let missing = lastVerse + 1; missing < verse; missing++) block.c.push({ v: missing })
+        lastVerse = verse
         block.c.push({ v: lastVerse })
         inVerse = true
         return
@@ -181,6 +196,7 @@ export function parseUsfx(xml: string): ParseResult {
         return
       case 'add':
       case 'tl':
+      case 'it':
         italic++
         return
       case 'wj':
@@ -204,7 +220,7 @@ export function parseUsfx(xml: string): ParseResult {
       return
     }
     if (blockTags.has(name)) finishBlock()
-    else if (name === 'add' || name === 'tl') italic--
+    else if (name === 'add' || name === 'tl' || name === 'it') italic--
     else if (name === 'wj') wj--
   }
 

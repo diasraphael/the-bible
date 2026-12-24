@@ -14,6 +14,7 @@ import { gunzipSync } from 'node:zlib'
 import { books, type BookId } from '../src/features/bible/books.ts'
 import type { Chapter, Manifest, TranslationFile, TranslationManifest } from '../src/features/bible/types.ts'
 import { versesOf } from '../src/features/bible/verses.ts'
+import { verseBlocksOf } from '../src/features/reader/verse-parts.ts'
 import { parseUsfx } from './usfx.ts'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
@@ -29,6 +30,8 @@ type SourceConfig = Omit<TranslationManifest, 'file' | 'bytes' | 'verseCount' | 
   file: string
   /** Critical-text translations such as WEB leave some verses empty (with a footnote in the source). */
   allowEmptyVerses?: boolean
+  /** The source has no paragraph breaks (one block per chapter): give each verse its own paragraph. */
+  versePerParagraph?: boolean
 }
 
 const sources: SourceConfig[] = JSON.parse(readFileSync(resolve(sourcesDir, 'translations.json'), 'utf8'))
@@ -41,6 +44,7 @@ function hashInputs(): string {
     ...['build-bibles.ts', 'usfx.ts'].map((f) => resolve(scriptsDir, f)),
     resolve(scriptsDir, '../src/features/bible/books.ts'),
     resolve(scriptsDir, '../src/features/bible/verses.ts'),
+    resolve(scriptsDir, '../src/features/reader/verse-parts.ts'),
   ]
   for (const file of files) hash.update(readFileSync(file))
   return hash.digest('hex').slice(0, 16)
@@ -97,11 +101,14 @@ function build() {
   const manifest: Manifest = { schema: 1, generatedFrom, translations: [] }
   const verseCounts = new Map<string, Map<string, number>>()
 
-  for (const { file: sourceFile, allowEmptyVerses = false, ...config } of sources) {
+  for (const { file: sourceFile, allowEmptyVerses = false, versePerParagraph = false, ...config } of sources) {
     const started = Date.now()
     const xml = gunzipSync(readFileSync(resolve(sourcesDir, sourceFile))).toString('utf8')
     const { books: parsed, problems } = parseUsfx(xml)
     if (problems.length > 0) fail(`${config.id}: ${problems.length} problems, first: ${problems[0]}`)
+    if (versePerParagraph) {
+      for (const chapters of parsed.values()) for (const chapter of chapters) chapter.blocks = verseBlocksOf(chapter.blocks)
+    }
 
     const { verseTotal: verseCount, empty } = validate(config.id, parsed, allowEmptyVerses)
     if (config.id === 'kjv' && verseCount !== KJV_VERSE_TOTAL) {

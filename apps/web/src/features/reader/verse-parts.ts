@@ -1,4 +1,4 @@
-import type { Block, BlockKind, Inline, TextRun } from '../bible/types'
+import type { Block, BlockKind, Inline, TextRun } from '../bible/types.ts'
 
 /** Blocks whose text belongs to verses. Headings, superscriptions and breaks do not (as in `versesOf`). */
 export const verseBlockKinds: ReadonlySet<BlockKind> = new Set(['p', 'q1', 'q2', 'q3', 'li'])
