@@ -34,6 +34,7 @@ export type TranslationRecord = {
   /** Credit line the license asks for, shown under each chapter (see TranslationManifest). */
   attribution?: string
   licenseUrl?: string
+  sourceUrl?: string
   /** Book names in the translation's language, for translations not in English. */
   bookNames?: BookNames
 }

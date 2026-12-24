@@ -245,13 +245,19 @@ function Credits({ translations }: { translations: TranslationRecord[] }) {
       {credited.map((t) => (
         <p key={t.id} lang={t.language}>
           {t.attribution}
-          {t.licenseUrl && (
-            <>
-              {' '}
-              <a href={t.licenseUrl} target="_blank" rel="noreferrer" className="underline hover:text-accent" lang="en">
-                License
-              </a>
-            </>
+          {[
+            { href: t.sourceUrl, label: 'Source' },
+            { href: t.licenseUrl, label: 'License' },
+          ].map(
+            ({ href, label }) =>
+              href && (
+                <span key={label}>
+                  {' '}
+                  <a href={href} target="_blank" rel="noreferrer" className="underline hover:text-accent" lang="en">
+                    {label}
+                  </a>
+                </span>
+              ),
           )}
         </p>
       ))}
