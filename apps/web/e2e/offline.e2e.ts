@@ -85,7 +85,7 @@ test('download KJV, then read, search and keep notes offline', async ({ page }) 
 test('the reader keeps the text size, font, layout, spacing, alignment, verse lines, red letters and theme', async ({ page }) => {
   await downloadKjv(page)
   await page.goto('./read/kjv/gen/1')
-  await page.getByRole('button', { name: 'Text settings' }).click()
+  await page.getByRole('button', { name: 'Reading settings' }).click()
   await page.getByRole('button', { name: 'Larger text' }).click()
   await expect(page.getByText('21 px')).toBeVisible()
   // Radios are visually hidden; users tap their labels.
@@ -122,7 +122,7 @@ test('the reader keeps the text size, font, layout, spacing, alignment, verse li
   await expect(text).toHaveCSS('font-family', /DM Sans/)
   await expect(text).toHaveCSS('text-align', 'justify')
   await expect(text.locator('> div')).toHaveCSS('line-height', /^43\./)
-  await page.getByRole('button', { name: 'Text settings' }).click()
+  await page.getByRole('button', { name: 'Reading settings' }).click()
   await expect(page.getByText('21 px')).toBeVisible()
   await expect(paragraphOf(2)).toHaveCSS('border-bottom-width', '1px')
   // Genesis 1 has no words of Jesus; John 3:3 does, in the dark theme's gold accent.

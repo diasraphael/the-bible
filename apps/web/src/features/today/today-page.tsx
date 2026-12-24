@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Bookmark, ChevronRight, Share, SlidersHorizontal } from 'lucide-react'
+import { Bookmark, ChevronRight, Settings, Share } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { getVerse, listTranslations } from '../../db/bible-store'
@@ -28,7 +28,7 @@ export function TodayPage() {
           aria-label="Settings"
           className="flex size-11 items-center justify-center rounded-full border border-line hover:bg-surface"
         >
-          <SlidersHorizontal className="size-5.5" strokeWidth={1.75} aria-hidden="true" />
+          <Settings className="size-5.5" strokeWidth={1.75} aria-hidden="true" />
         </Link>
       </header>
       <ContinueReading />
