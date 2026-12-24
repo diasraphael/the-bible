@@ -88,6 +88,19 @@ describe('parseUsfx', () => {
     expect(result.books.get('PSA')![0]!.blocks[0]!.c).toEqual([{ v: 1 }, 'Both.', { v: 2 }, { v: 3 }, 'Three.'])
   })
 
+  it('reads embedded poetry as poetry lines that carry on their verse (Tamil TCV)', () => {
+    const result = parseUsfx(
+      wrap(
+        '<c id="1" /><p style="p"><v id="1" />He said:<ve /></p><p style="qm1"><v id="2" />First line,<ve /></p>' +
+          '<p style="qm2">second line.</p><p style="pr"><v id="3" />Signed.<ve /></p>',
+      ),
+    )
+    expect(result.problems).toEqual([])
+    const blocks = result.books.get('PSA')![0]!.blocks
+    expect(blocks.map((block) => block.k)).toEqual(['p', 'q1', 'q2', 'p'])
+    expect(blocks[2]!.c).toEqual(['second line.'])
+  })
+
   it('refuses verse ids it does not understand', () => {
     expect(() => parseUsfx(wrap('<c id="1" /><p style="p"><v id="1a" />Text<ve /></p>'))).toThrow(/unusual verse id/)
   })

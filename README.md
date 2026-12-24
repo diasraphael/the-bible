@@ -71,6 +71,7 @@ Other languages:
 | | Translation | Licence |
 |---|---|---|
 | **IRV** | Tamil Indian Revised Version (2017, 2019) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), © Bridge Connectivity Solutions, from eBible.org |
+| **TCV** | Tamil Contemporary Version (2005, 2020, 2022), modern Tamil | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), © Biblica, Inc., from eBible.org. A changed copy may not use the Biblica® trademark, so the app names it without it |
 
 A CC BY-SA Bible is free to share but must carry its credit and licence, so the reader shows them under
 every chapter. Footnotes and book introductions are left out; the wording is unchanged. Book names come from

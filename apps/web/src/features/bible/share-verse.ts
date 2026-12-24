@@ -2,7 +2,7 @@ import type { VerseRef } from '../../db/database'
 import { verseTitle, type BookNames } from './navigation'
 
 /** How a verse is copied and shared: “In the beginning…” Genesis 1:1 (KJV), with the book named in the translation's language. */
-export function verseMessage(text: string, ref: VerseRef, translation: { abbreviation: string; bookNames?: BookNames }): string {
+export function verseMessage(text: string, ref: VerseRef & { through?: number }, translation: { abbreviation: string; bookNames?: BookNames }): string {
   return `“${text}” ${verseTitle(ref, translation.bookNames)} (${translation.abbreviation})`
 }
 
