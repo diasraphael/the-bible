@@ -1,5 +1,6 @@
 import { Check, ChevronDown, Columns2, Minus, Plus } from 'lucide-react'
 import { useRef } from 'react'
+import { useHideOnScroll } from './hide-on-scroll'
 import { Link } from 'react-router'
 import type { TranslationRecord } from '../../db/database'
 import { chapterTitle, readerPath, type ChapterRef } from '../bible/navigation'
@@ -29,8 +30,14 @@ export function ReaderToolbar({
   /** Called just before the layout setting changes, to keep the reader on the same verse. */
   onBeforeLayoutChange?: () => void
 }) {
+  const bar = useRef<HTMLElement>(null)
+  // On phones the bar slides away while reading down, for more text on screen.
+  const hidden = useHideOnScroll(bar)
   return (
-    <header className="sticky top-0 z-10 flex items-center gap-1 border-b border-line bg-canvas py-2.5 ps-4 pe-3 md:py-3">
+    <header
+      ref={bar}
+      className={`sticky top-0 z-10 flex items-center gap-1 border-b border-line bg-canvas py-2.5 ps-4 pe-3 transition-transform duration-200 motion-reduce:transition-none md:py-3 ${hidden ? 'max-md:-translate-y-full' : ''}`}
+    >
       <button
         type="button"
         onClick={onOpenPicker}

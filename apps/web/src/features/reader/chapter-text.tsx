@@ -24,7 +24,7 @@ export function ChapterText({ blocks: chapterBlocks, layout = 'paragraphs', mark
 
   return (
     // Keyboard users select a verse with its number, which is a button; this adds tapping the text.
-    <div className={`leading-(--reading-leading) ${layout === 'verses' ? '[&>p]:mb-[0.55em]' : ''}`} onClick={onClick}>
+    <div className={`leading-(--reading-leading) ${layout === 'verses' ? '[&>p]:mb-[0.65em]' : ''}`} onClick={onClick}>
       {blocks.map((block, index) => (
         <BlockView key={index} block={block} parts={parts[index]} marks={marks} selected={selected} gutter={layout === 'verses'} />
       ))}
@@ -33,7 +33,7 @@ export function ChapterText({ blocks: chapterBlocks, layout = 'paragraphs', mark
 }
 
 const blockClasses: Record<Exclude<BlockKind, 'b' | 's' | 'd'>, string> = {
-  p: 'mb-[0.75em]',
+  p: 'mb-[1em]',
   // Poetry: each line on its own, indented by level, with wrapped lines hanging further in.
   q1: 'ps-[1.5em] -indent-[1em]',
   q2: 'ps-[2.5em] -indent-[1em]',
@@ -114,8 +114,8 @@ export function VerseNumber({ verse, marks, selected, gutter = false }: { verse:
       id={`v${verse}`}
       className={
         gutter
-          ? 'absolute start-0 top-[calc(1.05em+(var(--reading-leading)-1.7)*0.8333em)] flex w-[2.2em] scroll-mt-24 flex-col items-end gap-[0.35em] text-[0.6em] leading-none font-semibold text-ink-muted'
-          : 'me-[0.3em] ms-[0.15em] scroll-mt-24 align-[0.45em] text-[0.6em] font-semibold text-ink-muted first:ms-0'
+          ? 'absolute start-0 top-[calc(1.05em+(var(--reading-leading)-1.7)*0.8333em)] flex w-[2.2em] scroll-mt-24 flex-col items-end gap-[0.35em] text-[0.6em] leading-none font-medium text-verse-number'
+          : 'me-[0.3em] ms-[0.15em] scroll-mt-24 align-[0.45em] text-[0.6em] font-medium text-verse-number first:ms-0'
       }
     >
       <button

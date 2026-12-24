@@ -141,3 +141,16 @@ test('compare is offered once a second translation is downloaded', async ({ page
   await expect(page.getByText('Yahweh is my shepherd')).toBeVisible()
   await expect(page.getByText('The LORD is my shepherd')).toBeVisible()
 })
+
+test('on phones the reader bar slides away while reading down, and back on scrolling up', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) >= 768, 'The bar stays put from tablet width up')
+  await downloadKjv(page)
+  await page.goto('./read/kjv/mat/5')
+  await expect(page.getByRole('heading', { name: 'Matthew 5', level: 1 })).toBeVisible()
+  const barTop = () => page.locator('header').first().evaluate((bar) => bar.getBoundingClientRect().top)
+  await page.mouse.move(200, 400)
+  for (let i = 0; i < 5; i++) await page.mouse.wheel(0, 200)
+  await expect.poll(barTop).toBeLessThan(0)
+  await page.mouse.wheel(0, -100)
+  await expect.poll(barTop).toBe(0)
+})

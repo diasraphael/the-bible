@@ -17,6 +17,8 @@
   --color-ink: #1e1a14;
   /* Bible text in the reader. Same as ink in light mode; softer in dark mode */
   --color-reading: var(--color-ink);
+  /* Verse numbers: quieter than muted text, still 4.7:1 (they are buttons) */
+  --color-verse-number: #776e5f;
   --color-ink-muted: #665e50;
   --color-accent: #832732;
   --color-accent-hover: #6b1f29;
@@ -66,6 +68,7 @@
     --color-ink: #eef0f5;
     /* Softer than ink for long reading (13:1, at least 7:1 on every highlight), to avoid glare */
     --color-reading: #d6dce6;
+    --color-verse-number: #848ea4;
     --color-ink-muted: #a9b2c6;
     --color-accent: #f0c27a;
     --color-accent-hover: #f5d49b;
