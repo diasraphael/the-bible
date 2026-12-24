@@ -152,10 +152,10 @@ Each step ends with a **Done when** check. Do them in order.
 
 ## Step 0 — Confirm decisions
 
-* [ ] Agree D1–D6
+* [x] Agree D1–D6 (and D7)
 * [x] Confirm KJV + WEB source and license text (eBible.org, see Step 2 notes; UK printing note for KJV still open)
-* [ ] Decide what happens to Plans tab and Audio icon (hide vs. placeholder)
-* [ ] Update `1_product-requirements.md` and `2_architecture.md` to mention the v1 narrowing
+* [x] Decide what happens to Plans tab and Audio icon: hidden in v1
+* [x] Update `1_product-requirements.md` and `2_architecture.md` to mention the v1 narrowing
 
 **Done when:** decisions are written down here.
 
@@ -420,7 +420,7 @@ Highlights, bookmarks and notes belong to a verse, not a translation (`VerseRef`
 * [x] Accessibility pass: axe-core (WCAG 2.2 AA) on every screen in both themes, in the e2e tests. Fixed: two buttons whose names did not include their visible text (translation menu, chapter pager). Every token pair checked for contrast; muted text darkened slightly (#665e50) to pass on the accent tint. Highlights and marks never rely on color alone (check mark on the chosen color, icons for saved and notes)
 * [x] Tests: Playwright e2e against the production build and its service worker (`npm run test:e2e`): download KJV, go offline, read, page chapters, highlight, save, note, search by words and reference, reload, Saved tab, continue reading; text size and theme survive reload; compare after downloading WEB. Firefox, at phone and desktop widths
 * [x] CI: GitHub Actions runs lint, build, unit tests and e2e on every pull request (`.github/workflows/ci.yml`)
-* [ ] Deploy the web app to **GitHub Pages** at `diasraphael.github.io/the-bible/` (decided after trying Cloudflare, whose Workers setup was too fiddly). `.github/workflows/deploy.yml` builds with `BASE_PATH=/the-bible/` (Vite base, router basename, manifest scope, service worker rules) and copies `index.html` to `404.html` for direct links. Needs a public repo (free plan) and Pages source set to GitHub Actions
+* [x] Deploy the web app to **GitHub Pages** at `diasraphael.github.io/the-bible/` (decided after trying Cloudflare, whose Workers setup was too fiddly). `.github/workflows/deploy.yml` builds with `BASE_PATH=/the-bible/` (Vite base, router basename, manifest scope, service worker rules) and copies `index.html` to `404.html` for direct links. Needs a public repo (free plan) and Pages source set to GitHub Actions
 * [ ] Verify on real iPhone and Android: install, download, airplane mode
 
 **Done when:** the v1 Definition of Done below passes.
