@@ -64,6 +64,8 @@ type BlockProps = {
   lines: boolean
 }
 
+// Verse-by-verse margin numbers take 1.6em, of which up to 1.25rem hangs into the page's side
+// padding, so the verse text lines up (nearly) with the chapter title instead of being indented.
 const verseLineClasses = 'border-b border-line/60 pb-[0.65em] last:border-b-0'
 
 function BlockView({ block, parts, marks, selected, gutter, lines }: BlockProps) {
@@ -84,7 +86,7 @@ function BlockView({ block, parts, marks, selected, gutter, lines }: BlockProps)
       )
     default:
       return (
-        <p className={parts && gutter ? `${blockClasses[block.k]} relative ps-[1.6em] ${lines ? verseLineClasses : ''}` : blockClasses[block.k]}>
+        <p className={parts && gutter ? `${blockClasses[block.k]} relative ps-[max(0px,calc(1.6em-1.25rem))] ${lines ? verseLineClasses : ''}` : blockClasses[block.k]}>
           {parts ? <VerseParts parts={parts} marks={marks} selected={selected} gutter={gutter} /> : <Inlines items={block.c} />}
         </p>
       )
@@ -129,7 +131,7 @@ export function VerseNumber({ verse, marks, selected, gutter = false }: { verse:
       id={`v${verse}`}
       className={
         gutter
-          ? 'absolute start-0 top-[calc(1.05em+(var(--reading-leading)-1.7)*0.8333em)] flex w-[2.2em] scroll-mt-24 flex-col items-end gap-[0.35em] text-[0.6em] leading-none font-medium text-verse-number'
+          ? 'absolute -start-[min(2.667em,1.25rem)] top-[calc(1.05em+(var(--reading-leading)-1.7)*0.8333em)] flex w-[2.2em] scroll-mt-24 flex-col items-end gap-[0.35em] text-[0.6em] leading-none font-medium text-verse-number'
           : 'me-[0.3em] ms-[0.15em] scroll-mt-24 align-[0.45em] text-[0.6em] font-medium text-verse-number first:ms-0'
       }
     >

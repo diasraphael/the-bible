@@ -1,4 +1,4 @@
-import { Check, ChevronDown, Columns2, Minus, Plus } from 'lucide-react'
+import { Check, ChevronDown, Columns2, Minus, Plus, Settings } from 'lucide-react'
 import { useRef } from 'react'
 import { useHideOnScroll } from './hide-on-scroll'
 import { Link } from 'react-router'
@@ -12,7 +12,7 @@ import { ReaderSwitches } from './reader-switches'
 import { SpacingPicker } from './spacing-picker'
 import { setTextSize, stepTextSize, textSizes, useTextSize } from './text-size'
 
-/** Reader top bar: passage button, translation menu and the Aa (text) panel. */
+/** Reader top bar: passage button, translation menu and the reading settings panel (gear). */
 export function ReaderToolbar({
   current,
   translation,
@@ -138,12 +138,12 @@ function TextPanel({ onBeforeLayoutChange }: { onBeforeLayoutChange?: () => void
       <button
         type="button"
         popoverTarget="text-panel"
-        aria-label="Text settings"
-        className="flex size-11 items-center justify-center rounded-full text-xl font-medium hover:bg-surface"
+        aria-label="Reading settings"
+        className="flex size-11 items-center justify-center rounded-full hover:bg-surface"
       >
-        Aa
+        <Settings className="size-5.5" strokeWidth={1.75} aria-hidden="true" />
       </button>
-      <div id="text-panel" popover="auto" aria-label="Text settings" className={`${popoverClasses} max-h-[calc(100dvh-5.5rem)] overflow-y-auto overscroll-contain p-4`}>
+      <div id="text-panel" popover="auto" aria-label="Reading settings" className={`${popoverClasses} max-h-[calc(100dvh-5.5rem)] overflow-y-auto overscroll-contain p-4`}>
         <p className="mb-2 text-xs font-semibold tracking-widest text-ink-muted uppercase">Text size</p>
         <div className="flex items-center justify-between gap-2 rounded-lg bg-surface p-1">
           <button
