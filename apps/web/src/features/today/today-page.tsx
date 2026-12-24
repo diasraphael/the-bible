@@ -10,6 +10,7 @@ import { shareText, verseMessage } from '../bible/share-verse'
 import { UpdateNotice } from '../download/update-notice'
 import { InstallHint } from '../pwa/install-hint'
 import { useReadingFontClass } from '../reader/reading-font'
+import { RecentlySaved } from './recently-saved'
 import { verseForDate } from './verse-of-the-day'
 
 const dateFormat = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
@@ -18,8 +19,10 @@ export function TodayPage() {
   // Read once when the page opens; the verse of the day follows this date.
   const [today] = useState(() => new Date())
   return (
-    <div className="mx-auto flex max-w-xl flex-col gap-4 px-5 pt-7 pb-10 md:px-8 md:pt-10">
-      <header className="flex items-start justify-between">
+    // Phones and tablets: one column. Wide screens: Continue reading and the verse of the day side
+    // by side, then the verses saved most recently.
+    <div className="mx-auto flex max-w-xl flex-col gap-4 px-5 pt-7 pb-10 md:px-8 md:pt-10 lg:grid lg:max-w-5xl lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-5 lg:px-10 lg:pt-12">
+      <header className="flex items-start justify-between lg:col-span-2 lg:mb-2">
         <div>
           <p className="text-sm text-ink-muted">{dateFormat.format(today)}</p>
           <h1 className="mt-1 text-4xl font-medium tracking-tight">Today</h1>
@@ -32,10 +35,15 @@ export function TodayPage() {
           <Settings className="size-5.5" strokeWidth={1.75} aria-hidden="true" />
         </Link>
       </header>
-      <UpdateNotice />
+      <div className="empty:hidden lg:col-span-2">
+        <UpdateNotice />
+      </div>
       <ContinueReading />
       <VerseOfTheDay date={today} />
-      <InstallHint />
+      <RecentlySaved />
+      <div className="empty:hidden lg:col-span-2">
+        <InstallHint />
+      </div>
     </div>
   )
 }
@@ -60,13 +68,13 @@ function ContinueReading() {
     : '/read'
 
   return (
-    <Link to={to} className="group block rounded-[1.375rem] bg-accent p-5.5 text-on-accent">
+    <Link to={to} className="group block rounded-[1.375rem] bg-accent p-5.5 text-on-accent lg:flex lg:flex-col lg:items-start lg:p-7">
       <p className="text-xs font-semibold tracking-widest uppercase opacity-80">{label}</p>
-      <p lang={titleLanguage} className="mt-2.5 text-[2.375rem] leading-[1.1] font-medium">
+      <p lang={titleLanguage} className="mt-2.5 text-[2.375rem] leading-[1.1] font-medium lg:text-5xl">
         {title}
       </p>
-      <p className="mt-1.5 text-sm opacity-90">{detail}</p>
-      <span className="mt-4.5 inline-flex h-11 items-center gap-2 rounded-full bg-canvas px-4.5 text-sm font-semibold text-accent group-hover:bg-surface">
+      <p className="mt-1.5 text-sm opacity-90 lg:mb-6">{detail}</p>
+      <span className="mt-4.5 inline-flex h-11 items-center gap-2 rounded-full bg-canvas px-4.5 text-sm font-semibold text-accent group-hover:bg-surface lg:mt-auto">
         {progress ? 'Resume' : 'Start'}
         <ChevronRight className="size-4" strokeWidth={2.25} aria-hidden="true" />
       </span>
@@ -106,16 +114,16 @@ function VerseOfTheDay({ date }: { date: Date }) {
   }
 
   return (
-    <section aria-labelledby="votd-label" className="rounded-[1.375rem] border border-line bg-surface px-5 pt-5 pb-3.5">
+    <section aria-labelledby="votd-label" className="rounded-[1.375rem] border border-line bg-surface px-5 pt-5 pb-3.5 lg:flex lg:flex-col lg:px-7 lg:pt-7">
       <h2 id="votd-label" className="text-xs font-semibold tracking-widest text-label uppercase">
         Verse of the day
       </h2>
-      <blockquote lang={translation.language} className={`mt-3 text-xl leading-normal ${fontClass}`}>
+      <blockquote lang={translation.language} className={`mt-3 text-xl leading-normal lg:mt-4 lg:mb-6 lg:text-2xl lg:leading-snug ${fontClass}`}>
         <Link to={`${readerPath(translation.id, ref)}#v${ref.verse}`} className="hover:text-accent">
           {text}
         </Link>
       </blockquote>
-      <div className="mt-2.5 flex items-center justify-between gap-2">
+      <div className="mt-2.5 flex items-center justify-between gap-2 lg:mt-auto">
         <p className="text-sm font-semibold text-ink-muted">
           {reference}
           <span className="sr-only"> ({translation.name})</span>

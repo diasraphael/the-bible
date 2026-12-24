@@ -211,6 +211,23 @@ test('wide screens: chapter panel and arrow keys', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Genesis 1', level: 1 })).toBeVisible()
 })
 
+test('the desktop sidebar folds to icons, and stays that way', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) < 1024, 'The sidebar has labels from desktop width')
+  await downloadKjv(page)
+  const sidebar = page.getByRole('navigation', { name: 'Primary' })
+  const width = () => sidebar.evaluate((nav) => Math.round(nav.getBoundingClientRect().width))
+  await expect.poll(width).toBe(200)
+  await page.getByRole('button', { name: 'Collapse sidebar' }).click()
+  await expect.poll(width).toBe(72)
+  // Links keep their names for screen readers and still work.
+  await sidebar.getByRole('link', { name: 'Search' }).click()
+  await expect(page.getByRole('heading', { name: 'Find a passage' })).toBeVisible()
+  await page.reload()
+  await expect.poll(width).toBe(72)
+  await page.getByRole('button', { name: 'Expand sidebar' }).click()
+  await expect.poll(width).toBe(200)
+})
+
 test('on phones the reader bar slides away while reading down, and back on scrolling up', async ({ page }) => {
   test.skip((page.viewportSize()?.width ?? 0) >= 768, 'The bar stays put from tablet width up')
   await downloadKjv(page)
