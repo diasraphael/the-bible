@@ -49,8 +49,8 @@ const sample = [
 
 function Preview({ layout }: { layout: VerseLayout }) {
   const verses = sample.map((text, index) => (
-    <span key={index} className={layout === 'verses' ? 'block truncate' : undefined}>
-      <sup className="me-0.5 font-semibold text-ink-muted">{index + 1}</sup>
+    <span key={index} className={layout === 'verses' ? 'relative block truncate ps-2' : undefined}>
+      <sup className={`font-semibold text-ink-muted ${layout === 'verses' ? 'absolute start-0 top-[0.9em]' : 'me-0.5'}`}>{index + 1}</sup>
       {text}{' '}
     </span>
   ))

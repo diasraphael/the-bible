@@ -14,7 +14,8 @@ type Props = VerseSelection & { blocks: Block[]; layout?: VerseLayout }
  * Each verse's text is wrapped in spans marked `data-verse`, so a verse can be tapped,
  * highlighted and shown as selected, even when it runs over several poetry lines.
  *
- * In the verse-by-verse layout each verse becomes its own paragraph.
+ * In the verse-by-verse layout each verse becomes its own paragraph, with its number in a
+ * margin on the left so every verse's text starts at the same edge.
  */
 export function ChapterText({ blocks: chapterBlocks, layout = 'paragraphs', marks, selected = null, onSelectVerse }: Props) {
   const blocks = useMemo(() => (layout === 'verses' ? verseBlocksOf(chapterBlocks) : chapterBlocks), [layout, chapterBlocks])
@@ -25,7 +26,7 @@ export function ChapterText({ blocks: chapterBlocks, layout = 'paragraphs', mark
     // Keyboard users select a verse with its number, which is a button; this adds tapping the text.
     <div className={layout === 'verses' ? 'leading-[1.7] [&>p]:mb-[0.55em]' : 'leading-[1.75]'} onClick={onClick}>
       {blocks.map((block, index) => (
-        <BlockView key={index} block={block} parts={parts[index]} marks={marks} selected={selected} />
+        <BlockView key={index} block={block} parts={parts[index]} marks={marks} selected={selected} gutter={layout === 'verses'} />
       ))}
     </div>
   )
@@ -46,9 +47,11 @@ type BlockProps = {
   parts: VersePart[] | null
   marks?: ReadonlyMap<number, VerseMarks>
   selected: number | null
+  /** Verse numbers in a left margin (verse-by-verse layout). */
+  gutter: boolean
 }
 
-function BlockView({ block, parts, marks, selected }: BlockProps) {
+function BlockView({ block, parts, marks, selected, gutter }: BlockProps) {
   switch (block.k) {
     case 'b':
       return <div className="h-[0.75em]" aria-hidden="true" />
@@ -66,17 +69,29 @@ function BlockView({ block, parts, marks, selected }: BlockProps) {
       )
     default:
       return (
-        <p className={blockClasses[block.k]}>
-          {parts ? <VerseParts parts={parts} marks={marks} selected={selected} /> : <Inlines items={block.c} />}
+        <p className={parts && gutter ? `${blockClasses[block.k]} relative ps-[1.6em]` : blockClasses[block.k]}>
+          {parts ? <VerseParts parts={parts} marks={marks} selected={selected} gutter={gutter} /> : <Inlines items={block.c} />}
         </p>
       )
   }
 }
 
-function VerseParts({ parts, marks, selected }: { parts: VersePart[]; marks?: ReadonlyMap<number, VerseMarks>; selected: number | null }) {
+function VerseParts({
+  parts,
+  marks,
+  selected,
+  gutter,
+}: {
+  parts: VersePart[]
+  marks?: ReadonlyMap<number, VerseMarks>
+  selected: number | null
+  gutter: boolean
+}) {
   return parts.map((part, index) => {
     if (part.kind === 'number') {
-      return <VerseNumber key={index} verse={part.verse} marks={marks?.get(part.verse)} selected={part.verse === selected} />
+      return (
+        <VerseNumber key={index} verse={part.verse} marks={marks?.get(part.verse)} selected={part.verse === selected} gutter={gutter} />
+      )
     }
     if (part.verse === null) return <Runs key={index} items={part.items} />
     return (
@@ -87,10 +102,22 @@ function VerseParts({ parts, marks, selected }: { parts: VersePart[]; marks?: Re
   })
 }
 
-/** The verse number, which is also the keyboard way to open the verse's actions. */
-export function VerseNumber({ verse, marks, selected }: { verse: number; marks?: VerseMarks; selected: boolean }) {
+/**
+ * The verse number, which is also the keyboard way to open the verse's actions.
+ * Inline before the verse's text, or (`gutter`) in the paragraph's left margin, with the
+ * bookmark and note marks stacked under it. Sizes are in the number's own em (0.6 of the text).
+ */
+export function VerseNumber({ verse, marks, selected, gutter = false }: { verse: number; marks?: VerseMarks; selected: boolean; gutter?: boolean }) {
+  const iconClasses = gutter ? 'size-[1.1em]' : 'ms-[0.2em] inline size-[1.1em] align-[-0.1em]'
   return (
-    <sup id={`v${verse}`} className="me-[0.3em] ms-[0.15em] scroll-mt-24 align-[0.45em] text-[0.6em] font-semibold text-ink-muted first:ms-0">
+    <sup
+      id={`v${verse}`}
+      className={
+        gutter
+          ? 'absolute start-0 top-[1.05em] flex w-[2.2em] scroll-mt-24 flex-col items-end gap-[0.35em] text-[0.6em] leading-none font-semibold text-ink-muted'
+          : 'me-[0.3em] ms-[0.15em] scroll-mt-24 align-[0.45em] text-[0.6em] font-semibold text-ink-muted first:ms-0'
+      }
+    >
       <button
         type="button"
         data-verse={verse}
@@ -101,10 +128,10 @@ export function VerseNumber({ verse, marks, selected }: { verse: number; marks?:
         {verse}
       </button>
       {marks?.bookmarked && (
-        <Bookmark className="ms-[0.2em] inline size-[1.1em] align-[-0.1em] text-accent" fill="currentColor" strokeWidth={2} aria-label="Saved" />
+        <Bookmark className={`${iconClasses} text-accent`} fill="currentColor" strokeWidth={2} aria-label="Saved" />
       )}
       {marks?.note && (
-        <MessageSquare className="ms-[0.2em] inline size-[1.1em] align-[-0.1em] text-accent" strokeWidth={2.25} aria-label="Has a note" />
+        <MessageSquare className={`${iconClasses} text-accent`} strokeWidth={2.25} aria-label="Has a note" />
       )}
     </sup>
   )
