@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Check, Download, RotateCw, Trash2, WifiOff, X } from 'lucide-react'
-import type { ReactNode } from 'react'
-import { deleteTranslation, listTranslations } from '../../db/bible-store'
+import { useState, type ReactNode } from 'react'
+import { deleteTranslation, hasNewerText, listTranslations } from '../../db/bible-store'
 import type { TranslationManifest } from '../bible/types'
 import { cancelDownload, dismissFailure, startDownload, useDownloads, type DownloadState } from './download-manager'
 import { formatMegabytes } from './format'
@@ -22,11 +22,16 @@ export function BibleVersions({
   const installed = useLiveQuery(listTranslations)
   const { state, retry } = useManifest()
   const downloads = useDownloads()
+  const [language, setLanguage] = useState<string | null>(null)
 
   if (!installed) return null
   const installedIds = new Set(installed.map((t) => t.id))
-  const available =
+  const notInstalled =
     state.status === 'ready' ? state.manifest.translations.filter((t) => !installedIds.has(t.id)) : []
+  const languages = [...new Set(notInstalled.map((t) => t.language))]
+  // A language whose last translation was just downloaded no longer has a chip: show all.
+  const shown = languages.length > 1 && language && languages.includes(language) ? language : null
+  const available = notInstalled.filter((t) => !shown || t.language === shown)
 
   async function download(entry: TranslationManifest) {
     if (state.status !== 'ready') return
@@ -44,31 +49,56 @@ export function BibleVersions({
         <section aria-labelledby="versions-installed">
           <ListLabel id="versions-installed">On this device</ListLabel>
           <ul>
-            {installed.map((t) => (
-              <Row key={t.id} abbreviation={t.abbreviation} name={t.name} detail={formatMegabytes(t.bytes)}>
-                {allowDelete ? (
-                  <button
-                    type="button"
-                    onClick={() => remove(t.id, t.abbreviation)}
-                    aria-label={`Remove ${t.abbreviation} from this device`}
-                    className="flex size-11 items-center justify-center rounded-full text-ink-muted hover:bg-surface hover:text-accent"
-                  >
-                    <Trash2 className="size-5" strokeWidth={1.75} aria-hidden="true" />
-                  </button>
-                ) : (
-                  <span className="flex items-center gap-1.5 text-sm font-semibold text-accent">
-                    <Check className="size-4.5" strokeWidth={2.5} aria-hidden="true" />
-                    Downloaded
-                  </span>
-                )}
-              </Row>
-            ))}
+            {installed.map((t) => {
+              const entry = state.status === 'ready' ? state.manifest.translations.find((e) => e.id === t.id) : undefined
+              const update = entry && hasNewerText(t, entry) ? entry : undefined
+              return (
+                <Row
+                  key={t.id}
+                  abbreviation={t.abbreviation}
+                  name={t.name}
+                  description={entry?.description}
+                  detail={update ? `Update available · ${formatMegabytes(update.bytes)}` : formatMegabytes(t.bytes)}
+                  below={update && <DownloadStatus entry={update} state={downloads[t.id]} onRetry={() => download(update)} />}
+                >
+                  <div className="flex items-center gap-1">
+                    {update && !downloads[t.id] && (
+                      <button
+                        type="button"
+                        onClick={() => download(update)}
+                        aria-label={`Update ${t.abbreviation}, ${formatMegabytes(update.bytes)}`}
+                        className="flex h-11 items-center gap-2 rounded-full border-[1.5px] border-accent px-4 text-sm font-semibold text-accent hover:bg-accent-tint"
+                      >
+                        <RotateCw className="size-4.5" strokeWidth={2} aria-hidden="true" />
+                        Update
+                      </button>
+                    )}
+                    {allowDelete ? (
+                      <button
+                        type="button"
+                        onClick={() => remove(t.id, t.abbreviation)}
+                        aria-label={`Remove ${t.abbreviation} from this device`}
+                        className="flex size-11 items-center justify-center rounded-full text-ink-muted hover:bg-surface hover:text-accent"
+                      >
+                        <Trash2 className="size-5" strokeWidth={1.75} aria-hidden="true" />
+                      </button>
+                    ) : (
+                      <span className="flex items-center gap-1.5 text-sm font-semibold text-accent">
+                        <Check className="size-4.5" strokeWidth={2.5} aria-hidden="true" />
+                        Downloaded
+                      </span>
+                    )}
+                  </div>
+                </Row>
+              )
+            })}
           </ul>
         </section>
       )}
 
       <section aria-labelledby="versions-available">
         <ListLabel id="versions-available">Available</ListLabel>
+        {languages.length > 1 && <LanguageChips languages={languages} current={shown} onChange={setLanguage} />}
         {state.status === 'loading' && <Message>Loading translations…</Message>}
         {state.status === 'offline' && (
           <Message icon={<WifiOff className="size-5 flex-none" strokeWidth={1.75} aria-hidden="true" />} onRetry={retry}>
@@ -86,6 +116,7 @@ export function BibleVersions({
                 key={entry.id}
                 abbreviation={entry.abbreviation}
                 name={entry.name}
+                description={entry.description}
                 detail={`${entry.license} · ${formatMegabytes(entry.bytes)}`}
                 below={<DownloadStatus entry={entry} state={downloads[entry.id]} onRetry={() => download(entry)} />}
               >
@@ -168,15 +199,55 @@ function DownloadStatus({
   )
 }
 
+/** All, or the translations in one language, each named in its own language (English, தமிழ்). */
+function LanguageChips({
+  languages,
+  current,
+  onChange,
+}: {
+  languages: string[]
+  current: string | null
+  onChange: (language: string | null) => void
+}) {
+  const chips = [{ code: null, label: 'All' }, ...languages.map((code) => ({ code, label: languageName(code) }))]
+  return (
+    <div role="group" aria-label="Language" className="flex flex-wrap gap-2 py-2">
+      {chips.map(({ code, label }) => (
+        <button
+          key={code ?? 'all'}
+          type="button"
+          lang={code ?? undefined}
+          onClick={() => onChange(code)}
+          aria-pressed={current === code}
+          className="h-9 rounded-full border border-line px-4 text-sm font-semibold text-ink-muted hover:bg-surface aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-on-accent"
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+function languageName(code: string): string {
+  try {
+    const name = new Intl.DisplayNames([code], { type: 'language' }).of(code)
+    return name ? name.charAt(0).toLocaleUpperCase(code) + name.slice(1) : code
+  } catch {
+    return code
+  }
+}
+
 function Row({
   abbreviation,
   name,
+  description,
   detail,
   below,
   children,
 }: {
   abbreviation: string
   name: string
+  description?: string
   detail: string
   below?: ReactNode
   children?: ReactNode
@@ -186,6 +257,7 @@ function Row({
       <div className="flex min-h-15 items-center justify-between gap-4 py-2">
         <div>
           <p className="font-semibold">{abbreviation}</p>
+          {description && <p className="text-sm">{description}</p>}
           <p className="text-sm text-ink-muted">
             {name} · {detail}
           </p>

@@ -147,6 +147,35 @@ test('compare is offered once a second translation is downloaded', async ({ page
   await expect(page.getByText('The LORD is my shepherd')).toBeVisible()
 })
 
+test('a downloaded Bible takes new details by itself, and offers a corrected text', async ({ page }) => {
+  await downloadKjv(page)
+  // A later build gives KJV a credit line and a corrected text.
+  await page.route('**/bibles/manifest.json', async (route) => {
+    const response = await route.fetch()
+    const manifest = await response.json()
+    const kjv = manifest.translations.find((t: { id: string }) => t.id === 'kjv')
+    kjv.attribution = 'Test credit line.'
+    kjv.textHash = 'corrected'
+    await route.fulfill({ response, json: manifest })
+  })
+  await page.reload()
+  const notice = page.getByRole('region', { name: 'Bible update' })
+  await expect(notice).toContainText('A corrected text of KJV is ready')
+
+  // The credit line arrives without a new download.
+  await page.goto('./read/kjv/jhn/1')
+  await expect(page.getByText('Test credit line.')).toBeVisible()
+
+  await page.goto('./you')
+  await expect(page.getByRole('button', { name: /^Update KJV/ })).toBeVisible()
+  await page.goto('./')
+  await notice.getByRole('button', { name: 'Update' }).click()
+  await expect(notice).toBeHidden({ timeout: 30_000 })
+  await page.goto('./you')
+  await expect(page.getByRole('button', { name: 'Remove KJV from this device' })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Update KJV/ })).toHaveCount(0)
+})
+
 test('on phones the reader bar slides away while reading down, and back on scrolling up', async ({ page }) => {
   test.skip((page.viewportSize()?.width ?? 0) >= 768, 'The bar stays put from tablet width up')
   await downloadKjv(page)

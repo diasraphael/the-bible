@@ -7,6 +7,7 @@ import { getBookmark, getLastReadingProgress, removeBookmark, saveBookmark } fro
 import { chapterTitle, readerPath, verseTitle } from '../bible/navigation'
 import { getReadingTranslation } from '../bible/reading-translation'
 import { shareText, verseMessage } from '../bible/share-verse'
+import { UpdateNotice } from '../download/update-notice'
 import { InstallHint } from '../pwa/install-hint'
 import { useReadingFontClass } from '../reader/reading-font'
 import { verseForDate } from './verse-of-the-day'
@@ -31,6 +32,7 @@ export function TodayPage() {
           <Settings className="size-5.5" strokeWidth={1.75} aria-hidden="true" />
         </Link>
       </header>
+      <UpdateNotice />
       <ContinueReading />
       <VerseOfTheDay date={today} />
       <InstallHint />

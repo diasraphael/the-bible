@@ -4,19 +4,22 @@ A simple Bible app that works offline. Download a translation once, then read it
 without internet. v1 is an installable web app (PWA); iOS and Android come later.
 
 **Status:** steps 1-11 of the
-[implementation plan](docs/5_implementation.md) are built. Left for v1:
-deploy (GitHub Pages), and checking on real phones.
+[implementation plan](docs/5_implementation.md) are built and deployed to
+https://diasraphael.github.io/the-bible/. Left for v1: checking on real phones.
 
 ## Features so far
 
-- **First-run download:** choose one of nine public-domain Bibles, see a progress bar in MB, cancel or
-  retry. The file is checked book by book before anything is saved.
+- **First-run download:** choose one of 11 Bibles (nine public-domain English, two Tamil), filtered by
+  language, see a progress bar in MB, cancel or retry. The file is checked book by book before anything
+  is saved.
 - **Reader:** chapters with paragraphs, indented poetry, headings and psalm
   titles; "Find a passage" book and chapter picker; previous / next across
   books; switch translation; adjustable text size; serif (Literata) or sans font; paragraphs or verse by verse; compact, normal or relaxed line spacing; left or justified (hyphenated); optional lines between verses; words of Jesus in the brand color. On phones the reader bar slides away while reading down.
 - **Themes:** light (cream) and dark (midnight), or follow the device.
 - **Manage Bibles:** the You tab lists downloaded translations, their size,
-  and lets you remove one or download another.
+  and lets you remove one or download another. Credit lines and book names stay up to date by
+  themselves; when a Bible's text is corrected, You and Today offer an Update.
+- **Tamil:** Tamil book names everywhere, Tamil word and reference search (`யோவான் 3:16`).
 - **Today:** Continue reading (back to the exact verse) and a verse of the
   day you can bookmark or share.
 - **Search:** references (`John 3:16`, `jn 3`, `Genesis`) jump to the

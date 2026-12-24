@@ -2,11 +2,13 @@ import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { TranslationFile, TranslationManifest } from '../features/bible/types.ts'
 import {
+  applyManifest,
   deleteTranslation,
   getChapter,
   getChapterVerses,
   getTranslation,
   getVerses,
+  hasNewerText,
   listTranslations,
   storeTranslation,
 } from './bible-store.ts'
@@ -40,6 +42,7 @@ const entry = (id: string): TranslationManifest => ({
   source: { name: 'test', url: 'https://example.org', date: '2026-01-01' },
   file: `${id}.json`,
   bytes: 0,
+  textHash: 'text-1',
   verseCount: 3,
   books: [],
 })
@@ -120,6 +123,38 @@ describe('Bible text', () => {
     expect(await getChapterVerses('kjv', 'GEN', 1)).toEqual([])
     expect(await getChapter('web', 'PSA', 1)).toBeDefined()
     expect(await listBookmarks()).toHaveLength(1)
+  })
+
+  it('takes new names, credits and links from a newer manifest without new text', async () => {
+    await storeTranslation({ ...entry('irv'), attribution: 'Old credit', bookNames: { GEN: 'Old' } }, 'v1', file('irv'))
+    await storeTranslation(entry('kjv'), 'v1', file('kjv'))
+    const newer = { ...entry('irv'), attribution: 'New credit', sourceUrl: 'https://example.org/irv' }
+    await applyManifest({ schema: 1, generatedFrom: 'v2', translations: [newer] })
+
+    const irv = (await getTranslation('irv'))!
+    expect(irv).toMatchObject({ attribution: 'New credit', sourceUrl: 'https://example.org/irv', version: 'v1', textHash: 'text-1' })
+    expect(irv.bookNames).toBeUndefined()
+    expect(await getChapterVerses('irv', 'GEN', 1)).toHaveLength(2)
+    expect((await getTranslation('kjv'))!.name).toBe('Test kjv')
+  })
+
+  it('tells when the manifest has a newer text', async () => {
+    await storeTranslation(entry('kjv'), 'v1', file('kjv'))
+    const record = (await getTranslation('kjv'))!
+    expect(hasNewerText(record, entry('kjv'))).toBe(false)
+    expect(hasNewerText(record, { ...entry('kjv'), textHash: 'text-2' })).toBe(true)
+    expect(hasNewerText(record, undefined)).toBe(false)
+  })
+
+  it('learns the text of a translation stored before text hashes, when the build is the same', async () => {
+    await storeTranslation(entry('kjv'), 'v1', file('kjv'))
+    await storeTranslation(entry('web'), 'v1', file('web'))
+    await db.translations.toCollection().modify((record) => void delete record.textHash)
+    await applyManifest({ schema: 1, generatedFrom: 'v1', translations: [{ ...entry('kjv'), textHash: 'text-7' }] })
+    expect((await getTranslation('kjv'))!.textHash).toBe('text-7')
+    await applyManifest({ schema: 1, generatedFrom: 'v2', translations: [{ ...entry('web'), textHash: 'text-7' }] })
+    // A later build may have changed the text: unknown, so no update is offered for it.
+    expect((await getTranslation('web'))!.textHash).toBeUndefined()
   })
 
   it('refuses a file that does not match its manifest entry', async () => {
