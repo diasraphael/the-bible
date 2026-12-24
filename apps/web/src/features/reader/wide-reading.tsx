@@ -1,6 +1,7 @@
-import { Bookmark, ChevronLeft, ChevronRight, NotebookPen } from 'lucide-react'
+import { Bookmark, ChevronLeft, ChevronRight, NotebookPen, PanelRightClose, PanelRightOpen } from 'lucide-react'
 import { Link } from 'react-router'
 import { bookName, chapterTitle, getBook, nextChapter, previousChapter, readerPath, type BookNames, type ChapterRef } from '../bible/navigation'
+import { setChapterPanelState, useChapterPanelState } from './chapter-panel-state'
 import { highlightStyles } from './highlight-colors'
 import { scrollToVerse } from './reading-position'
 import type { VerseMarks } from './verse-select'
@@ -70,13 +71,48 @@ export function ChapterPanel({
   const book = getBook(current.bookId)
   const name = bookName(current.bookId, names)
   const marked = [...(marks ?? [])].sort(([a], [b]) => a - b)
+  const open = useChapterPanelState() === 'open'
+  const toggleLabel = open ? 'Hide chapters' : 'Show chapters'
+  // Folding narrows the panel to its toggle while the contents fade; the text column widens to
+  // match. The contents keep their width meanwhile (clipped, not reflowed), and once folded are
+  // hidden, so they are out of the tab order. `overflow-x-clip`, not hidden, keeps `sticky` working.
   return (
-    <aside aria-label="This book and chapter" className="hidden w-64 flex-none pe-6 min-[90rem]:block">
-      <div className="sticky top-[5.5rem] flex max-h-[calc(100dvh-7rem)] flex-col gap-7 overflow-y-auto pt-12 pb-6">
-        <section>
-          <h2 lang={language} className="mb-3 text-xs font-semibold tracking-widest text-label uppercase">
+    <aside
+      aria-label="This book and chapter"
+      className={`hidden flex-none overflow-x-clip transition-[width] duration-300 ease-out motion-reduce:transition-none min-[90rem]:block ${
+        open ? 'w-64' : 'w-16'
+      }`}
+    >
+      <div className="sticky top-[5.5rem] flex max-h-[calc(100dvh-7rem)] w-58 flex-col overflow-y-auto pt-11 pb-6">
+        <div className="mb-3 flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setChapterPanelState(open ? 'closed' : 'open')}
+            aria-expanded={open}
+            aria-controls="chapter-panel-contents"
+            title={toggleLabel}
+            className="flex size-9 flex-none items-center justify-center rounded-md text-ink-muted hover:bg-surface hover:text-ink"
+          >
+            {open ? (
+              <PanelRightClose className="size-5" strokeWidth={1.75} aria-hidden="true" />
+            ) : (
+              <PanelRightOpen className="size-5" strokeWidth={1.75} aria-hidden="true" />
+            )}
+            <span className="sr-only">{toggleLabel}</span>
+          </button>
+          <h2
+            lang={language}
+            className={`text-xs font-semibold tracking-widest whitespace-nowrap text-label uppercase transition-opacity duration-200 motion-reduce:transition-none ${
+              open ? '' : 'opacity-0'
+            }`}
+          >
             {name}
           </h2>
+        </div>
+        <div
+          id="chapter-panel-contents"
+          className={`flex flex-col gap-7 transition-[opacity,visibility] duration-200 motion-reduce:transition-none ${open ? '' : 'invisible opacity-0'}`}
+        >
           <nav aria-label={`${name} chapters`} className="grid grid-cols-5 gap-1.5">
             {Array.from({ length: book.chapters }, (_, i) => i + 1).map((chapter) => (
               <Link
@@ -90,47 +126,47 @@ export function ChapterPanel({
               </Link>
             ))}
           </nav>
-        </section>
-        <section>
-          <h2 className="mb-2 text-xs font-semibold tracking-widest text-label uppercase">In this chapter</h2>
-          {marked.length === 0 ? (
-            <p className="text-sm text-ink-muted">Select a verse to highlight it, save it or add a note.</p>
-          ) : (
-            <ul className="flex flex-col">
-              {marked.map(([verse, mark]) => (
-                <li key={verse}>
-                  <button
-                    type="button"
-                    onClick={() => scrollToVerse(verse)}
-                    className="flex min-h-9 w-full items-center gap-2.5 rounded-md px-2 text-start text-sm hover:bg-surface"
-                  >
-                    <span className="flex-1 font-medium">Verse {verse}</span>
-                    {mark.highlight && (
-                      <span
-                        className={`size-3.5 rounded-full border ${highlightStyles[mark.highlight].swatch}`}
-                        title={`${highlightStyles[mark.highlight].name} highlight`}
-                      >
-                        <span className="sr-only">{highlightStyles[mark.highlight].name} highlight</span>
-                      </span>
-                    )}
-                    {mark.bookmarked && (
-                      <>
-                        <Bookmark className="size-4 text-accent" strokeWidth={2} aria-hidden="true" />
-                        <span className="sr-only">saved</span>
-                      </>
-                    )}
-                    {mark.note && (
-                      <>
-                        <NotebookPen className="size-4 text-accent" strokeWidth={2} aria-hidden="true" />
-                        <span className="sr-only">note</span>
-                      </>
-                    )}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+          <section>
+            <h2 className="mb-2 text-xs font-semibold tracking-widest text-label uppercase">In this chapter</h2>
+            {marked.length === 0 ? (
+              <p className="text-sm text-ink-muted">Select a verse to highlight it, save it or add a note.</p>
+            ) : (
+              <ul className="flex flex-col">
+                {marked.map(([verse, mark]) => (
+                  <li key={verse}>
+                    <button
+                      type="button"
+                      onClick={() => scrollToVerse(verse)}
+                      className="flex min-h-9 w-full items-center gap-2.5 rounded-md px-2 text-start text-sm hover:bg-surface"
+                    >
+                      <span className="flex-1 font-medium">Verse {verse}</span>
+                      {mark.highlight && (
+                        <span
+                          className={`size-3.5 rounded-full border ${highlightStyles[mark.highlight].swatch}`}
+                          title={`${highlightStyles[mark.highlight].name} highlight`}
+                        >
+                          <span className="sr-only">{highlightStyles[mark.highlight].name} highlight</span>
+                        </span>
+                      )}
+                      {mark.bookmarked && (
+                        <>
+                          <Bookmark className="size-4 text-accent" strokeWidth={2} aria-hidden="true" />
+                          <span className="sr-only">saved</span>
+                        </>
+                      )}
+                      {mark.note && (
+                        <>
+                          <NotebookPen className="size-4 text-accent" strokeWidth={2} aria-hidden="true" />
+                          <span className="sr-only">note</span>
+                        </>
+                      )}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
       </div>
     </aside>
   )

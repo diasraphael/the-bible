@@ -200,6 +200,17 @@ test('wide screens: chapter panel and arrow keys', async ({ page }) => {
   await panel.getByRole('link', { name: 'Genesis 3', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Genesis 3', level: 1 })).toBeVisible()
 
+  // The panel folds to its toggle, stays folded after a reload, and opens again.
+  const panelWidth = () => panel.evaluate((aside) => Math.round(aside.getBoundingClientRect().width))
+  await page.getByRole('button', { name: 'Hide chapters' }).click()
+  await expect.poll(panelWidth).toBe(64)
+  await expect(panel.getByRole('link', { name: 'Genesis 2', exact: true })).toBeHidden()
+  await page.reload()
+  await expect.poll(panelWidth).toBe(64)
+  await page.getByRole('button', { name: 'Show chapters' }).click()
+  await expect.poll(panelWidth).toBe(256)
+  await expect(panel.getByRole('link', { name: 'Genesis 2', exact: true })).toBeVisible()
+
   // ← and → turn the chapter.
   await page.keyboard.press('ArrowRight')
   await expect(page.getByRole('heading', { name: 'Genesis 4', level: 1 })).toBeVisible()
