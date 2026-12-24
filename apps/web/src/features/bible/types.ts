@@ -52,6 +52,8 @@ export type TranslationManifest = {
   attribution?: string
   /** The license's own page, linked from the credit line. */
   licenseUrl?: string
+  /** The original work's page (Creative Commons asks for a link to it), linked from the credit line. */
+  sourceUrl?: string
   /** Book names in the translation's language, for translations not in English. */
   bookNames?: Partial<Record<BookId, string>>
   /** Expected shape, to validate a download before marking it complete. */
