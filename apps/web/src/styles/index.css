@@ -8,6 +8,8 @@
  */
 @theme {
   --font-sans: 'DM Sans Variable', system-ui, sans-serif;
+  /* Bible text, when the reader's Font is Serif (the default) */
+  --font-reading: 'Literata Variable', Georgia, serif;
 
   --color-canvas: #faf7f0;
   --color-surface: #f2ede2;

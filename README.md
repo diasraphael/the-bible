@@ -13,7 +13,7 @@ deploy (GitHub Pages), and checking on real phones.
   retry. The file is checked book by book before anything is saved.
 - **Reader:** chapters with paragraphs, indented poetry, headings and psalm
   titles; "Find a passage" book and chapter picker; previous / next across
-  books; switch translation; adjustable text size; paragraphs or verse by verse.
+  books; switch translation; adjustable text size; serif (Literata) or sans font; paragraphs or verse by verse.
 - **Themes:** light (cream) and dark (midnight), or follow the device.
 - **Manage Bibles:** the You tab lists downloaded translations, their size,
   and lets you remove one or download another.

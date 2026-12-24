@@ -2,6 +2,7 @@ import { Page } from '../../components/page'
 import { PageTitle } from '../../components/page-title'
 import { BibleVersions } from '../download/bible-versions'
 import { InstallHint } from '../pwa/install-hint'
+import { FontPicker } from '../reader/font-picker'
 import { LayoutPicker } from '../reader/layout-picker'
 import { ThemePicker } from '../theme/theme-picker'
 
@@ -18,6 +19,7 @@ export function YouPage() {
           <BibleVersions allowDelete />
         </section>
         <section aria-label="Appearance" className="flex flex-col gap-8">
+          <FontPicker />
           <div className="max-w-sm">
             <LayoutPicker />
           </div>

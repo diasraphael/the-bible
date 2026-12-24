@@ -82,7 +82,7 @@ test('download KJV, then read, search and keep notes offline', async ({ page }) 
   await expect(page.getByRole('link', { name: /Continue reading/ })).toContainText('John 3')
 })
 
-test('the reader keeps the text size, layout and theme', async ({ page }) => {
+test('the reader keeps the text size, font, layout and theme', async ({ page }) => {
   await downloadKjv(page)
   await page.goto('./read/kjv/gen/1')
   await page.getByRole('button', { name: 'Text settings' }).click()
@@ -95,6 +95,11 @@ test('the reader keeps the text size, layout and theme', async ({ page }) => {
   await page.locator('label', { hasText: 'Verse by verse' }).click()
   await expect(page.getByRole('radio', { name: 'Verse by verse' })).toBeChecked()
   await expect(paragraphOf(2)).not.toContainText('In the beginning')
+  // Serif (Literata) by default; Sans switches the Bible text to the app's font.
+  const text = page.locator('div.font-reading, div.font-sans').filter({ has: page.locator('sup#v1') })
+  await expect(text).toHaveCSS('font-family', /Literata/)
+  await page.locator('label', { hasText: 'Sans' }).click()
+  await expect(text).toHaveCSS('font-family', /DM Sans/)
   await page.locator('label', { hasText: 'Dark' }).click()
   await expect(page.getByRole('radio', { name: 'Dark' })).toBeChecked()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
@@ -102,6 +107,7 @@ test('the reader keeps the text size, layout and theme', async ({ page }) => {
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   await expect(paragraphOf(2)).not.toContainText('In the beginning')
+  await expect(text).toHaveCSS('font-family', /DM Sans/)
   await page.getByRole('button', { name: 'Text settings' }).click()
   await expect(page.getByText('21 px')).toBeVisible()
 })

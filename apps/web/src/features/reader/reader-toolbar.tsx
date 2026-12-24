@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import type { TranslationRecord } from '../../db/database'
 import { chapterTitle, readerPath, type ChapterRef } from '../bible/navigation'
 import { ThemePicker } from '../theme/theme-picker'
+import { FontPicker } from './font-picker'
 import { LayoutPicker } from './layout-picker'
 import { setTextSize, stepTextSize, textSizes, useTextSize } from './text-size'
 
@@ -156,6 +157,9 @@ function TextPanel({ onBeforeLayoutChange }: { onBeforeLayoutChange?: () => void
           >
             <Plus className="size-5" strokeWidth={2} aria-hidden="true" />
           </button>
+        </div>
+        <div className="mt-5">
+          <FontPicker />
         </div>
         <div className="mt-5">
           <LayoutPicker onBeforeChange={onBeforeLayoutChange} />
