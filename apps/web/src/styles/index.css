@@ -90,3 +90,8 @@
     outline-offset: 2px;
   }
 }
+
+/* Line height of Bible text; the reader overrides it with the Line spacing setting. */
+:root {
+  --reading-leading: 1.75;
+}

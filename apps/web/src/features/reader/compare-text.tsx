@@ -15,7 +15,7 @@ type Props = VerseSelection & {
 export function CompareText({ rows, mainLabel, otherLabel, marks, selected = null, onSelectVerse }: Props) {
   return (
     // Keyboard users select a verse with its number, which is a button; this adds tapping the text.
-    <div className="leading-[1.6]" onClick={verseTapHandler(selected, onSelectVerse)}>
+    <div className="leading-[calc(var(--reading-leading)-0.15)]" onClick={verseTapHandler(selected, onSelectVerse)}>
       {rows.map(({ verse, main, other }) => (
         <div
           key={verse}

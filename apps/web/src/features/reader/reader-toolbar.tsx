@@ -7,6 +7,7 @@ import { ThemePicker } from '../theme/theme-picker'
 import { AlignPicker } from './align-picker'
 import { FontPicker } from './font-picker'
 import { LayoutPicker } from './layout-picker'
+import { SpacingPicker } from './spacing-picker'
 import { setTextSize, stepTextSize, textSizes, useTextSize } from './text-size'
 
 /** Reader top bar: passage button, translation menu and the Aa (text) panel. */
@@ -134,7 +135,7 @@ function TextPanel({ onBeforeLayoutChange }: { onBeforeLayoutChange?: () => void
       >
         Aa
       </button>
-      <div id="text-panel" popover="auto" aria-label="Text settings" className={`${popoverClasses} p-4`}>
+      <div id="text-panel" popover="auto" aria-label="Text settings" className={`${popoverClasses} max-h-[calc(100dvh-5.5rem)] overflow-y-auto overscroll-contain p-4`}>
         <p className="mb-2 text-xs font-semibold tracking-widest text-ink-muted uppercase">Text size</p>
         <div className="flex items-center justify-between gap-2 rounded-lg bg-surface p-1">
           <button
@@ -164,6 +165,9 @@ function TextPanel({ onBeforeLayoutChange }: { onBeforeLayoutChange?: () => void
         </div>
         <div className="mt-5">
           <LayoutPicker onBeforeChange={onBeforeLayoutChange} />
+        </div>
+        <div className="mt-5">
+          <SpacingPicker />
         </div>
         <div className="mt-5">
           <AlignPicker />

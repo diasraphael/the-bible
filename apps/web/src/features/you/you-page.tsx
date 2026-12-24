@@ -5,6 +5,7 @@ import { InstallHint } from '../pwa/install-hint'
 import { AlignPicker } from '../reader/align-picker'
 import { FontPicker } from '../reader/font-picker'
 import { LayoutPicker } from '../reader/layout-picker'
+import { SpacingPicker } from '../reader/spacing-picker'
 import { ThemePicker } from '../theme/theme-picker'
 
 export function YouPage() {
@@ -24,6 +25,7 @@ export function YouPage() {
           <div className="max-w-sm">
             <LayoutPicker />
           </div>
+          <SpacingPicker />
           <AlignPicker />
           <ThemePicker />
         </section>

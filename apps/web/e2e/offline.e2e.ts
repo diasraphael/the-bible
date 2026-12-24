@@ -82,7 +82,7 @@ test('download KJV, then read, search and keep notes offline', async ({ page }) 
   await expect(page.getByRole('link', { name: /Continue reading/ })).toContainText('John 3')
 })
 
-test('the reader keeps the text size, font, layout, alignment and theme', async ({ page }) => {
+test('the reader keeps the text size, font, layout, spacing, alignment and theme', async ({ page }) => {
   await downloadKjv(page)
   await page.goto('./read/kjv/gen/1')
   await page.getByRole('button', { name: 'Text settings' }).click()
@@ -103,6 +103,9 @@ test('the reader keeps the text size, font, layout, alignment and theme', async 
   await expect(text).toHaveCSS('text-align', 'left')
   await page.locator('label', { hasText: 'Justified' }).click()
   await expect(text).toHaveCSS('text-align', 'justify')
+  // Relaxed spacing: 2.05 x 21px.
+  await page.locator('label', { hasText: 'Relaxed' }).click()
+  await expect(text.locator('> div')).toHaveCSS('line-height', /^43\./)
   await page.locator('label', { hasText: 'Dark' }).click()
   await expect(page.getByRole('radio', { name: 'Dark' })).toBeChecked()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
@@ -112,6 +115,7 @@ test('the reader keeps the text size, font, layout, alignment and theme', async 
   await expect(paragraphOf(2)).not.toContainText('In the beginning')
   await expect(text).toHaveCSS('font-family', /DM Sans/)
   await expect(text).toHaveCSS('text-align', 'justify')
+  await expect(text.locator('> div')).toHaveCSS('line-height', /^43\./)
   await page.getByRole('button', { name: 'Text settings' }).click()
   await expect(page.getByText('21 px')).toBeVisible()
 })

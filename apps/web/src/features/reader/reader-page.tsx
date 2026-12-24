@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link, Navigate, useLocation, useParams } from 'react-router'
 import { getChapter, getChapterVerses, listTranslations } from '../../db/bible-store'
 import {
@@ -21,6 +21,7 @@ import { useTextSize } from './text-size'
 import { useVerseLayout } from './verse-layout'
 import { useReadingFontClass } from './reading-font'
 import { textAlignClasses, useTextAlign } from './text-align'
+import { lineHeights, useLineSpacing } from './line-spacing'
 import { VerseActions } from './verse-actions'
 import type { VerseMarks } from './verse-select'
 
@@ -56,6 +57,7 @@ export function ReaderPage() {
   const verseLayout = useVerseLayout()
   const fontClass = useReadingFontClass()
   const textAlign = useTextAlign()
+  const lineSpacing = useLineSpacing()
   const [pickerOpen, setPickerOpen] = useState(false)
 
   const translation = installed?.find((t) => t.id === translationId)
@@ -184,7 +186,7 @@ export function ReaderPage() {
         <h1 id="chapter-title" className="mt-1.5 mb-7 text-[2.375rem] leading-[1.1] font-medium tracking-tight">
           {title}
         </h1>
-        <div ref={textRef} className={`${fontClass} ${textAlignClasses(textAlign)}`} style={{ fontSize: `${textSize}px` }}>
+        <div ref={textRef} className={`${fontClass} ${textAlignClasses(textAlign)}`} style={{ fontSize: `${textSize}px`, '--reading-leading': lineHeights[lineSpacing] } as CSSProperties}>
           {chapter === undefined ? null : chapter === null ? (
             <p className="text-ink-muted">This chapter could not be loaded. Try removing and downloading the translation again from You.</p>
           ) : (
