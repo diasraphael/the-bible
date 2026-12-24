@@ -135,5 +135,23 @@
       "url": "https://ebible.org/Scriptures/enggnv_usfx.zip",
       "date": "2026-12-24"
     }
+  },
+  {
+    "id": "tamirv",
+    "abbreviation": "IRV",
+    "name": "Tamil Indian Revised Version",
+    "language": "ta",
+    "file": "tamirv/tam2017_usfx.xml.gz",
+    "bookNamesFile": "tamirv/BookNames.xml",
+    "allowEmptyVerses": true,
+    "license": "CC BY-SA 4.0",
+    "licenseNote": "Copyright © 2017, 2019 Bridge Connectivity Solutions. Licensed under the Creative Commons Attribution-ShareAlike 4.0 International License (https://creativecommons.org/licenses/by-sa/4.0/). Changes by this app: footnotes, cross references and book introductions are left out; the wording is unchanged. The changed text is shared under the same license. See tamirv/copr.htm.",
+    "attribution": "இண்டியன் ரிவைஸ்டு வெர்ஸன் (IRV) - தமிழ். © 2017, 2019 Bridge Connectivity Solutions, CC BY-SA 4.0, from eBible.org. Footnotes and book introductions left out; wording unchanged.",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": {
+      "name": "eBible.org (tam2017)",
+      "url": "https://ebible.org/Scriptures/tam2017_usfx.zip",
+      "date": "2026-12-24"
+    }
   }
 ]

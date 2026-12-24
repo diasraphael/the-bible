@@ -5,7 +5,7 @@ import { Link, useSearchParams } from 'react-router'
 import { getChapterVerses, listTranslations } from '../../db/bible-store'
 import type { TranslationRecord } from '../../db/database'
 import { getLastReadingProgress } from '../../db/user-store'
-import { chapterTitle, getBook, readerPath, verseTitle } from '../bible/navigation'
+import { bookName, chapterTitle, getBook, readerPath, verseTitle } from '../bible/navigation'
 import { BookList } from '../reader/book-list'
 import { parseReference, type Reference } from './reference'
 import { loadSearchable } from './searchable'
@@ -143,7 +143,7 @@ function Results({
   translation: TranslationRecord
   searchable: PreparedTranslation | null | 'failed'
 }) {
-  const parsed = parseReference(query)
+  const parsed = parseReference(query, translation.bookNames)
   const [limit, setLimit] = useState(pageSize)
   const failed = searchable === 'failed'
   const prepared = failed ? null : searchable
@@ -170,7 +170,7 @@ function Results({
           </h2>
           <ol className="mt-1">
             {matches.slice(0, limit).map((verse) => (
-              <ResultRow key={`${verse.bookId}${verse.chapter}:${verse.verse}`} verse={verse} terms={terms} translationId={translation.id} />
+              <ResultRow key={`${verse.bookId}${verse.chapter}:${verse.verse}`} verse={verse} terms={terms} translation={translation} />
             ))}
           </ol>
           {matches.length > limit && (
@@ -188,11 +188,11 @@ function Results({
   )
 }
 
-function ResultRow({ verse, terms, translationId }: { verse: SearchableVerse; terms: string[]; translationId: string }) {
+function ResultRow({ verse, terms, translation }: { verse: SearchableVerse; terms: string[]; translation: TranslationRecord }) {
   return (
     <li className="border-b border-line">
-      <Link to={`${readerPath(translationId, verse)}#v${verse.verse}`} className="block py-3 hover:bg-surface">
-        <span className="block text-sm font-semibold text-accent">{verseTitle(verse)}</span>
+      <Link to={`${readerPath(translation.id, verse)}#v${verse.verse}`} lang={translation.language} className="block py-3 hover:bg-surface">
+        <span className="block text-sm font-semibold text-accent">{verseTitle(verse, translation.bookNames)}</span>
         <span className="mt-0.5 block leading-relaxed">
           {highlightParts(verse.text, terms).map((part, index) =>
             part.match ? (
@@ -221,21 +221,21 @@ function ReferenceCard({ reference, translation }: { reference: Reference; trans
   if (reference.kind === 'verse' && verses && reference.verse > verses.length) {
     return (
       <Notice>
-        {chapterTitle(ref)} has {verses.length} verses.
+        {chapterTitle(ref, translation.bookNames)} has {verses.length} verses.
       </Notice>
     )
   }
   const verseText = reference.kind === 'verse' ? verses?.[reference.verse - 1]?.text : undefined
   const title =
     reference.kind === 'book'
-      ? getBook(reference.bookId).name
+      ? bookName(reference.bookId, translation.bookNames)
       : reference.kind === 'chapter'
-        ? chapterTitle(ref)
-        : verseTitle({ ...ref, verse: reference.verse })
+        ? chapterTitle(ref, translation.bookNames)
+        : verseTitle({ ...ref, verse: reference.verse }, translation.bookNames)
   const to = `${readerPath(translation.id, ref)}${reference.kind === 'verse' ? `#v${reference.verse}` : ''}`
 
   return (
-    <Link to={to} className="group block rounded-[1.375rem] bg-accent p-5 text-on-accent">
+    <Link to={to} lang={translation.language} className="group block rounded-[1.375rem] bg-accent p-5 text-on-accent">
       <span className="flex items-center justify-between gap-3">
         <span className="text-2xl font-medium">{title}</span>
         <ArrowRight className="size-6 flex-none transition-transform group-hover:translate-x-0.5" strokeWidth={2} aria-hidden="true" />

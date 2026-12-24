@@ -48,7 +48,8 @@ function ContinueReading() {
 
   const { progress, translation, first } = data
   const label = progress ? 'Continue reading' : 'Start reading'
-  const title = progress ? chapterTitle(progress) : 'Genesis 1'
+  const title = progress ? chapterTitle(progress, translation?.bookNames) : chapterTitle({ bookId: 'GEN', chapter: 1 }, first?.bookNames)
+  const titleLanguage = (progress ? translation : first)?.language
   const detail = progress
     ? `${translation!.name} · Verse ${progress.verse}`
     : `${first?.name ?? 'Your Bible'} · In the beginning`
@@ -59,7 +60,9 @@ function ContinueReading() {
   return (
     <Link to={to} className="group block rounded-[1.375rem] bg-accent p-5.5 text-on-accent">
       <p className="text-xs font-semibold tracking-widest uppercase opacity-80">{label}</p>
-      <p className="mt-2.5 text-[2.375rem] leading-[1.1] font-medium">{title}</p>
+      <p lang={titleLanguage} className="mt-2.5 text-[2.375rem] leading-[1.1] font-medium">
+        {title}
+      </p>
       <p className="mt-1.5 text-sm opacity-90">{detail}</p>
       <span className="mt-4.5 inline-flex h-11 items-center gap-2 rounded-full bg-canvas px-4.5 text-sm font-semibold text-accent group-hover:bg-surface">
         {progress ? 'Resume' : 'Start'}
@@ -81,10 +84,10 @@ function VerseOfTheDay({ date }: { date: Date }) {
 
   if (!data?.translation || !data.text) return null
   const { translation, text, bookmarked } = data
-  const reference = verseTitle(ref)
+  const reference = verseTitle(ref, translation.bookNames)
 
   async function share() {
-    const result = await shareText(verseMessage(text, ref, translation.abbreviation))
+    const result = await shareText(verseMessage(text, ref, translation))
     if (result === 'copied') {
       setShareNote('Copied')
       setTimeout(() => setShareNote(null), 2000)
@@ -98,7 +101,7 @@ function VerseOfTheDay({ date }: { date: Date }) {
       <h2 id="votd-label" className="text-xs font-semibold tracking-widest text-label uppercase">
         Verse of the day
       </h2>
-      <blockquote className={`mt-3 text-xl leading-normal ${fontClass}`}>
+      <blockquote lang={translation.language} className={`mt-3 text-xl leading-normal ${fontClass}`}>
         <Link to={`${readerPath(translation.id, ref)}#v${ref.verse}`} className="hover:text-accent">
           {text}
         </Link>

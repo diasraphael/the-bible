@@ -45,6 +45,15 @@ export type TranslationManifest = {
   /** Uncompressed size, to show download progress while the response streams in. */
   bytes: number
   verseCount: number
+  /**
+   * Credit line shown under each chapter, for translations whose license asks for one
+   * (Creative Commons). Public-domain translations leave it out.
+   */
+  attribution?: string
+  /** The license's own page, linked from the credit line. */
+  licenseUrl?: string
+  /** Book names in the translation's language, for translations not in English. */
+  bookNames?: Partial<Record<BookId, string>>
   /** Expected shape, to validate a download before marking it complete. */
   books: { id: BookId; chapters: number; verses: number }[]
 }

@@ -10,9 +10,12 @@ type Prepared = SearchableVerse & { words: string[] }
 
 export type PreparedTranslation = readonly Prepared[]
 
-/** Lower-case words, with apostrophes kept inside words ("LORD's" → "lord's"). */
+/**
+ * Lower-case words, with apostrophes kept inside words ("LORD's" → "lord's"). Marks (\p{M}) are
+ * part of words: Tamil and other Indic scripts write vowel signs as combining marks.
+ */
 export function wordsOf(text: string): string[] {
-  return text.toLowerCase().match(/[\p{L}\p{N}]+(?:['’][\p{L}]+)*/gu) ?? []
+  return text.toLowerCase().match(/[\p{L}\p{M}\p{N}]+(?:['’][\p{L}\p{M}]+)*/gu) ?? []
 }
 
 /** Split once per translation, so each search only compares words. Verses stay in Bible order. */
@@ -43,7 +46,7 @@ export function highlightParts(text: string, terms: readonly string[]): { text: 
   if (terms.length === 0) return [{ text, match: false }]
   const parts: { text: string; match: boolean }[] = []
   let last = 0
-  for (const found of text.matchAll(/[\p{L}\p{N}]+(?:['’][\p{L}]+)*/gu)) {
+  for (const found of text.matchAll(/[\p{L}\p{M}\p{N}]+(?:['’][\p{L}\p{M}]+)*/gu)) {
     const word = found[0].toLowerCase()
     if (!terms.some((term) => word.startsWith(term))) continue
     if (found.index > last) parts.push({ text: text.slice(last, found.index), match: false })

@@ -42,12 +42,21 @@ export function previousChapter({ bookId, chapter }: ChapterRef): ChapterRef | n
   return previous ? { bookId: previous.id, chapter: previous.chapters } : null
 }
 
-/** "Genesis 1", but "Psalm 23" for a single psalm. */
-export function chapterTitle({ bookId, chapter }: ChapterRef): string {
-  return `${bookId === 'PSA' ? 'Psalm' : getBook(bookId).name} ${chapter}`
+/** A translation's own book names (Tamil and other non-English translations). */
+export type BookNames = Partial<Record<BookId, string>>
+
+/** The book's name in a translation's language, or in English. */
+export function bookName(bookId: BookId, names?: BookNames): string {
+  return names?.[bookId] ?? getBook(bookId).name
+}
+
+/** "Genesis 1", but "Psalm 23" for a single psalm. With `names`, in the translation's language. */
+export function chapterTitle({ bookId, chapter }: ChapterRef, names?: BookNames): string {
+  const own = names?.[bookId]
+  return `${own ?? (bookId === 'PSA' ? 'Psalm' : getBook(bookId).name)} ${chapter}`
 }
 
 /** "John 3:16", "Psalm 23:4". */
-export function verseTitle(ref: ChapterRef & { verse: number }): string {
-  return `${chapterTitle(ref)}:${ref.verse}`
+export function verseTitle(ref: ChapterRef & { verse: number }, names?: BookNames): string {
+  return `${chapterTitle(ref, names)}:${ref.verse}`
 }

@@ -49,3 +49,11 @@ describe('helpers', () => {
     ])
   })
 })
+
+describe('Tamil words', () => {
+  it('keeps vowel signs inside words, so Tamil words are found whole', () => {
+    expect(wordsOf('தேவன் உலகத்தில் அன்புகூர்ந்தார்')).toEqual(['தேவன்', 'உலகத்தில்', 'அன்புகூர்ந்தார்'])
+    const verses = prepare([{ bookId: 'JHN', chapter: 3, verse: 16, text: 'தேவன் உலகத்தில் அன்புகூர்ந்தார்' }])
+    expect(searchVerses(verses, 'அன்பு')).toHaveLength(1)
+  })
+})

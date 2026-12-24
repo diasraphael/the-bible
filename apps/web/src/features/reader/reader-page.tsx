@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link, Navigate, useLocation, useParams } from 'react-router'
 import { getChapter, getChapterVerses, listTranslations } from '../../db/bible-store'
+import type { TranslationRecord } from '../../db/database'
 import {
   getChapterBookmarks,
   getChapterHighlights,
@@ -9,7 +10,7 @@ import {
   getLastReadingProgress,
   saveReadingProgress,
 } from '../../db/user-store'
-import { chapterTitle, getBook, parseChapterRef, readerPath, type ChapterRef } from '../bible/navigation'
+import { bookName, chapterTitle, parseChapterRef, readerPath, type ChapterRef } from '../bible/navigation'
 import { BookPicker } from './book-picker'
 import { ChapterPager } from './chapter-pager'
 import { ChapterText } from './chapter-text'
@@ -79,7 +80,7 @@ export function ReaderPage() {
   }, [translationId, partnerId, bookId, chapterNumber])
   const compareKey = partnerId ? `${translationId}/${partnerId}/${bookId}/${chapterNumber}` : null
   const compareRowsReady = compareKey && rows?.key === compareKey ? rows.rows : null
-  const title = ref ? chapterTitle(ref) : null
+  const title = ref ? chapterTitle(ref, translation?.bookNames) : null
 
   const { hash } = useLocation()
   const targetVerse = Number(/^#v(\d+)$/.exec(hash)?.[1]) || null
@@ -166,7 +167,6 @@ export function ReaderPage() {
     )
   }
 
-  const book = getBook(ref.bookId)
   // About 62 characters a line at any text size (both fonts average ~0.53em a character),
   // plus the translation labels in compare mode, plus the article's side padding (md:px-10).
   const measure = (partner ? 36 : 33) * textSize
@@ -186,11 +186,13 @@ export function ReaderPage() {
         className={`mx-auto w-full px-7 pt-10 md:px-10 md:pt-12 ${selectedVerse ? 'pb-[24rem] lg:pb-12' : 'pb-12'}`}
         aria-labelledby="chapter-title"
       >
-        <p className="text-[0.8125rem] font-semibold tracking-widest text-label uppercase">{book.name}</p>
-        <h1 id="chapter-title" className="mt-1.5 mb-7 text-[2.375rem] leading-[1.1] font-medium tracking-tight">
+        <p lang={translation.language} className="text-[0.8125rem] font-semibold tracking-widest text-label uppercase">
+          {bookName(ref.bookId, translation.bookNames)}
+        </p>
+        <h1 id="chapter-title" lang={translation.language} className="mt-1.5 mb-7 text-[2.375rem] leading-[1.1] font-medium tracking-tight">
           {title}
         </h1>
-        <div ref={textRef} className={`text-reading ${fontClass} ${textAlignClasses(textAlign)} ${redLetterClass(redLetter)}`} style={{ fontSize: `${textSize}px`, '--reading-leading': lineHeights[lineSpacing] } as CSSProperties}>
+        <div ref={textRef} lang={translation.language} className={`text-reading ${fontClass} ${textAlignClasses(textAlign)} ${redLetterClass(redLetter)}`} style={{ fontSize: `${textSize}px`, '--reading-leading': lineHeights[lineSpacing] } as CSSProperties}>
           {chapter === undefined ? null : chapter === null ? (
             <p className="text-ink-muted">This chapter could not be loaded. Try removing and downloading the translation again from You.</p>
           ) : (
@@ -214,6 +216,7 @@ export function ReaderPage() {
             )
           )}
         </div>
+        {chapter && <Credits translations={partner ? [translation, partner] : [translation]} />}
         <ChapterPager current={ref} translationId={translationId} onOpenPicker={() => setPickerOpen(true)} />
       </article>
       {selectedVerse && (
@@ -229,6 +232,29 @@ function Problem({ title, children }: { title: string; children: ReactNode }) {
     <div className="mx-auto max-w-xl p-6 md:p-8">
       <h1 className="text-2xl font-semibold">{title}</h1>
       <p className="mt-3 text-ink-muted [&_a]:font-semibold [&_a]:text-accent [&_a]:underline">{children}</p>
+    </div>
+  )
+}
+
+/** The credit line a translation's license asks for (Creative Commons), under the chapter. */
+function Credits({ translations }: { translations: TranslationRecord[] }) {
+  const credited = translations.filter((t) => t.attribution)
+  if (credited.length === 0) return null
+  return (
+    <div className="mt-10 flex flex-col gap-2 text-xs leading-relaxed text-ink-muted">
+      {credited.map((t) => (
+        <p key={t.id} lang={t.language}>
+          {t.attribution}
+          {t.licenseUrl && (
+            <>
+              {' '}
+              <a href={t.licenseUrl} target="_blank" rel="noreferrer" className="underline hover:text-accent" lang="en">
+                License
+              </a>
+            </>
+          )}
+        </p>
+      ))}
     </div>
   )
 }

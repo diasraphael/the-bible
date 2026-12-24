@@ -83,8 +83,24 @@ describe('parseUsfx', () => {
     expect(result.problems[0]).toMatch(/outside a verse/)
   })
 
-  it('does not support verse ranges', () => {
-    expect(() => parseUsfx(wrap('<c id="1" /><p style="p"><v id="1-2" />Text<ve /></p>'))).toThrow(/range/)
+  it('keeps a combined verse under its first number, the rest following as empty verses', () => {
+    const result = parseUsfx(wrap('<c id="1" /><p style="p"><v id="1-2" />Both.<ve /><v id="3" />Three.<ve /></p>'))
+    expect(result.books.get('PSA')![0]!.blocks[0]!.c).toEqual([{ v: 1 }, 'Both.', { v: 2 }, { v: 3 }, 'Three.'])
+  })
+
+  it('refuses verse ids it does not understand', () => {
+    expect(() => parseUsfx(wrap('<c id="1" /><p style="p"><v id="1a" />Text<ve /></p>'))).toThrow(/unusual verse id/)
+  })
+
+  it('makes a line that is only a keyword a speaker label (Song of Songs, Tamil IRV)', () => {
+    const result = parseUsfx(wrap('<c id="1" /><p style="p"><v id="1" />One.<ve /></p><p style="p"><k>Bride</k></p><p style="p"><v id="2" />Two.<ve /></p>'))
+    expect(result.books.get('PSA')![0]!.blocks.map((block) => block.k)).toEqual(['p', 'sp', 'p'])
+  })
+
+  it('ends a speaker label where a verse starts on the same line', () => {
+    const result = parseUsfx(wrap('<c id="1" /><p style="p"><v id="1" />One.<ve /></p><p style="p"><k>Bride</k><v id="2" />Two.<ve /></p>'))
+    const blocks = result.books.get('PSA')![0]!.blocks
+    expect(blocks.map((block) => [block.k, block.c])).toEqual([['p', [{ v: 1 }, 'One.']], ['sp', ['Bride']], ['p', [{ v: 2 }, 'Two.']]])
   })
 
   const blocksOf = (body: string) => {
