@@ -86,4 +86,35 @@ describe('parseUsfx', () => {
   it('does not support verse ranges', () => {
     expect(() => parseUsfx(wrap('<c id="1" /><p style="p"><v id="1-2" />Text<ve /></p>'))).toThrow(/range/)
   })
+
+  const blocksOf = (body: string) => {
+    const result = parseUsfx(wrap(`<c id="1" />${body}`))
+    expect(result.problems).toEqual([])
+    return result.books.get('PSA')![0]!.blocks
+  }
+
+  it('keeps a skipped verse number as an empty verse (BSB leaves out Matthew 17:21)', () => {
+    const blocks = blocksOf('<p style="m"><v id="1" />One.<ve /><v id="3" />Three.<ve /></p>')
+    expect(blocks[0]!.c).toEqual([{ v: 1 }, 'One.', { v: 2 }, { v: 3 }, 'Three.'])
+  })
+
+  it('turns a title-style block that starts a verse into a paragraph (BSB Zechariah 12:1)', () => {
+    expect(blocksOf('<d style="d"><v id="1" />The burden of the word.<ve /></d>')[0]!.k).toBe('p')
+  })
+
+  it('reads blocks without a style as paragraphs and first-level poetry (Darby)', () => {
+    const blocks = blocksOf('<p><v id="1" />Prose.<ve /></p><q><v id="2" />Poetry.<ve /></q>')
+    expect(blocks.map((block) => block.k)).toEqual(['p', 'q1'])
+  })
+
+  it('keeps acrostic letters as superscriptions and drops parallel-passage references', () => {
+    const blocks = blocksOf('<p style="qa">Aleph</p><p style="r">(Mark 1:1-8)</p><p style="qc">א ALEPH.</p><q style="q1"><v id="1" />Blessed.<ve /></q>')
+    expect(blocks.map((block) => block.k)).toEqual(['d', 'd', 'q1'])
+    expect(JSON.stringify(blocks)).not.toMatch(/Mark 1/)
+  })
+
+  it('reads it as italic and keeps the text of bold and small caps', () => {
+    const blocks = blocksOf('<p style="p"><v id="1" /><bd>Holy</bd> <sc>Lord</sc>, <it>selah</it>.<ve /></p>')
+    expect(blocks[0]!.c).toEqual([{ v: 1 }, 'Holy Lord, ', { t: 'selah', i: 1 }, '.'])
+  })
 })

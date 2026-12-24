@@ -9,7 +9,7 @@ deploy (GitHub Pages), and checking on real phones.
 
 ## Features so far
 
-- **First-run download:** choose KJV or WEB, see a progress bar in MB, cancel or
+- **First-run download:** choose one of nine public-domain Bibles, see a progress bar in MB, cancel or
   retry. The file is checked book by book before anything is saved.
 - **Reader:** chapters with paragraphs, indented poetry, headings and psalm
   titles; "Find a passage" book and chapter picker; previous / next across
@@ -24,7 +24,7 @@ deploy (GitHub Pages), and checking on real phones.
 - **Verse actions:** tap a verse to highlight it (four colors), copy or
   share it with its reference, save it, or write a note. Bottom sheet on
   phones, side panel on desktop.
-- **Compare translations:** with KJV and WEB both downloaded, show each verse
+- **Compare translations:** with two translations downloaded, show each verse
   in both, one under the other.
 - **Saved:** bookmarks, highlights and notes in one place, each opening its
   verse.
@@ -50,8 +50,21 @@ deploy (GitHub Pages), and checking on real phones.
 | **GitHub Actions** | Lint, build, unit and e2e tests on every pull request |
 | **oxlint** | Linting |
 
-Translations: **KJV** and **WEB** (World English Bible Classic, the "Yahweh"
-edition), both public domain.
+Translations, all public domain worldwide (each source's copyright page is in `data/sources/<id>/copr.htm`):
+
+| | Translation | Notes |
+|---|---|---|
+| **KJV** | King James Version (1769) | In the UK the Crown holds printing patents |
+| **WEB** | World English Bible Classic | Modern English, the "Yahweh" edition |
+| **BSB** | Berean Standard Bible | Modern English; dedicated to the public domain in 2023 |
+| **ASV** | American Standard Version (1901) | |
+| **RV** | Revised Version (1885/1895) | Apocrypha not included |
+| **YLT** | Young's Literal Translation (1898) | Word-for-word |
+| **DBY** | Darby Translation (1890) | |
+| **WBS** | Webster Bible (1833) | KJV in American English |
+| **GNV** | Geneva Bible (1599) | Original spelling |
+
+Bible in Basic English is left out: it is public domain only in the United States.
 
 ## Run it
 
