@@ -122,7 +122,7 @@ test('the reader keeps the text size, font, layout, spacing, alignment, red lett
   await expect(page.getByText('21 px')).toBeVisible()
   // Genesis 1 has no words of Jesus; John 3:3 does, in red (dark theme).
   await page.goto('./read/kjv/jhn/3')
-  await expect(page.locator('[data-wj]').first()).toHaveCSS('color', 'rgb(255, 155, 148)')
+  await expect(page.locator('[data-wj]').first()).toHaveCSS('color', 'rgb(232, 160, 168)')
 })
 
 test('compare is offered once a second translation is downloaded', async ({ page }) => {

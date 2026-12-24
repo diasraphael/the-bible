@@ -21,8 +21,8 @@
   --color-accent-tint: #ebddc9;
   --color-on-accent: #fff;
   --color-label: #8a5a0b;
-  /* Words of Jesus, when shown in red: at least 4.6:1 on the canvas and every highlight */
-  --color-wj: #b3202c;
+  /* Words of Jesus, when shown in red: the brand maroon (6.4:1 or more on the canvas and every highlight) */
+  --color-wj: var(--color-accent);
   /* Raised panels such as the verse actions sheet */
   --color-sheet: #fff;
 
@@ -68,7 +68,8 @@
     --color-accent-tint: #2b3248;
     --color-on-accent: #2a1d05;
     --color-label: #f0c27a;
-    --color-wj: #ff9b94;
+    /* A light tint of the brand maroon (the dark accent is gold): 4.6:1 or more on every highlight */
+    --color-wj: #e8a0a8;
     --color-sheet: #1f2838;
 
     /* Darker, muted highlights, so light text stays readable on them */
