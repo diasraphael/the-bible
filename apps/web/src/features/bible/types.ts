@@ -44,6 +44,8 @@ export type TranslationManifest = {
   file: string
   /** Uncompressed size, to show download progress while the response streams in. */
   bytes: number
+  /** One line about the translation, shown in the list of Bibles. */
+  description?: string
   /** Fingerprint of this translation's file: it changes only when its text changes. */
   textHash: string
   verseCount: number
