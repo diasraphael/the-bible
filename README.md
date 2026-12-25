@@ -15,13 +15,17 @@ https://diasraphael.github.io/the-bible/. Left for v1: checking on real phones.
 - **Reader:** chapters with paragraphs, indented poetry, headings and psalm
   titles; "Find a passage" book and chapter picker; previous / next across
   books; switch translation; adjustable text size; serif (Literata) or sans font; paragraphs or verse by verse; compact, normal or relaxed line spacing; left or justified (hyphenated); optional lines between verses; words of Jesus in the brand color. On phones the reader bar slides away while reading down.
+- **Big screens:** the text grows with the screen (21 px from 1280 px wide, 23 px from 1600 px) unless
+  you chose a size; arrows in the margins and the ← / → keys turn the chapter; a chapter list beside the
+  text folds to its toggle; the sidebar folds to icons. Both folds animate and are remembered.
 - **Themes:** light (cream) and dark (midnight), or follow the device.
 - **Manage Bibles:** the You tab lists downloaded translations, their size,
   and lets you remove one or download another. Credit lines and book names stay up to date by
   themselves; when a Bible's text is corrected, You and Today offer an Update.
 - **Tamil:** Tamil book names everywhere, Tamil word and reference search (`யோவான் 3:16`).
 - **Today:** Continue reading (back to the exact verse) and a verse of the
-  day you can bookmark or share.
+  day you can bookmark or share; an update notice when a downloaded Bible's text is corrected. On wide
+  screens two columns, with your recently saved verses.
 - **Search:** references (`John 3:16`, `jn 3`, `Genesis`) jump to the
   passage; words (`love God`) list matching verses, offline.
 - **Verse actions:** tap a verse to highlight it (four colors), copy or
@@ -31,7 +35,7 @@ https://diasraphael.github.io/the-bible/. Left for v1: checking on real phones.
   under the selected verse, strongest first, with their text in the Bible being read; each opens in
   the reader. In the side panel on desktop, behind a "Cross references" row on phones.
 - **Compare translations:** with two translations downloaded, show each verse
-  in both, one under the other.
+  in both, one under the other on phones and side by side on wide screens.
 - **Saved:** bookmarks, highlights and notes in one place, each opening its
   verse.
 - **Remembers your place:** Read reopens the last chapter and verse you read.
@@ -46,13 +50,19 @@ https://diasraphael.github.io/the-bible/. Left for v1: checking on real phones.
 | **Vite + React 19 + TypeScript** | The web app (`apps/web`) |
 | **Tailwind CSS v4** | Styling. Design tokens live in `@theme` (`src/styles/index.css`); dark mode overrides the same variables |
 | **React Router** | Pages and reader URLs such as `/read/kjv/jhn/3` |
-| **Dexie (IndexedDB)** | The on-device database: Bible text, reading position, highlights, bookmarks, notes (`src/db/`). User records are sync-ready (UUID, `updatedAt`, soft delete) |
+| **Dexie (IndexedDB)** | The on-device database: Bible text, cross references, reading position, highlights, bookmarks, notes (`src/db/`). User records are sync-ready (UUID, `updatedAt`, soft delete). Schema changes are new `db.version(n)` steps (version 2 added `crossReferences`), so existing data is kept |
 | **dexie-react-hooks** | `useLiveQuery`: screens update by themselves when the database changes |
-| **USFX → JSON pipeline** | `npm run build:bibles` converts the public-domain eBible.org sources in `data/sources/` into one JSON file per translation plus a manifest, and fails the build on missing books, chapters or verses (`apps/web/scripts/`) |
+| **USFX → JSON pipeline** | `npm run build:bibles` converts the eBible.org sources in `data/sources/` (gzipped USFX, read with `sax` and `node:zlib`) into one JSON file per translation plus a manifest, and fails the build on missing books, chapters or verses (`apps/web/scripts/`). It rebuilds only when a source or script changed |
+| **Cross-reference pipeline** | The same build turns OpenBible.info's tab-separated file (`data/sources/cross-references/`) into `cross-references.json`: every reference checked against KJV's verse counts, sorted by readers' votes, each verse stored as one number (book × 1,000,000 + chapter × 1,000 + verse) to keep the file small |
+| **Manifest + `textHash`** | `manifest.json` lists each download with its size, licence and credit, and a SHA-256 `textHash` of its file. At start the app refreshes credit lines and book names from it, and offers an Update when a downloaded file's hash changed |
 | **Streamed download** | `fetch` + `ReadableStream` for byte-level progress; the whole translation is validated, then stored in one transaction, so an interrupted download leaves nothing behind |
+| **localStorage** | Small UI choices that are not user data: theme, text size, reading settings, folded sidebar and chapter panel (`src/lib/stored-choice.ts`) |
+| **CSS transitions** | The sidebar and chapter panel fold by animating `grid-template-columns` and width; turned off for people who ask for reduced motion |
+| **lucide-react** | Icons |
+| **Fontsource** | Literata and DM Sans, bundled so they work offline |
 | **vite-plugin-pwa (Workbox)** | Service worker that precaches the app shell (not the Bible files) and the web app manifest; icons generated from one SVG with `@vite-pwa/assets-generator` |
 | **Vitest + fake-indexeddb** | Unit tests, including the database in Node |
-| **Playwright + axe-core** | End-to-end tests against the built app and its service worker: download, go offline, read, search, highlight, note, reload; plus WCAG 2.2 AA scans of every screen in both themes |
+| **Playwright + axe-core** | End-to-end tests against the built app and its service worker, at phone (390 px) and desktop (1280 px) sizes: download, go offline, read, search, highlight, note, cross references, reload, folding panels; plus WCAG 2.2 AA scans of every screen in both themes |
 | **GitHub Actions** | Lint, build, unit and e2e tests on every pull request |
 | **oxlint** | Linting |
 
@@ -82,6 +92,12 @@ Other languages:
 A CC BY-SA Bible is free to share but must carry its credit and licence, so the reader shows them under
 every chapter. Footnotes and book introductions are left out; the wording is unchanged. Book names come from
 the translation's `BookNames.xml`, and search accepts them ("யோவான் 3:16", "1 கொரி 13").
+
+Study data:
+
+| | Source | Licence |
+|---|---|---|
+| **Cross references** | [OpenBible.info](https://www.openbible.info/labs/cross-references/), mostly the Treasury of Scripture Knowledge, ranked by readers' votes | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The credit and links are shown under every list |
 
 ## Run it
 
