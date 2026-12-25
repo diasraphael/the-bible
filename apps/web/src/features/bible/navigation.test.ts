@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { books } from './books.ts'
-import { chapterTitle, nextChapter, parseChapterRef, previousChapter, readerPath, verseTitle, type ChapterRef } from './navigation.ts'
+import { chapterTitle, nextChapter, parseChapterRef, passageTitle, previousChapter, readerPath, verseTitle, type ChapterRef } from './navigation.ts'
 
 describe('chapter navigation', () => {
   it('moves within a book and across book boundaries', () => {
@@ -50,6 +50,15 @@ describe('verseTitle', () => {
     expect(verseTitle({ bookId: 'PSA', chapter: 1, verse: 1, through: 2 })).toBe('Psalm 1:1–2')
     expect(verseTitle({ bookId: 'PSA', chapter: 1, verse: 2, through: 2 })).toBe('Psalm 1:2')
     expect(verseTitle({ bookId: 'JHN', chapter: 3, verse: 16 }, { JHN: 'யோவான்' })).toBe('யோவான் 3:16')
+  })
+})
+
+describe('passageTitle', () => {
+  it('names a verse, a passage, one running into the next chapter, and one into the next book', () => {
+    expect(passageTitle({ bookId: 'JHN', chapter: 3, verse: 16 })).toBe('John 3:16')
+    expect(passageTitle({ bookId: 'PRO', chapter: 8, verse: 22 }, { bookId: 'PRO', chapter: 8, verse: 30 })).toBe('Proverbs 8:22–30')
+    expect(passageTitle({ bookId: 'GEN', chapter: 1, verse: 31 }, { bookId: 'GEN', chapter: 2, verse: 3 })).toBe('Genesis 1:31–2:3')
+    expect(passageTitle({ bookId: 'LEV', chapter: 27, verse: 34 }, { bookId: 'NUM', chapter: 1, verse: 1 })).toBe('Leviticus 27:34–Numbers 1:1')
   })
 })
 

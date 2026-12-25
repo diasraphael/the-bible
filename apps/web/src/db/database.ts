@@ -78,6 +78,21 @@ export type NoteRecord = SyncFields & VerseRef & { body: string }
 
 export type SettingRecord = { key: string; value: unknown }
 
+/** One verse's cross references, strongest first, as verse codes (see cross-references/codes.ts). */
+export type CrossReferenceRecord = { code: number; refs: number[] }
+
+/** What is on the device of the cross references download (kept in `settings`). */
+export type CrossReferencesInfo = {
+  textHash: string
+  bytes: number
+  verses: number
+  references: number
+  attribution: string
+  licenseUrl: string
+  sourceUrl: string
+  downloadedAt: Timestamp
+}
+
 export type BibleDatabase = Dexie & {
   translations: EntityTable<TranslationRecord, 'id'>
   chapters: Table<ChapterRecord, [translationId: string, bookId: BookId, chapter: number]>
@@ -87,6 +102,7 @@ export type BibleDatabase = Dexie & {
   bookmarks: EntityTable<BookmarkRecord, 'id'>
   notes: EntityTable<NoteRecord, 'id'>
   settings: EntityTable<SettingRecord, 'key'>
+  crossReferences: EntityTable<CrossReferenceRecord, 'code'>
 }
 
 export const db = new Dexie('the-bible') as BibleDatabase
@@ -101,4 +117,9 @@ db.version(1).stores({
   bookmarks: 'id, &[bookId+chapter+verse], updatedAt',
   notes: 'id, &[bookId+chapter+verse], updatedAt',
   settings: 'key',
+})
+
+// Cross references: a separate download, used with any translation.
+db.version(2).stores({
+  crossReferences: 'code',
 })

@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import { applyManifest, hasNewerText, listTranslations } from '../../db/bible-store.ts'
+import { applyCrossReferencesManifest } from '../../db/cross-references-store.ts'
 import type { TranslationRecord } from '../../db/database.ts'
 import type { Manifest, TranslationManifest } from '../bible/types.ts'
 import { fetchManifest } from './download.ts'
@@ -25,6 +26,7 @@ export async function loadManifest(signal?: AbortSignal): Promise<Manifest> {
   listeners.forEach((listener) => listener())
   // Best effort: a failure here only means the old details stay until the next start.
   await applyManifest(manifest).catch(() => undefined)
+  await applyCrossReferencesManifest(manifest.crossReferences).catch(() => undefined)
   return manifest
 }
 

@@ -1,0 +1,14 @@
+{
+  "file": "cross-references/cross_references.txt.gz",
+  "minVotes": 1,
+  "license": "CC BY 4.0",
+  "licenseNote": "Cross references from OpenBible.info (https://www.openbible.info/labs/cross-references/), licensed under the Creative Commons Attribution 4.0 International License (https://creativecommons.org/licenses/by/4.0/). Mostly from the Treasury of Scripture Knowledge (public domain), ranked by readers' votes. Changes by this app: references with no votes or negative votes are left out, and references to verses outside the KJV versification are dropped (listed by the build). The file's header line states the license: '#www.openbible.info CC-BY 2026-12-21'.",
+  "attribution": "Cross references: OpenBible.info, CC BY 4.0. Mostly from the Treasury of Scripture Knowledge; references readers voted down are left out.",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "sourceUrl": "https://www.openbible.info/labs/cross-references/",
+  "source": {
+    "name": "OpenBible.info",
+    "url": "https://a.openbible.info/data/cross-references.zip",
+    "date": "2026-12-24"
+  }
+}

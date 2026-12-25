@@ -12,9 +12,11 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gunzipSync } from 'node:zlib'
 import { books, type BookId } from '../src/features/bible/books.ts'
-import type { Chapter, Manifest, TranslationFile, TranslationManifest } from '../src/features/bible/types.ts'
+import type { Chapter, CrossReferencesFile, CrossReferencesManifest, Manifest, TranslationFile, TranslationManifest } from '../src/features/bible/types.ts'
+import { encodeReferences, encodeVerse, type VerseRef } from '../src/features/cross-references/codes.ts'
 import { versesOf } from '../src/features/bible/verses.ts'
 import { verseBlocksOf } from '../src/features/reader/verse-parts.ts'
+import { parseCrossReferences, type Row } from './cross-references.ts'
 import { parseUsfx } from './usfx.ts'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
@@ -38,10 +40,22 @@ type SourceConfig = Omit<TranslationManifest, 'file' | 'bytes' | 'textHash' | 'v
 
 const sources: SourceConfig[] = JSON.parse(readFileSync(resolve(sourcesDir, 'translations.json'), 'utf8'))
 
+type CrossReferencesConfig = Omit<CrossReferencesManifest, 'file' | 'bytes' | 'textHash' | 'verses' | 'references'> & {
+  /** Source file under data/sources. */
+  file: string
+  /** Leave out references with fewer votes. */
+  minVotes: number
+  licenseNote: string
+}
+const crossReferencesConfig: CrossReferencesConfig = JSON.parse(readFileSync(resolve(sourcesDir, 'cross-references.json'), 'utf8'))
+
 function hashInputs(): string {
   const hash = createHash('sha256')
   const files = [
     resolve(sourcesDir, 'translations.json'),
+    resolve(sourcesDir, 'cross-references.json'),
+    resolve(sourcesDir, crossReferencesConfig.file),
+    ...['cross-references.ts', '../src/features/cross-references/codes.ts'].map((f) => resolve(scriptsDir, f)),
     ...sources.flatMap((s) => [s.file, ...(s.bookNamesFile ? [s.bookNamesFile] : [])].map((f) => resolve(sourcesDir, f))),
     ...['build-bibles.ts', 'usfx.ts'].map((f) => resolve(scriptsDir, f)),
     resolve(scriptsDir, '../src/features/bible/books.ts'),
@@ -174,7 +188,66 @@ function build() {
     )
   }
 
+  manifest.crossReferences = buildCrossReferences(verseCounts.get('kjv')!)
   writeFileSync(manifestPath, JSON.stringify(manifest))
+}
+
+/**
+ * Cross references, checked against the KJV's chapters and verses (the versification every
+ * translation here follows closely). A reference to a verse the KJV doesn't have is dropped and
+ * reported; more than a few means the source changed shape, and fails the build.
+ */
+function buildCrossReferences(kjvVerses: Map<string, number>): CrossReferencesManifest {
+  const started = Date.now()
+  const { file: sourceFile, minVotes, licenseNote: _licenseNote, ...config } = crossReferencesConfig
+  const text = gunzipSync(readFileSync(resolve(sourcesDir, sourceFile))).toString('utf8')
+  const rows = parseCrossReferences(text, minVotes)
+  const exists = ({ bookId, chapter, verse }: VerseRef) => verse >= 1 && verse <= (kjvVerses.get(`${bookId} ${chapter}`) ?? 0)
+  // A verse one past the end of a KJV chapter is the second half of the KJV's last verse in a
+  // versification that splits it (3 John 1:15 is the end of the KJV's 1:14).
+  const fit = (ref: VerseRef): VerseRef => (ref.verse === (kjvVerses.get(`${ref.bookId} ${ref.chapter}`) ?? -1) + 1 ? { ...ref, verse: ref.verse - 1 } : ref)
+  const dropped: string[] = []
+  const byVerse = new Map<number, Row[]>()
+  for (const source of rows) {
+    const row: Row = {
+      ...source,
+      from: fit(source.from),
+      to: { start: fit(source.to.start), ...(source.to.end ? { end: fit(source.to.end) } : {}) },
+    }
+    const { start, end } = row.to
+    if (!exists(row.from) || !exists(start) || (end && (!exists(end) || encodeVerse(end) <= encodeVerse(start)))) {
+      dropped.push(`${row.from.bookId} ${row.from.chapter}:${row.from.verse} → ${start.bookId} ${start.chapter}:${start.verse}`)
+      continue
+    }
+    const code = encodeVerse(row.from)
+    const list = byVerse.get(code) ?? []
+    list.push(row)
+    byVerse.set(code, list)
+  }
+  if (dropped.length > 50) fail(`cross references: ${dropped.length} refer to verses the KJV doesn't have, first: ${dropped[0]}`)
+
+  const file: CrossReferencesFile = { schema: 1, verses: {} }
+  for (const [code, list] of [...byVerse].sort(([a], [b]) => a - b)) {
+    // Strongest first; equal votes keep the source's order.
+    file.verses[code] = encodeReferences(list.sort((a, b) => b.votes - a.votes).map((row) => row.to))
+  }
+  const json = JSON.stringify(file)
+  const name = 'cross-references.json'
+  writeFileSync(resolve(outDir, name), json)
+  const references = rows.length - dropped.length
+  const entry: CrossReferencesManifest = {
+    ...config,
+    file: name,
+    bytes: Buffer.byteLength(json),
+    textHash: createHash('sha256').update(json).digest('hex').slice(0, 16),
+    verses: byVerse.size,
+    references,
+  }
+  console.log(
+    `✓ Cross references: ${references} for ${byVerse.size} verses, ${(entry.bytes / 1e6).toFixed(1)} MB, ${Date.now() - started} ms`,
+  )
+  if (dropped.length > 0) console.log(`  ${dropped.length} dropped (verse not in the KJV): ${dropped.join('; ')}`)
+  return entry
 }
 
 build()
