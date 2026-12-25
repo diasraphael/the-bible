@@ -27,6 +27,9 @@ https://diasraphael.github.io/the-bible/. Left for v1: checking on real phones.
 - **Verse actions:** tap a verse to highlight it (four colors), copy or
   share it with its reference, save it, or write a note. Bottom sheet on
   phones, side panel on desktop.
+- **Cross references:** a one-time 4 MB download (OpenBible.info, CC BY 4.0) lists related verses
+  under the selected verse, strongest first, with their text in the Bible being read; each opens in
+  the reader. In the side panel on desktop, behind a "Cross references" row on phones.
 - **Compare translations:** with two translations downloaded, show each verse
   in both, one under the other.
 - **Saved:** bookmarks, highlights and notes in one place, each opening its

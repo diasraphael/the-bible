@@ -62,7 +62,8 @@ test('download KJV, then read, search and keep notes offline', async ({ page }) 
 
   // Search, by words and by reference.
   await page.goto('./search?q=love%20God')
-  await expect(page.getByText(/92 verses/)).toBeVisible()
+  // Searching all 31,102 verses can take a few seconds while other tests run alongside.
+  await expect(page.getByText(/92 verses/)).toBeVisible({ timeout: 15_000 })
   await page.goto('./search?q=Ps%2023')
   await expect(page.getByRole('link', { name: /Psalm 23/ }).first()).toBeVisible()
 
@@ -250,4 +251,47 @@ test('on phones the reader bar slides away while reading down, and back on scrol
   await expect.poll(barTop).toBeLessThan(0)
   await page.mouse.wheel(0, -100)
   await expect.poll(barTop).toBe(0)
+})
+
+test('cross references download once, then list under a verse and open in the reader offline', async ({ page }) => {
+  // Two downloads (KJV, then 4 MB of cross references) and an offline reload.
+  test.setTimeout(180_000)
+  await downloadKjv(page)
+  await waitForServiceWorker(page)
+  await page.goto('./read/kjv/jhn/3')
+  await verse16(page).click()
+  const actions = page.getByRole('dialog', { name: 'John 3:16' })
+  // Phones keep them behind a row, so the sheet stays small; desktop lists them in the panel.
+  const phone = (page.viewportSize()?.width ?? 0) < 1024
+  const disclosure = actions.getByRole('button', { name: /^Cross references/ })
+  if (phone) await disclosure.click()
+  await actions.getByRole('button', { name: /^Download cross references/ }).click()
+  await expect(actions.getByRole('link', { name: /Romans 5:8/ })).toBeVisible({ timeout: 60_000 })
+
+  await goOffline(page)
+  await page.goto('./read/kjv/jhn/3')
+  await verse16(page).click()
+  if (phone) {
+    await expect(disclosure).toHaveText(/Cross references \(\d+\)/)
+    await disclosure.click()
+  }
+  // Strongest first, with the verse's text and the credit.
+  const first = actions.getByRole('listitem').first()
+  await expect(first).toContainText('Romans 5:8')
+  await expect(first).toContainText('But God commendeth his love toward us')
+  await expect(actions.getByRole('link', { name: /1 John 4:9–10/ })).toBeVisible()
+  await expect(actions.getByText(/OpenBible\.info, CC BY 4\.0/)).toBeVisible()
+  const shown = await actions.getByRole('listitem').count()
+  await actions.getByRole('button', { name: /^Show all \d+/ }).click()
+  await expect.poll(() => actions.getByRole('listitem').count()).toBeGreaterThan(shown)
+
+  await actions.getByRole('link', { name: /Romans 5:8/ }).click()
+  await expect(page).toHaveURL(/\/read\/kjv\/rom\/5#v8$/)
+  await expect(page.getByRole('heading', { name: 'Romans 5', level: 1 })).toBeVisible()
+
+  // Removed from You, the panel offers the download again.
+  await page.goto('./you')
+  page.once('dialog', (dialog) => void dialog.accept())
+  await page.getByRole('button', { name: 'Remove cross references from this device' }).click()
+  await expect(page.getByRole('button', { name: /^Download cross references/ })).toBeVisible()
 })

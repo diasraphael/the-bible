@@ -1,5 +1,6 @@
 import { storeTranslation } from '../../db/bible-store.ts'
-import type { Manifest, TranslationFile, TranslationManifest } from '../bible/types.ts'
+import { storeCrossReferences } from '../../db/cross-references-store.ts'
+import type { CrossReferencesFile, CrossReferencesManifest, Manifest, TranslationFile, TranslationManifest } from '../bible/types.ts'
 import { validateTranslation } from './validate.ts'
 
 /** Where the generated Bible files are served (apps/web/public/bibles). */
@@ -32,11 +33,33 @@ export async function fetchManifest(signal?: AbortSignal): Promise<Manifest> {
 export async function downloadTranslation(
   entry: TranslationManifest,
   version: string,
-  { signal, onProgress }: { signal?: AbortSignal; onProgress?: (progress: Progress) => void } = {},
+  options: DownloadOptions = {},
 ): Promise<void> {
+  const file = await fetchJson(entry.file, entry.bytes, options)
+  const problems = validateTranslation(file, entry)
+  if (problems.length > 0) throw new DownloadError('invalid', `The downloaded file is incomplete: ${problems[0]}`)
+  options.signal?.throwIfAborted()
+  await storeTranslation(entry, version, file as TranslationFile)
+}
+
+/** The cross references, checked against the manifest, stored like a translation. */
+export async function downloadCrossReferences(entry: CrossReferencesManifest, options: DownloadOptions = {}): Promise<void> {
+  const file = (await fetchJson(entry.file, entry.bytes, options)) as Partial<CrossReferencesFile> | null
+  const verses = file?.schema === 1 && file.verses && typeof file.verses === 'object' ? Object.values(file.verses) : null
+  if (!verses || verses.length !== entry.verses || verses.some((refs) => !Array.isArray(refs))) {
+    throw new DownloadError('invalid', 'The downloaded cross references are incomplete')
+  }
+  options.signal?.throwIfAborted()
+  await storeCrossReferences(entry, file as CrossReferencesFile)
+}
+
+export type DownloadOptions = { signal?: AbortSignal; onProgress?: (progress: Progress) => void }
+
+/** Fetch one generated file as a stream, reporting progress against its known size, and parse it. */
+async function fetchJson(name: string, total: number, { signal, onProgress }: DownloadOptions): Promise<unknown> {
   let response: Response
   try {
-    response = await fetch(`${biblesUrl}${entry.file}`, { signal })
+    response = await fetch(`${biblesUrl}${name}`, { signal })
   } catch (error) {
     if (signal?.aborted) throw error
     throw new DownloadError('network', 'Download failed')
@@ -45,7 +68,6 @@ export async function downloadTranslation(
 
   // `bytes` in the manifest is the uncompressed size, which is what the body stream yields
   // even when the server sends it gzipped.
-  const total = entry.bytes
   const chunks: Uint8Array[] = []
   let received = 0
   const reader = response.body.getReader()
@@ -63,14 +85,9 @@ export async function downloadTranslation(
     throw new DownloadError('network', 'Download interrupted')
   }
 
-  let file: unknown
   try {
-    file = JSON.parse(await new Blob(chunks as BlobPart[]).text())
+    return JSON.parse(await new Blob(chunks as BlobPart[]).text())
   } catch {
     throw new DownloadError('invalid', 'The downloaded file is damaged')
   }
-  const problems = validateTranslation(file, entry)
-  if (problems.length > 0) throw new DownloadError('invalid', `The downloaded file is incomplete: ${problems[0]}`)
-  signal?.throwIfAborted()
-  await storeTranslation(entry, version, file as TranslationFile)
 }

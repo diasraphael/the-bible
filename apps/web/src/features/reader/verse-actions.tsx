@@ -15,6 +15,7 @@ import {
 } from '../../db/user-store'
 import { verseTitle } from '../bible/navigation'
 import { copyText, shareText, verseMessage } from '../bible/share-verse'
+import { CrossReferencesList } from '../cross-references/cross-references-list'
 import { highlightStyles } from './highlight-colors'
 
 /** Matches the `lg` breakpoint, where the actions are a side panel instead of a bottom sheet. */
@@ -184,6 +185,8 @@ export function VerseActions({ translation, verseRef, onClose }: { translation: 
           <NoteEditor key={`${bookId}.${chapter}.${verse}`} verseRef={verseRef} note={data.note} />
         </div>
       )}
+
+      <CrossReferencesList translation={translation} verseRef={verseRef} />
     </section>
   )
 }

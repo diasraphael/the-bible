@@ -61,3 +61,14 @@ export function verseTitle(ref: ChapterRef & { verse: number; through?: number }
   const range = ref.through && ref.through > ref.verse ? `–${ref.through}` : ''
   return `${chapterTitle(ref, names)}:${ref.verse}${range}`
 }
+
+/**
+ * A passage: "John 3:16", "Proverbs 8:22–30", "Genesis 1:31–2:3", or across books
+ * "Leviticus 27:34–Numbers 1:1".
+ */
+export function passageTitle(start: ChapterRef & { verse: number }, end?: ChapterRef & { verse: number }, names?: BookNames): string {
+  if (!end) return verseTitle(start, names)
+  if (end.bookId !== start.bookId) return `${verseTitle(start, names)}–${verseTitle(end, names)}`
+  if (end.chapter !== start.chapter) return `${verseTitle(start, names)}–${end.chapter}:${end.verse}`
+  return verseTitle({ ...start, through: end.verse }, names)
+}

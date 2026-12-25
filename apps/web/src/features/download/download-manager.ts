@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
-import type { TranslationManifest } from '../bible/types.ts'
-import { downloadTranslation, DownloadError } from './download.ts'
+import type { CrossReferencesManifest, TranslationManifest } from '../bible/types.ts'
+import { downloadCrossReferences, downloadTranslation, DownloadError, type DownloadOptions } from './download.ts'
 
 /**
  * Downloads in progress, kept outside React so they carry on while the user moves between
@@ -27,28 +27,40 @@ function update(id: string, state: DownloadState | null) {
 }
 
 /** Start (or retry) a download. Resolves true once the translation is stored. */
-export async function startDownload(entry: TranslationManifest, version: string): Promise<boolean> {
-  if (controllers.has(entry.id)) return false
+export function startDownload(entry: TranslationManifest, version: string): Promise<boolean> {
+  return run(entry.id, entry.bytes, (options) => downloadTranslation(entry, version, options))
+}
+
+/** Download key of the cross references, alongside the translations' ids. */
+export const crossReferencesDownload = 'cross-references'
+
+/** Start (or retry) the cross references download. Resolves true once they are stored. */
+export function startCrossReferencesDownload(entry: CrossReferencesManifest): Promise<boolean> {
+  return run(crossReferencesDownload, entry.bytes, (options) => downloadCrossReferences(entry, options))
+}
+
+async function run(id: string, bytes: number, task: (options: DownloadOptions) => Promise<void>): Promise<boolean> {
+  if (controllers.has(id)) return false
   const controller = new AbortController()
-  controllers.set(entry.id, controller)
-  update(entry.id, { status: 'downloading', received: 0, total: entry.bytes })
+  controllers.set(id, controller)
+  update(id, { status: 'downloading', received: 0, total: bytes })
   try {
-    await downloadTranslation(entry, version, {
+    await task({
       signal: controller.signal,
-      onProgress: ({ received, total }) => update(entry.id, { status: 'downloading', received, total }),
+      onProgress: ({ received, total }) => update(id, { status: 'downloading', received, total }),
     })
-    update(entry.id, null)
+    update(id, null)
     void requestPersistentStorage()
     return true
   } catch (error) {
     if (controller.signal.aborted) {
-      update(entry.id, null)
+      update(id, null)
     } else {
-      update(entry.id, { status: 'failed', message: failureMessage(error) })
+      update(id, { status: 'failed', message: failureMessage(error) })
     }
     return false
   } finally {
-    controllers.delete(entry.id)
+    controllers.delete(id)
   }
 }
 

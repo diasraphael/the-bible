@@ -69,4 +69,28 @@ export type Manifest = {
   /** Hash of the sources and generator; lets the build skip unchanged output. */
   generatedFrom: string
   translations: TranslationManifest[]
+  /** Cross references between verses, a separate download used with any translation. */
+  crossReferences?: CrossReferencesManifest
+}
+
+export type CrossReferencesManifest = {
+  file: string
+  /** Uncompressed size, for download progress. */
+  bytes: number
+  /** Fingerprint of the file: a different one means updated references. */
+  textHash: string
+  /** Verses that have cross references, and references in all. */
+  verses: number
+  references: number
+  license: string
+  attribution: string
+  licenseUrl: string
+  sourceUrl: string
+  source: { name: string; url: string; date: string }
+}
+
+/** The generated cross reference file: each verse's references, by verse code (see codes.ts). */
+export type CrossReferencesFile = {
+  schema: 1
+  verses: Record<string, number[]>
 }

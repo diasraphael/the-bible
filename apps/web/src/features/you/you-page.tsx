@@ -1,5 +1,6 @@
 import { Page } from '../../components/page'
 import { PageTitle } from '../../components/page-title'
+import { CrossReferencesDownload } from '../cross-references/cross-references-download'
 import { BibleVersions } from '../download/bible-versions'
 import { InstallHint } from '../pwa/install-hint'
 import { AlignPicker } from '../reader/align-picker'
@@ -20,6 +21,8 @@ export function YouPage() {
             Bibles
           </h2>
           <BibleVersions allowDelete />
+          <h3 className="mt-8 mb-1 text-xs font-semibold tracking-widest text-ink-muted uppercase">Study</h3>
+          <CrossReferencesDownload />
         </section>
         <section aria-label="Appearance" className="flex flex-col gap-8">
           <FontPicker />

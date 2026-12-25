@@ -79,7 +79,7 @@ Light mode uses the design's **light** (cream) theme, not its white option. Dark
 | Notes                  | Yes        | One note per verse                                |
 | Copy / Share           | Yes        | Clipboard + Web Share API                         |
 | Compare (KJV + WEB)    | Later in v1| Needs a second download, see step 10              |
-| Cross references       | Later      | Needs a licensed/open dataset                     |
+| Cross references       | Yes (after plan) | OpenBible.info, CC BY 4.0, see section 6a   |
 | Plans tab              | No         | "Reading plans" are Not in MVP. Hide or placeholder |
 | Audio (headphones)     | No         | "Audio Bible" is Not in MVP. Hide the icon        |
 | You tab                | Yes (small)| Downloads, storage, theme, text size              |
@@ -235,7 +235,7 @@ Results:
 
 Notes and decisions:
 
-* **Left out on purpose:** footnotes, cross references, Strong's numbers, Apocrypha, book introductions. They can be added later without changing the model for verses.
+* **Left out on purpose:** footnotes, Strong's numbers, Apocrypha, book introductions. They can be added later without changing the model for verses. (Cross references came later as a separate download, see section 6a.)
 * **WEB omitted verses.** Five verses are empty in WEB because it follows the older manuscripts: Luke 17:36, Acts 8:37, 15:34, 24:7, Romans 16:25. The reader should show them as omitted, not as an error.
 * **Versification differs in Romans.** WEB places the closing doxology at the end of chapter 14 (14:24-26) and KJV at the end of chapter 16 (16:25-27). Romans 14 has 23 verses in KJV and 26 in WEB, Romans 16 has 27 and 25. The compare view (step 10) must match verses by chapter and verse and tolerate gaps.
 * **Edition.** WEB is **World English Bible Classic** (eBible.org `eng-web`, the 2020 stable text), which reads "Yahweh is my shepherd" as in the design. The "Updated" edition (`engwebp`, "The LORD is my shepherd") was used at first and replaced.
@@ -457,6 +457,7 @@ Added after the v1 steps above, each in its own pull request:
 * **Credit lines** for CC BY-SA translations under every chapter, with Source and License links
 * **Updates for downloaded Bibles**: the manifest gives each translation a `textHash`. When the app starts online, it brings downloaded Bibles' names, credit lines, links and book names up to date without a new download. A changed text shows "Update available" in You → Bibles and a notice on Today. Bibles downloaded before this change get their own hash only if they came from the same build; otherwise no update is offered for them
 * **Bible list**: a line about each translation, and language chips
+* **Cross references**: from OpenBible.info (CC BY 4.0, mostly the Treasury of Scripture Knowledge, with readers' votes). `data/sources/cross-references/` keeps the source file (gzipped); `build-bibles.ts` checks every reference against KJV's verse counts, drops ones readers voted below 1, sorts each verse's list by votes and writes `cross-references.json` (341,506 references for 29,320 verses; 4.3 MB, about 1.3 MB gzipped). A verse is one number (book × 1,000,000 + chapter × 1,000 + verse); a passage is its first verse followed by its last one negated. It is an optional download in You → Study or from the verse panel, stored in Dexie's `crossReferences` table (database version 2), and works with any translation: the list shows each reference in the Bible being read. The credit line sits under the list. It has its own `textHash`, so a changed file offers an Update
 
 ---
 
@@ -464,7 +465,6 @@ Added after the v1 steps above, each in its own pull request:
 
 In rough order:
 
-1. Cross references (open dataset)
-2. Accounts + FastAPI + PostgreSQL, sync of highlights/bookmarks/notes/position
-3. Expo mobile app reusing the data model, logic and tokens, with SQLite as the local database
-4. Reading plans, audio (currently Not in MVP)
+1. Accounts + FastAPI + PostgreSQL, sync of highlights/bookmarks/notes/position
+2. Expo mobile app reusing the data model, logic and tokens, with SQLite as the local database
+3. Reading plans, audio (currently Not in MVP)
