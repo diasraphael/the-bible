@@ -14,14 +14,16 @@ import type { Block, BlockKind, Chapter, TextRun } from '../src/features/bible/t
 const canon = new Set<string>(books.map((book) => book.id))
 
 /** Elements whose whole content is ignored. */
-const skipTags = new Set(['id', 'ide', 'h', 'toc', 'rem', 'cl', 'f', 'x', 'fig'])
+/** Elements left out with their contents. `bdit` holds only bracketed cross references in the
+ *  Hindi IRV ("(इब्रा. 1:10)"), set inline in bold italic; they are left out like `x`. */
+const skipTags = new Set(['id', 'ide', 'h', 'toc', 'rem', 'cl', 'f', 'x', 'fig', 'bdit'])
 /** Paragraph styles that are metadata, not scripture: book titles and similar, `r` / `mr`, the
  *  parallel-passage references under a heading (cross references, like `x`), and book
  *  introductions (`ip`, `is`, `io`, `iot`, ...), which the reader does not show. */
 const skipStyle = /^(mt|imt|mte|h|toc|r|mr|ip|ipi|ipr|is|io|iot|iq|ib|ili|im|imi|ie)\d?$/
 
 /** Inline elements that keep their text without styling. */
-const transparentTags = new Set(['w', 'nd', 'qs', 'bk', 'wh', 'bd', 'sc'])
+const transparentTags = new Set(['w', 'nd', 'qs', 'bk', 'wh', 'bd', 'sc', 'char', 'table'])
 
 export type ParseResult = {
   books: Map<BookId, Chapter[]>
@@ -46,7 +48,8 @@ function blockKind(tag: string, rawStyle: string): BlockKind | 'skip' {
       // Acrostic letters ("Aleph") in Psalm 119 and Lamentations, as `qa` (BSB) or centered `qc`
       // (ASV): like WEB's, a superscription line. If a verse starts in one, it becomes a paragraph.
       if (style === 'qa' || style === 'qc') return 'd'
-      if (/^(p|m|nb|pi\d?|mi|pc|pr|pm|pmo|pmc|pmr|cls)$/.test(style)) return 'p'
+      // List headers and footers (`lh`, `lf`) and a letter's opening (`po`) read as paragraphs.
+      if (/^(p|m|nb|pi\d?|mi|pc|pr|pm|pmo|pmc|pmr|cls|po|lh|lf)$/.test(style)) return 'p'
       break
     case 'q':
       if (style === 'q1' || style === 'q') return 'q1'
@@ -54,7 +57,12 @@ function blockKind(tag: string, rawStyle: string): BlockKind | 'skip' {
       if (/^q[34]$/.test(style)) return 'q3'
       break
     case 'd':
+    // A psalm's closing note for the music director (`qd`), like a title line.
+    case 'qd':
       return 'd'
+    // A table row (census and name lists in Joshua, Ezra and Nehemiah): one list line.
+    case 'tr':
+      return 'li'
     case 's':
       return 's'
     case 'b':
@@ -63,7 +71,7 @@ function blockKind(tag: string, rawStyle: string): BlockKind | 'skip' {
   throw new Error(`Unknown block <${tag} style="${style}">`)
 }
 
-const blockTags = new Set(['p', 'q', 'd', 's', 'b'])
+const blockTags = new Set(['p', 'q', 'd', 's', 'b', 'qd', 'tr'])
 
 export function parseUsfx(xml: string): ParseResult {
   const result: ParseResult = { books: new Map(), problems: [] }
@@ -176,7 +184,9 @@ export function parseUsfx(xml: string): ParseResult {
       block = { k: kind, c: [] }
       // Embedded poetry (`qm`): some sources (Tamil TCV) close the verse after its first line, but
       // the later lines carry on that verse, so they are not text outside a verse.
-      if (/^qm\d?$/.test(attrs.style ?? '') && lastVerse > 0) inVerse = true
+      // So do a list's opening and closing lines (`lh`, `lf`) and a letter's opening lines (`po`)
+      // in the Telugu CV: in USFM, text belongs to the last verse until the next one starts.
+      if (/^(qm\d?|lf|lh|po)$/.test(attrs.style ?? '') && lastVerse > 0) inVerse = true
       return
     }
 
@@ -214,6 +224,11 @@ export function parseUsfx(xml: string): ParseResult {
         return
       case 'wj':
         wj++
+        return
+      case 'tc':
+      case 'th':
+        // Cells of a row, on one line: "King of Jericho — one".
+        if (block && block.c.some((part) => typeof part === 'string' || 't' in part)) append(' — ')
         return
       case 'k':
         // A line that is only a keyword is a speaker label (Song of Songs in the Tamil IRV:

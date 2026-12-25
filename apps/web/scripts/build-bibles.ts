@@ -34,8 +34,16 @@ type SourceConfig = Omit<TranslationManifest, 'file' | 'bytes' | 'textHash' | 'v
   allowEmptyVerses?: boolean
   /** The source has no paragraph breaks (one block per chapter): give each verse its own paragraph. */
   versePerParagraph?: boolean
-  /** eBible's BookNames.xml, for a translation not in English: its `long` names become `bookNames`. */
+  /** eBible's BookNames.xml, for a translation not in English: its names become `bookNames`. */
   bookNamesFile?: string
+  /** Which BookNames.xml name to show. `long` (the default) is the plain name in the Tamil and
+   *  Malayalam IRV; in other translations it is a heading ("the Gospel written by John"), and
+   *  `short` is the plain name. */
+  bookNameField?: 'short' | 'long'
+  /** Books whose `short` name is cut off in the source ("యెహో" for "యెహోషువ"): use `long`. */
+  bookNamesFromLong?: string[]
+  /** Names the source has only clipped or inside a heading, spelled as the translation does. */
+  bookNameFixes?: Record<string, string>
 }
 
 const sources: SourceConfig[] = JSON.parse(readFileSync(resolve(sourcesDir, 'translations.json'), 'utf8'))
@@ -102,12 +110,21 @@ function validate(
   return { verseTotal, empty }
 }
 
-/** Long book names from an eBible BookNames.xml; every one of the 66 books must have one. */
-function readBookNames(translationId: string, file: string): Partial<Record<BookId, string>> {
-  const xml = readFileSync(resolve(sourcesDir, file), 'utf8')
+/** Book names from an eBible BookNames.xml; every one of the 66 books must have one. */
+function readBookNames(translationId: string, config: SourceConfig & { bookNamesFile: string }): Partial<Record<BookId, string>> {
+  const { bookNamesFile, bookNameField = 'long', bookNamesFromLong = [], bookNameFixes = {} } = config
+  const xml = readFileSync(resolve(sourcesDir, bookNamesFile), 'utf8')
   const names: Partial<Record<BookId, string>> = {}
-  for (const match of xml.matchAll(/<book code="([0-9A-Z]{3})"[^>]*\blong="([^"]+)"/g)) {
-    if (books.some((book) => book.id === match[1])) names[match[1] as BookId] = match[2]!.trim()
+  for (const match of xml.matchAll(/<book code="([0-9A-Z]{3})"[^>]*>/g)) {
+    const code = match[1]!
+    if (!books.some((book) => book.id === code)) continue
+    const field = bookNamesFromLong.includes(code) ? 'long' : bookNameField
+    const name = new RegExp(`\\b${field}="([^"]+)"`).exec(match[0])?.[1]?.trim()
+    if (name) names[code as BookId] = name
+  }
+  for (const [code, name] of Object.entries(bookNameFixes)) {
+    if (!books.some((book) => book.id === code)) fail(`${translationId}: book name fix for unknown book ${code}`)
+    names[code as BookId] = name
   }
   const missing = books.filter((book) => !names[book.id]).map((book) => book.id)
   if (missing.length > 0) fail(`${translationId}: no book name for ${missing.join(', ')}`)
@@ -129,7 +146,8 @@ function build() {
   const manifest: Manifest = { schema: 1, generatedFrom, translations: [] }
   const verseCounts = new Map<string, Map<string, number>>()
 
-  for (const { file: sourceFile, allowEmptyVerses = false, versePerParagraph = false, bookNamesFile, ...config } of sources) {
+  for (const source of sources) {
+    const { file: sourceFile, allowEmptyVerses = false, versePerParagraph = false, bookNamesFile, bookNameField: _field, bookNamesFromLong: _fromLong, bookNameFixes: _fixes, ...config } = source
     const started = Date.now()
     const xml = gunzipSync(readFileSync(resolve(sourcesDir, sourceFile))).toString('utf8')
     const { books: parsed, problems } = parseUsfx(xml)
@@ -155,7 +173,7 @@ function build() {
     const perChapter = new Map<string, number>()
     const entry: TranslationManifest = {
       ...config,
-      ...(bookNamesFile ? { bookNames: readBookNames(config.id, bookNamesFile) } : {}),
+      ...(bookNamesFile ? { bookNames: readBookNames(config.id, { ...source, bookNamesFile }) } : {}),
       file,
       bytes: Buffer.byteLength(json),
       textHash: createHash('sha256').update(json).digest('hex').slice(0, 16),

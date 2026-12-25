@@ -9,7 +9,7 @@ https://diasraphael.github.io/the-bible/. Left for v1: checking on real phones.
 
 ## Features so far
 
-- **First-run download:** choose one of 11 Bibles (nine public-domain English, two Tamil), filtered by
+- **First-run download:** choose one of 18 Bibles (nine public-domain English; Tamil, Hindi, Malayalam and Telugu), filtered by
   language, see a progress bar in MB, cancel or retry. The file is checked book by book before anything
   is saved.
 - **Reader:** chapters with paragraphs, indented poetry, headings and psalm
@@ -22,7 +22,8 @@ https://diasraphael.github.io/the-bible/. Left for v1: checking on real phones.
 - **Manage Bibles:** the You tab lists downloaded translations, their size,
   and lets you remove one or download another. Credit lines and book names stay up to date by
   themselves; when a Bible's text is corrected, You and Today offer an Update.
-- **Tamil:** Tamil book names everywhere, Tamil word and reference search (`யோவான் 3:16`).
+- **Indian languages:** each Bible's own book names everywhere, and word and reference search in its
+  language (`யோவான் 3:16`, `यूहन्ना 3:16`, `1 थिस्स 4`).
 - **Today:** Continue reading (back to the exact verse) and a verse of the
   day you can bookmark or share; an update notice when a downloaded Bible's text is corrected. On wide
   screens two columns, with your recently saved verses.
@@ -88,10 +89,21 @@ Other languages:
 |---|---|---|
 | **IRV** | Tamil Indian Revised Version (2017, 2019) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), © Bridge Connectivity Solutions, from eBible.org |
 | **TCV** | Tamil Contemporary Version (2005, 2020, 2022), modern Tamil | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), © Biblica, Inc., from eBible.org. A changed copy may not use the Biblica® trademark, so the app names it without it |
+| **HIRV** | Hindi Indian Revised Version (2017–2019) | CC BY-SA 4.0, © Bridge Connectivity Solutions, from eBible.org |
+| **HCV** | Hindi Contemporary Version (1978–2019), modern Hindi | CC BY-SA 4.0, © Biblica, Inc., from eBible.org; named without the Biblica® trademark |
+| **MIRV** | Malayalam Indian Revised Version (2017, 2019) | CC BY-SA 4.0, © Bridge Communication Systems, from eBible.org |
+| **MSV** | Sathyavedapusthakam, the 1910 Malayalam Bible in today's spelling | CC BY-SA 4.0, © 2015 The Free Bible Foundation, from eBible.org. The 1910 text is public domain; this modern-spelling edition is CC BY-SA |
+| **MCV** | Malayalam Contemporary Version (1997–2020), modern Malayalam | CC BY-SA 4.0, © Biblica, Inc., from eBible.org; named without the Biblica® trademark |
+| **TEIRV** | Telugu Indian Revised Version (2017, 2019) | CC BY-SA 4.0, © Bridge Connectivity Solutions, from eBible.org |
+| **TECV** | Telugu Contemporary Version (1976–2024), modern Telugu | CC BY-SA 4.0, © Biblica, Inc., from eBible.org; named without the Biblica® trademark |
+
+None of eBible.org's Hindi, Malayalam or Telugu Bibles is public domain; these are the freely licensed
+ones. The Easy-to-Read Version in Hindi and Telugu is left out: it may not be redistributed.
 
 A CC BY-SA Bible is free to share but must carry its credit and licence, so the reader shows them under
-every chapter. Footnotes and book introductions are left out; the wording is unchanged. Book names come from
-the translation's `BookNames.xml`, and search accepts them ("யோவான் 3:16", "1 கொரி 13").
+every chapter. Footnotes, cross references set inside the text and book introductions are left out; the
+wording is unchanged. Book names come from the translation's `BookNames.xml` (the plain name, not headings
+such as "the Gospel written by John"), and search accepts them ("யோவான் 3:16", "1 கொரி 13", "यूहन्ना 3:16").
 
 Study data:
 
