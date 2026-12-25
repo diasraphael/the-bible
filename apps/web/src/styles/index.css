@@ -108,9 +108,12 @@
 }
 
 /*
- * Tamil letters are built from joined parts; letter spacing (the small caps labels) pulls them
- * apart. Outside any layer, so it wins over the tracking utilities.
+ * Tamil, Hindi, Malayalam and Telugu letters are built from joined parts; letter spacing (the small
+ * caps labels) pulls them apart. Outside any layer, so it wins over the tracking utilities.
  */
-:lang(ta) {
+:lang(ta),
+:lang(hi),
+:lang(ml),
+:lang(te) {
   letter-spacing: normal;
 }

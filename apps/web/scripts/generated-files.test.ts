@@ -17,7 +17,8 @@ it.skipIf(!existsSync(resolve(generated, 'manifest.json')))('generated translati
     const data: unknown = JSON.parse(readFileSync(resolve(generated, translation.file), 'utf8'))
     expect(validateTranslation(data, translation)).toEqual([])
   }
-})
+  // Reads every Bible file (18, about 170 MB of JSON): longer than the default 5 seconds when other tests run alongside.
+}, 30_000)
 
 it.skipIf(!existsSync(resolve(generated, 'manifest.json')))('every verse of the day has text in every translation', () => {
   const manifest: Manifest = JSON.parse(readFileSync(resolve(generated, 'manifest.json'), 'utf8'))

@@ -146,4 +146,37 @@ describe('parseUsfx', () => {
     const blocks = blocksOf('<p style="p"><v id="1" /><bd>Holy</bd> <sc>Lord</sc>, <it>selah</it>.<ve /></p>')
     expect(blocks[0]!.c).toEqual([{ v: 1 }, 'Holy Lord, ', { t: 'selah', i: 1 }, '.'])
   })
+
+  it('makes each table row a list line, its cells joined (census lists, Hindi and Malayalam CV)', () => {
+    const blocks = blocksOf(
+      '<p style="li4"><v id="1" />These are the kings:<ve /></p><table><tr><tc level="1"><ve /><v id="2" />King of Jericho\n</tc>' +
+        '<tc level="2">one\n</tc></tr><tr><th level="1">King of Ai</th><tc level="2">one</tc></tr></table>',
+    )
+    expect(blocks.map((block) => [block.k, block.c])).toEqual([
+      ['li', [{ v: 1 }, 'These are the kings:']],
+      ['li', [{ v: 2 }, 'King of Jericho — one']],
+      ['li', ['King of Ai — one']],
+    ])
+  })
+
+  it('keeps a list or letter opening after a verse in that verse (Telugu CV)', () => {
+    const blocks = blocksOf(
+      '<p style="po"><v id="1" />To the church,<ve /></p><p style="po">Paul writes:</p>' +
+        '<p style="lh">The sons were:</p><p style="li1"><v id="2" />Reuben.<ve /></p><p style="lf">These were the sons.</p>',
+    )
+    expect(blocks.map((block) => block.k)).toEqual(['p', 'p', 'p', 'li', 'p'])
+    expect(blocks[1]!.c).toEqual(['Paul writes:'])
+  })
+
+  it('drops the Hindi IRV bracketed cross references, keeps litany text, and reads a psalm\'s closing note as a title', () => {
+    const blocks = blocksOf(
+      '<p style="p"><v id="1" />In the beginning.<bdit>(Heb. 1:10)</bdit><ve /></p><p style="li1"><v id="2" />King <char style="litl">one</char><ve /></p>' +
+        '<qd style="qd">For the director of music.</qd>',
+    )
+    expect(blocks.map((block) => [block.k, block.c])).toEqual([
+      ['p', [{ v: 1 }, 'In the beginning.']],
+      ['li', [{ v: 2 }, 'King one']],
+      ['d', ['For the director of music.']],
+    ])
+  })
 })

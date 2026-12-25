@@ -184,5 +184,189 @@
       "url": "https://ebible.org/Scriptures/tamtcv_usfx.zip",
       "date": "2026-12-24"
     }
+  },
+  {
+    "id": "hinirv",
+    "abbreviation": "HIRV",
+    "name": "Hindi Indian Revised Version",
+    "description": "Hindi, traditional wording, revised in 2017",
+    "language": "hi",
+    "file": "hinirv/hin2017_usfx.xml.gz",
+    "bookNamesFile": "hinirv/BookNames.xml",
+    "bookNameField": "short",
+    "allowEmptyVerses": true,
+    "license": "CC BY-SA 4.0",
+    "licenseNote": "Copyright © 2017, 2018, 2019 Bridge Connectivity Solutions. Licensed under the Creative Commons Attribution-ShareAlike 4.0 International License (https://creativecommons.org/licenses/by-sa/4.0/). Changes by this app: footnotes, cross references and book introductions are left out; the wording is unchanged. Bridge Connectivity Solutions does not necessarily endorse these changes. The changed text is shared under the same license. See hinirv/copr.htm.",
+    "attribution": "इंडियन रिवाइज्ड वर्जन (IRV) हिंदी. © 2017, 2018, 2019 Bridge Connectivity Solutions, CC BY-SA 4.0, from eBible.org. Footnotes and book introductions left out; wording unchanged; not endorsed by Bridge Connectivity Solutions.",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://ebible.org/hin2017/",
+    "source": {
+      "name": "eBible.org (hin2017)",
+      "url": "https://ebible.org/Scriptures/hin2017_usfx.zip",
+      "date": "2026-12-25"
+    }
+  },
+  {
+    "id": "hincv",
+    "abbreviation": "HCV",
+    "name": "Hindi Contemporary Version",
+    "description": "Hindi, modern everyday language",
+    "language": "hi",
+    "file": "hincv/hincv_usfx.xml.gz",
+    "bookNamesFile": "hincv/BookNames.xml",
+    "bookNameField": "short",
+    "bookNamesFromLong": [
+      "DEU",
+      "ACT"
+    ],
+    "bookNameFixes": {
+      "1TH": "1 थेस्सलोनिकेयुस",
+      "2TH": "2 थेस्सलोनिकेयुस"
+    },
+    "allowEmptyVerses": true,
+    "license": "CC BY-SA 4.0",
+    "licenseNote": "Copyright © 1978, 2009, 2016, 2019 Biblica, Inc. Licensed under the Creative Commons Attribution-ShareAlike 4.0 International License (https://creativecommons.org/licenses/by-sa/4.0/). The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible. Changes by this app: footnotes, cross references and book introductions are left out; the wording is unchanged. As the license requires for a changed copy, the Biblica® trademark is not used in the name, and Biblica, Inc. does not necessarily endorse these changes. The changed text is shared under the same license. See hincv/copr.htm.",
+    "attribution": "हिंदी समकालीन संस्करण-स्वतंत्र उपलब्धि (Hindi Contemporary Version). © 1978, 2009, 2016, 2019 Biblica, Inc., CC BY-SA 4.0. The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible. Footnotes and book introductions left out; wording unchanged; not endorsed by Biblica, Inc.",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://ebible.org/hincv/",
+    "source": {
+      "name": "eBible.org (hincv)",
+      "url": "https://ebible.org/Scriptures/hincv_usfx.zip",
+      "date": "2026-12-25"
+    }
+  },
+  {
+    "id": "malirv",
+    "abbreviation": "MIRV",
+    "name": "Malayalam Indian Revised Version",
+    "description": "Malayalam, traditional wording, revised in 2017",
+    "language": "ml",
+    "file": "malirv/mal_usfx.xml.gz",
+    "bookNamesFile": "malirv/BookNames.xml",
+    "allowEmptyVerses": true,
+    "license": "CC BY-SA 4.0",
+    "licenseNote": "Copyright © 2017, 2019 Bridge Communication Systems. Licensed under the Creative Commons Attribution-ShareAlike 4.0 International License (https://creativecommons.org/licenses/by-sa/4.0/). Changes by this app: footnotes, cross references and book introductions are left out; the wording is unchanged. Bridge Connectivity Solutions does not necessarily endorse these changes. The changed text is shared under the same license. See malirv/copr.htm.",
+    "attribution": "ഇന്ത്യൻ റിവൈസ്ഡ് വേർഷൻ (IRV) - മലയാളം. © 2017, 2019 Bridge Communication Systems, CC BY-SA 4.0, from eBible.org. Footnotes and book introductions left out; wording unchanged; not endorsed by Bridge Connectivity Solutions.",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://ebible.org/mal/",
+    "source": {
+      "name": "eBible.org (mal)",
+      "url": "https://ebible.org/Scriptures/mal_usfx.zip",
+      "date": "2026-12-25"
+    }
+  },
+  {
+    "id": "malsv",
+    "abbreviation": "MSV",
+    "name": "Sathyavedapusthakam (Malayalam 1910)",
+    "description": "The classic 1910 Malayalam Bible, in today's spelling",
+    "language": "ml",
+    "file": "malsv/mal2015_usfx.xml.gz",
+    "bookNamesFile": "malsv/BookNames.xml",
+    "bookNameField": "short",
+    "bookNamesFromLong": [
+      "ACT"
+    ],
+    "allowEmptyVerses": true,
+    "license": "CC BY-SA 4.0",
+    "licenseNote": "Copyright © 2015 The Free Bible Foundation. Based on the public-domain 1910 edition of the Malayalam Bible (British and Foreign Bible Society), digitized, revised and set in contemporary orthography by volunteers of The Free Bible Foundation. Licensed under the Creative Commons Attribution-ShareAlike 4.0 International License (https://creativecommons.org/licenses/by-sa/4.0/). Changes by this app: footnotes, cross references and book introductions are left out; the wording is unchanged. The Free Bible Foundation does not necessarily endorse these changes. The changed text is shared under the same license. See malsv/copr.htm.",
+    "attribution": "മലയാളം സത്യവേദപുസ്തകം 1910 - പരിഷ്കരിച്ച പതിപ്പ്, സമകാലിക ലിപിയിൽ. © 2015 The Free Bible Foundation, CC BY-SA 4.0, from eBible.org; based on the public-domain 1910 edition. Footnotes and book introductions left out; wording unchanged; not endorsed by The Free Bible Foundation.",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://ebible.org/mal2015/",
+    "source": {
+      "name": "eBible.org (mal2015)",
+      "url": "https://ebible.org/Scriptures/mal2015_usfx.zip",
+      "date": "2026-12-25"
+    }
+  },
+  {
+    "id": "malcv",
+    "abbreviation": "MCV",
+    "name": "Malayalam Contemporary Version",
+    "description": "Malayalam, modern everyday language",
+    "language": "ml",
+    "file": "malcv/malc_usfx.xml.gz",
+    "bookNamesFile": "malcv/BookNames.xml",
+    "bookNameField": "short",
+    "bookNamesFromLong": [
+      "ACT"
+    ],
+    "allowEmptyVerses": true,
+    "license": "CC BY-SA 4.0",
+    "licenseNote": "Copyright © 1997, 2005, 2017, 2020 Biblica, Inc. Licensed under the Creative Commons Attribution-ShareAlike 4.0 International License (https://creativecommons.org/licenses/by-sa/4.0/). The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible. Changes by this app: footnotes, cross references and book introductions are left out; the wording is unchanged. As the license requires for a changed copy, the Biblica® trademark is not used in the name, and Biblica, Inc. does not necessarily endorse these changes. The changed text is shared under the same license. See malcv/copr.htm.",
+    "attribution": "സ്വതന്ത്രം സമകാലിക മലയാളവിവർത്തനം (Malayalam Contemporary Version). © 1997, 2005, 2017, 2020 Biblica, Inc., CC BY-SA 4.0. The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible. Footnotes and book introductions left out; wording unchanged; not endorsed by Biblica, Inc.",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://ebible.org/malc/",
+    "source": {
+      "name": "eBible.org (malc)",
+      "url": "https://ebible.org/Scriptures/malc_usfx.zip",
+      "date": "2026-12-25"
+    }
+  },
+  {
+    "id": "telirv",
+    "abbreviation": "TEIRV",
+    "name": "Telugu Indian Revised Version",
+    "description": "Telugu, traditional wording, revised in 2017",
+    "language": "te",
+    "file": "telirv/tel2017_usfx.xml.gz",
+    "bookNamesFile": "telirv/BookNames.xml",
+    "bookNameField": "short",
+    "bookNamesFromLong": [
+      "GEN",
+      "EXO",
+      "LEV",
+      "NUM",
+      "DEU",
+      "JOS",
+      "JDG",
+      "1SA",
+      "2SA",
+      "1CH",
+      "2CH",
+      "PSA",
+      "PRO",
+      "SNG"
+    ],
+    "allowEmptyVerses": true,
+    "license": "CC BY-SA 4.0",
+    "licenseNote": "Copyright © 2017, 2019 Bridge Connectivity Solutions. Licensed under the Creative Commons Attribution-ShareAlike 4.0 International License (https://creativecommons.org/licenses/by-sa/4.0/). Changes by this app: footnotes, cross references and book introductions are left out; the wording is unchanged. Bridge Connectivity Solutions does not necessarily endorse these changes. The changed text is shared under the same license. See telirv/copr.htm.",
+    "attribution": "ఇండియన్ రివైజ్డ్ వెర్షన్ (IRV) - తెలుగు. © 2017, 2019 Bridge Connectivity Solutions, CC BY-SA 4.0, from eBible.org. Footnotes and book introductions left out; wording unchanged; not endorsed by Bridge Connectivity Solutions.",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://ebible.org/tel2017/",
+    "source": {
+      "name": "eBible.org (tel2017)",
+      "url": "https://ebible.org/Scriptures/tel2017_usfx.zip",
+      "date": "2026-12-25"
+    }
+  },
+  {
+    "id": "telcv",
+    "abbreviation": "TECV",
+    "name": "Telugu Contemporary Version",
+    "description": "Telugu, modern everyday language",
+    "language": "te",
+    "file": "telcv/telotsa_usfx.xml.gz",
+    "bookNamesFile": "telcv/BookNames.xml",
+    "bookNameField": "short",
+    "bookNamesFromLong": [
+      "GEN",
+      "EXO",
+      "LEV",
+      "NUM",
+      "DEU",
+      "SNG"
+    ],
+    "allowEmptyVerses": true,
+    "license": "CC BY-SA 4.0",
+    "licenseNote": "Copyright © 1976, 1990, 2022, 2024 Biblica, Inc. Licensed under the Creative Commons Attribution-ShareAlike 4.0 International License (https://creativecommons.org/licenses/by-sa/4.0/). The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible. Changes by this app: footnotes, cross references and book introductions are left out; the wording is unchanged. As the license requires for a changed copy, the Biblica® trademark is not used in the name, and Biblica, Inc. does not necessarily endorse these changes. The changed text is shared under the same license. See telcv/copr.htm.",
+    "attribution": "ఉచిత తెలుగు సమకాలీన అనువాదం (Telugu Contemporary Version). © 1976, 1990, 2022, 2024 Biblica, Inc., CC BY-SA 4.0. The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible. Footnotes and book introductions left out; wording unchanged; not endorsed by Biblica, Inc.",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://ebible.org/telotsa/",
+    "source": {
+      "name": "eBible.org (telotsa)",
+      "url": "https://ebible.org/Scriptures/telotsa_usfx.zip",
+      "date": "2026-12-25"
+    }
   }
 ]
