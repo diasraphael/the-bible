@@ -6,10 +6,10 @@ import { getVerse, listTranslations } from '../../db/bible-store'
 import { getBookmark, getLastReadingProgress, removeBookmark, saveBookmark } from '../../db/user-store'
 import { chapterTitle, readerPath, verseTitle } from '../bible/navigation'
 import { getReadingTranslation } from '../bible/reading-translation'
-import { shareText, verseMessage } from '../bible/share-verse'
 import { UpdateNotice } from '../download/update-notice'
 import { InstallHint } from '../pwa/install-hint'
 import { useReadingFontClass } from '../reader/reading-font'
+import { ShareVerseDialog } from '../share/share-verse-dialog'
 import { RecentlySaved } from './recently-saved'
 import { verseForDate } from './verse-of-the-day'
 
@@ -97,21 +97,12 @@ function VerseOfTheDay({ date }: { date: Date }) {
     const bookmark = await getBookmark(ref)
     return { translation, text, ref, bookmarked: Boolean(bookmark) }
   }, [day.bookId, day.chapter, day.verse])
-  const [shareNote, setShareNote] = useState<string | null>(null)
+  const [sharing, setSharing] = useState(false)
 
   if (!data?.translation || !data.text) return null
   const { translation, text, ref, bookmarked } = data
   const reference = verseTitle(ref, translation.bookNames)
 
-  async function share() {
-    const result = await shareText(verseMessage(text, ref, translation))
-    if (result === 'copied') {
-      setShareNote('Copied')
-      setTimeout(() => setShareNote(null), 2000)
-    } else if (result === 'failed') {
-      setShareNote("Couldn't share")
-    }
-  }
 
   return (
     <section aria-labelledby="votd-label" className="rounded-[1.375rem] border border-line bg-surface px-5 pt-5 pb-3.5 lg:flex lg:flex-col lg:px-7 lg:pt-7">
@@ -129,11 +120,6 @@ function VerseOfTheDay({ date }: { date: Date }) {
           <span className="sr-only"> ({translation.name})</span>
         </p>
         <div className="flex items-center gap-1">
-          {shareNote && (
-            <span role="status" className="text-sm text-ink-muted">
-              {shareNote}
-            </span>
-          )}
           <button
             type="button"
             onClick={() => void (bookmarked ? removeBookmark(ref) : saveBookmark(ref))}
@@ -150,7 +136,7 @@ function VerseOfTheDay({ date }: { date: Date }) {
           </button>
           <button
             type="button"
-            onClick={() => void share()}
+            onClick={() => setSharing(true)}
             aria-label={`Share ${reference}`}
             className="flex size-11 items-center justify-center rounded-full hover:bg-canvas"
           >
@@ -158,6 +144,7 @@ function VerseOfTheDay({ date }: { date: Date }) {
           </button>
         </div>
       </div>
+      {sharing && <ShareVerseDialog translation={translation} verseRef={ref} text={text} onClose={() => setSharing(false)} />}
     </section>
   )
 }

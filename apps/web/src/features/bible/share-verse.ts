@@ -28,3 +28,35 @@ export async function shareText(text: string): Promise<ShareResult> {
     return (error as Error).name === 'AbortError' ? 'cancelled' : 'failed'
   }
 }
+
+/** Whether the system share sheet takes image files here (phones, and some desktop browsers). */
+export function canShareFiles(): boolean {
+  try {
+    const probe = new File([new Uint8Array()], 'verse.png', { type: 'image/png' })
+    return Boolean(navigator.canShare?.({ files: [probe] }))
+  } catch {
+    return false
+  }
+}
+
+/** Shares an image file through the system share sheet. */
+export async function shareFile(file: File): Promise<ShareResult> {
+  try {
+    await navigator.share({ files: [file] })
+    return 'shared'
+  } catch (error) {
+    return (error as Error).name === 'AbortError' ? 'cancelled' : 'failed'
+  }
+}
+
+/** Saves a file to the device's downloads. */
+export function saveFile(file: File) {
+  const url = URL.createObjectURL(file)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = file.name
+  document.body.append(link)
+  link.click()
+  link.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 10_000)
+}

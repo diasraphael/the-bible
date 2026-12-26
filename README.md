@@ -32,6 +32,10 @@ https://diasraphael.github.io/the-bible/. Left for v1: checking on real phones.
 - **Verse actions:** tap a verse to highlight it (four colors), copy or
   share it with its reference, save it, or write a note. Bottom sheet on
   phones, side panel on desktop.
+- **Share as a picture:** Share (in the verse panel and on Today) shows the verse as an image in the
+  app's fonts and colours: cream, midnight or wine, square for posts or 9:16 for stories. Share it
+  through the phone's share sheet, save it, or share the text instead. Bibles under CC BY-SA carry
+  their credit line on the picture.
 - **Cross references:** a one-time 4 MB download (OpenBible.info, CC BY 4.0) lists related verses
   under the selected verse, strongest first, with their text in the Bible being read; each opens in
   the reader. In the side panel on desktop, behind a "Cross references" row on phones.
@@ -58,6 +62,7 @@ https://diasraphael.github.io/the-bible/. Left for v1: checking on real phones.
 | **Manifest + `textHash`** | `manifest.json` lists each download with its size, licence and credit, and a SHA-256 `textHash` of its file. At start the app refreshes credit lines and book names from it, and offers an Update when a downloaded file's hash changed |
 | **Streamed download** | `fetch` + `ReadableStream` for byte-level progress; the whole translation is validated, then stored in one transaction, so an interrupted download leaves nothing behind |
 | **localStorage** | Small UI choices that are not user data: theme, text size, reading settings, folded sidebar and chapter panel (`src/lib/stored-choice.ts`) |
+| **Canvas 2D** | Verse pictures (`src/features/share/verse-image.ts`): drawn in the browser, offline, after `document.fonts.load`; the text shrinks to fit. Shared with the Web Share API's `files` where the device supports it, otherwise saved as a PNG |
 | **CSS transitions** | The sidebar and chapter panel fold by animating `grid-template-columns` and width; turned off for people who ask for reduced motion |
 | **lucide-react** | Icons |
 | **Fontsource** | Literata and DM Sans, bundled so they work offline |
