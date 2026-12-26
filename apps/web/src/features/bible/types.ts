@@ -32,6 +32,9 @@ export type BookFile = { id: BookId; chapters: Chapter[] }
 export type TranslationFile = { id: string; books: BookFile[] }
 
 /** Entry in `public/bibles/manifest.json`. */
+/** A Bible's cover, drawn by the app: a short title in its own script, as on a spine (the name when missing), and its year. */
+export type BibleCoverDetails = { title?: string; year: number }
+
 export type TranslationManifest = {
   id: string
   abbreviation: string
@@ -46,6 +49,8 @@ export type TranslationManifest = {
   bytes: number
   /** One line about the translation, shown in the list of Bibles. */
   description?: string
+  /** What its cover in the list of Bibles shows besides the abbreviation (see BibleCover). */
+  cover?: BibleCoverDetails
   /** Fingerprint of this translation's file: it changes only when its text changes. */
   textHash: string
   verseCount: number

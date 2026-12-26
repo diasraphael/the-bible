@@ -34,6 +34,28 @@ const atLeast = (page: Page, breakpoint: Breakpoint) => (page.viewportSize()?.wi
 /** Text of John 3:16, which some steps select. */
 const verse16 = (page: Page) => page.locator('span[data-verse="16"]').first()
 
+test('the list of Bibles shows covers and finds a translation by name, year or language', async ({ page }) => {
+  await page.goto('./')
+  // Each Bible has a cover drawn by the app: its title in its own script, abbreviation and year.
+  await expect(page.locator('[data-cover="kjv"]')).toHaveText(/King James\s*KJV\s*1611/)
+  await expect(page.locator('[data-cover="tamirv"]')).toContainText('இண்டியன் ரிவைஸ்டு வெர்ஸன்')
+  const available = page.locator('section[aria-labelledby="versions-available"]').getByRole('listitem')
+  const find = page.getByRole('searchbox', { name: 'Search available Bibles' })
+  await find.fill('tamil')
+  await expect(available).toHaveCount(2)
+  await expect(available.first()).toContainText('Tamil Indian Revised Version')
+  await find.fill('தமிழ்')
+  await expect(available).toHaveCount(2)
+  await find.fill('1611')
+  await expect(available).toHaveCount(1)
+  await expect(available).toContainText('King James Version')
+  await find.fill('no such bible')
+  await expect(page.getByText('No Bibles match “no such bible”.')).toBeVisible()
+  await page.getByRole('button', { name: 'Show all' }).click()
+  await expect(find).toHaveValue('')
+  await expect.poll(() => available.count()).toBeGreaterThan(10)
+})
+
 test('download KJV, then read, search and keep notes offline', async ({ page }) => {
   await downloadKjv(page)
   await waitForServiceWorker(page)

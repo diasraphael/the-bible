@@ -1,9 +1,11 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Check, Download, RotateCw, Trash2, WifiOff, X } from 'lucide-react'
+import { Check, Download, RotateCw, Search, Trash2, WifiOff, X } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { deleteTranslation, hasNewerText, listTranslations } from '../../db/bible-store'
-import type { TranslationManifest } from '../bible/types'
+import type { BibleCoverDetails, TranslationManifest } from '../bible/types'
+import { BibleCover } from './bible-cover'
 import { cancelDownload, dismissFailure, startDownload, useDownloads, type DownloadState } from './download-manager'
+import { matchesTranslation } from './find-translation'
 import { formatMegabytes } from './format'
 import { useManifest } from './use-manifest'
 
@@ -23,6 +25,7 @@ export function BibleVersions({
   const { state, retry } = useManifest()
   const downloads = useDownloads()
   const [language, setLanguage] = useState<string | null>(null)
+  const [query, setQuery] = useState('')
 
   if (!installed) return null
   const installedIds = new Set(installed.map((t) => t.id))
@@ -31,7 +34,8 @@ export function BibleVersions({
   const languages = [...new Set(notInstalled.map((t) => t.language))]
   // A language whose last translation was just downloaded no longer has a chip: show all.
   const shown = languages.length > 1 && language && languages.includes(language) ? language : null
-  const available = notInstalled.filter((t) => !shown || t.language === shown)
+  const available = notInstalled.filter((t) => (!shown || t.language === shown) && matchesTranslation(t, query))
+  const searching = query.trim() !== ''
 
   async function download(entry: TranslationManifest) {
     if (state.status !== 'ready') return
@@ -55,6 +59,7 @@ export function BibleVersions({
               return (
                 <Row
                   key={t.id}
+                  cover={{ id: t.id, abbreviation: t.abbreviation, name: t.name, language: t.language, cover: t.cover ?? entry?.cover }}
                   abbreviation={t.abbreviation}
                   name={t.name}
                   description={entry?.description}
@@ -98,7 +103,13 @@ export function BibleVersions({
 
       <section aria-labelledby="versions-available">
         <ListLabel id="versions-available">Available</ListLabel>
+        {notInstalled.length > 1 && <FindBox query={query} onChange={setQuery} />}
         {languages.length > 1 && <LanguageChips languages={languages} current={shown} onChange={setLanguage} />}
+        {searching && (
+          <p role="status" className="sr-only">
+            {available.length} {available.length === 1 ? 'Bible' : 'Bibles'} found
+          </p>
+        )}
         {state.status === 'loading' && <Message>Loading translations…</Message>}
         {state.status === 'offline' && (
           <Message icon={<WifiOff className="size-5 flex-none" strokeWidth={1.75} aria-hidden="true" />} onRetry={retry}>
@@ -106,14 +117,32 @@ export function BibleVersions({
           </Message>
         )}
         {state.status === 'error' && <Message onRetry={retry}>Couldn't load the list of translations.</Message>}
-        {state.status === 'ready' && available.length === 0 && (
+        {state.status === 'ready' && notInstalled.length === 0 && (
           <Message>Every available translation is on this device.</Message>
+        )}
+        {notInstalled.length > 0 && available.length === 0 && (
+          <div className="flex flex-wrap items-center gap-3 py-3 text-ink-muted">
+            <p className="flex-1">
+              No Bibles match “{query.trim()}”{shown ? ` in ${languageName(shown)}` : ''}.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setQuery('')
+                setLanguage(null)
+              }}
+              className="flex h-11 items-center rounded-full bg-surface px-4 text-sm font-semibold text-ink hover:bg-accent-tint"
+            >
+              Show all
+            </button>
+          </div>
         )}
         {available.length > 0 && (
           <ul>
             {available.map((entry) => (
               <Row
                 key={entry.id}
+                cover={entry}
                 abbreviation={entry.abbreviation}
                 name={entry.name}
                 description={entry.description}
@@ -199,6 +228,25 @@ function DownloadStatus({
   )
 }
 
+/** Narrows the available Bibles by name, abbreviation, description or language ("tamil", "1611"). */
+function FindBox({ query, onChange }: { query: string; onChange: (query: string) => void }) {
+  return (
+    <div role="search" className="relative mt-1.5 mb-1">
+      <Search className="pointer-events-none absolute start-3.5 top-3 size-5 text-ink-muted" strokeWidth={1.75} aria-hidden="true" />
+      <input
+        type="search"
+        value={query}
+        onChange={(event) => onChange(event.target.value)}
+        aria-label="Search available Bibles"
+        placeholder="Search by name or language"
+        autoComplete="off"
+        enterKeyHint="search"
+        className="h-11 w-full rounded-full border border-line bg-canvas ps-11 pe-4 text-base outline-accent placeholder:text-ink-muted focus:outline-2"
+      />
+    </div>
+  )
+}
+
 /** All, or the translations in one language, each named in its own language (English, தமிழ்). */
 function LanguageChips({
   languages,
@@ -238,6 +286,7 @@ function languageName(code: string): string {
 }
 
 function Row({
+  cover,
   abbreviation,
   name,
   description,
@@ -245,6 +294,7 @@ function Row({
   below,
   children,
 }: {
+  cover: { id: string; abbreviation: string; name: string; language?: string; cover?: BibleCoverDetails }
   abbreviation: string
   name: string
   description?: string
@@ -254,7 +304,11 @@ function Row({
 }) {
   return (
     <li className="border-b border-line">
-      <div className="flex min-h-15 items-center justify-between gap-4 py-2">
+      {/* Phones: the button under the text, which keeps the width beside the cover. From md, beside it. */}
+      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-2 py-2.5 md:grid-cols-[auto_minmax(0,1fr)_auto]">
+        <div className="row-span-2 self-start md:row-span-1 md:self-center">
+          <BibleCover id={cover.id} abbreviation={cover.abbreviation} name={cover.name} language={cover.language} cover={cover.cover} />
+        </div>
         <div>
           <p className="font-semibold">{abbreviation}</p>
           {description && <p className="text-sm">{description}</p>}
@@ -262,7 +316,7 @@ function Row({
             {name} · {detail}
           </p>
         </div>
-        {children}
+        <div className="col-start-2 justify-self-start empty:hidden md:col-start-3 md:justify-self-end">{children}</div>
       </div>
       {below}
     </li>

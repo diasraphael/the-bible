@@ -1,6 +1,6 @@
 import { Dexie, type EntityTable, type Table } from 'dexie'
 import type { BookId } from '../features/bible/books.ts'
-import type { Block } from '../features/bible/types.ts'
+import type { BibleCoverDetails, Block } from '../features/bible/types.ts'
 import type { BookNames } from '../features/bible/navigation.ts'
 
 /**
@@ -42,6 +42,8 @@ export type TranslationRecord = {
   sourceUrl?: string
   /** Book names in the translation's language, for translations not in English. */
   bookNames?: BookNames
+  /** Its cover's title and year, so the cover looks the same offline. */
+  cover?: BibleCoverDetails
 }
 
 /** Formatted chapter text, for the reader. */

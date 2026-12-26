@@ -21,7 +21,11 @@ https://diasraphael.github.io/the-bible/. Left for v1: checking on real phones.
 - **Themes:** light (cream) and dark (midnight), or follow the device.
 - **Manage Bibles:** the You tab lists downloaded translations, their size,
   and lets you remove one or download another. Credit lines and book names stay up to date by
-  themselves; when a Bible's text is corrected, You and Today offer an Update.
+  themselves; when a Bible's text is corrected, You and Today offer an Update. Each Bible has a small
+  cover drawn by the app (its title in its own script, abbreviation and year), and a search box finds
+  one by name, year or language, typed in English or in the language itself (`tamil`, `தமிழ்`, `1611`).
+  The covers are not publishers' covers: those belong to the publishers, and each translation is
+  printed with many.
 - **Indian languages:** each Bible's own book names everywhere, and word and reference search in its
   language (`யோவான் 3:16`, `यूहन्ना 3:16`, `1 थिस्स 4`).
 - **Today:** Continue reading (back to the exact verse) and a verse of the
