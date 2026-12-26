@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
 
 /**
@@ -294,4 +295,51 @@ test('cross references download once, then list under a verse and open in the re
   page.once('dialog', (dialog) => void dialog.accept())
   await page.getByRole('button', { name: 'Remove cross references from this device' }).click()
   await expect(page.getByRole('button', { name: /^Download cross references/ })).toBeVisible()
+})
+
+test('a verse shares as a picture in the chosen style and shape, offline', async ({ page }) => {
+  // Stand in for the system share sheet, which Firefox does not offer for files.
+  await page.addInitScript(() => {
+    Object.assign(navigator, {
+      canShare: (data: ShareData) => Boolean(data.files?.length),
+      share: async (data: ShareData) => {
+        ;(window as unknown as { shared: string[] }).shared = (data.files ?? []).map((file) => `${file.name} ${file.type}`)
+      },
+    })
+  })
+  await downloadKjv(page)
+  await waitForServiceWorker(page)
+  await goOffline(page)
+  await page.goto('./read/kjv/jhn/3')
+  await verse16(page).click()
+  const actions = page.getByRole('dialog', { name: 'John 3:16' })
+  await actions.getByRole('button', { name: 'Share', exact: true }).click()
+
+  const dialog = page.getByRole('dialog', { name: 'Share John 3:16' })
+  await expect(dialog.getByRole('img', { name: /For God so loved the world.*as a picture/ })).toBeVisible()
+  await dialog.getByRole('button', { name: 'Midnight' }).click()
+  await expect(dialog.getByRole('button', { name: 'Midnight' })).toHaveAttribute('aria-pressed', 'true')
+
+  // Saved as a 1080 × 1080 PNG named after the verse.
+  const [download] = await Promise.all([page.waitForEvent('download'), dialog.getByRole('button', { name: 'Save image' }).click()])
+  expect(download.suggestedFilename()).toBe('jhn-3-16.png')
+  const png = readFileSync(await download.path())
+  expect(png.subarray(1, 4).toString()).toBe('PNG')
+  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1080, 1080])
+
+  // Story shape, then the share sheet; the choice is remembered for the next verse.
+  await dialog.getByRole('button', { name: 'Story' }).click()
+  await expect(dialog.getByRole('button', { name: 'Story' })).toHaveAttribute('aria-pressed', 'true')
+  await dialog.getByRole('button', { name: 'Share image' }).click()
+  await expect(dialog).toBeHidden()
+  expect(await page.evaluate(() => (window as unknown as { shared: string[] }).shared)).toEqual(['jhn-3-16.png image/png'])
+  await expect(actions).toBeVisible()
+
+  // Escape closes the share dialog but keeps the verse selected.
+  await actions.getByRole('button', { name: 'Share', exact: true }).click()
+  await expect(dialog.getByRole('button', { name: 'Story' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(dialog.getByRole('button', { name: 'Midnight' })).toHaveAttribute('aria-pressed', 'true')
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  await expect(actions).toBeVisible()
 })

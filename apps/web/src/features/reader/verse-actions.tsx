@@ -14,8 +14,9 @@ import {
   saveNote,
 } from '../../db/user-store'
 import { verseTitle } from '../bible/navigation'
-import { copyText, shareText, verseMessage } from '../bible/share-verse'
+import { copyText, verseMessage } from '../bible/share-verse'
 import { CrossReferencesList } from '../cross-references/cross-references-list'
+import { ShareVerseDialog } from '../share/share-verse-dialog'
 import { highlightStyles } from './highlight-colors'
 
 /** Matches the `lg` breakpoint, where the actions are a side panel instead of a bottom sheet. */
@@ -44,11 +45,12 @@ export function VerseActions({ translation, verseRef, onClose }: { translation: 
   const [status, setStatus] = useState<{ verse: number; message: string } | null>(null)
   const [noteOpenFor, setNoteOpenFor] = useState<number | null>(null)
   const noteOpen = noteOpenFor === verse
+  const [sharing, setSharing] = useState(false)
 
-  // Escape closes, except while writing a note.
+  // Escape closes, except while writing a note or in the share dialog (which closes itself).
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !(event.target as Element).matches('textarea')) onClose()
+      if (event.key === 'Escape' && !(event.target as Element).matches('textarea') && !document.querySelector('dialog[open]')) onClose()
     }
     addEventListener('keydown', onKey)
     return () => removeEventListener('keydown', onKey)
@@ -83,12 +85,6 @@ export function VerseActions({ translation, verseRef, onClose }: { translation: 
     say((await copyText(verseMessage(data.text, verseRef, translation))) ? 'Copied' : "Couldn't copy")
   }
 
-  async function share() {
-    if (!data?.text) return
-    const result = await shareText(verseMessage(data.text, verseRef, translation))
-    if (result === 'copied') say('Copied to share')
-    if (result === 'failed') say("Couldn't share")
-  }
 
   function openNote() {
     setNoteOpenFor(verse)
@@ -163,7 +159,7 @@ export function VerseActions({ translation, verseRef, onClose }: { translation: 
         <Action icon={MessageSquare} onClick={openNote} filled={ready && Boolean(data.note)}>
           Note
         </Action>
-        <Action icon={Share} onClick={() => void share()}>
+        <Action icon={Share} onClick={() => ready && data.text && setSharing(true)}>
           Share
         </Action>
         <Action
@@ -187,6 +183,10 @@ export function VerseActions({ translation, verseRef, onClose }: { translation: 
       )}
 
       <CrossReferencesList translation={translation} verseRef={verseRef} />
+
+      {sharing && ready && (
+        <ShareVerseDialog translation={translation} verseRef={verseRef} text={data.text} onClose={() => setSharing(false)} />
+      )}
     </section>
   )
 }
