@@ -47,10 +47,11 @@ function detailsOf(entry: TranslationManifest) {
     ...(entry.licenseUrl ? { licenseUrl: entry.licenseUrl } : {}),
     ...(entry.sourceUrl ? { sourceUrl: entry.sourceUrl } : {}),
     ...(entry.bookNames ? { bookNames: entry.bookNames } : {}),
+    ...(entry.cover ? { cover: entry.cover } : {}),
   }
 }
 
-const detailKeys = ['name', 'abbreviation', 'language', 'attribution', 'licenseUrl', 'sourceUrl', 'bookNames'] as const
+const detailKeys = ['name', 'abbreviation', 'language', 'attribution', 'licenseUrl', 'sourceUrl', 'bookNames', 'cover'] as const
 
 /**
  * Bring downloaded translations up to date with a newer manifest, without downloading them

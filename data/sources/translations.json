@@ -4,6 +4,10 @@
     "abbreviation": "KJV",
     "name": "King James Version",
     "description": "The classic translation of 1611, in its 1769 spelling",
+    "cover": {
+      "title": "King James",
+      "year": 1611
+    },
     "language": "en",
     "file": "kjv/eng-kjv_usfx.xml.gz",
     "license": "Public Domain",
@@ -19,6 +23,10 @@
     "abbreviation": "WEB",
     "name": "World English Bible",
     "description": "Modern English, an update of the ASV",
+    "cover": {
+      "title": "World English",
+      "year": 2000
+    },
     "language": "en",
     "file": "web/eng-web_usfx.xml.gz",
     "allowEmptyVerses": true,
@@ -35,6 +43,10 @@
     "abbreviation": "BSB",
     "name": "Berean Standard Bible",
     "description": "Modern English, clear and close to the original languages",
+    "cover": {
+      "title": "Berean Standard",
+      "year": 2016
+    },
     "language": "en",
     "file": "bsb/engbsb_usfx.xml.gz",
     "allowEmptyVerses": true,
@@ -51,6 +63,10 @@
     "abbreviation": "ASV",
     "name": "American Standard Version",
     "description": "The 1901 American revision of the KJV, known for its accuracy",
+    "cover": {
+      "title": "American Standard",
+      "year": 1901
+    },
     "language": "en",
     "file": "asv/eng-asv_usfx.xml.gz",
     "allowEmptyVerses": true,
@@ -67,6 +83,10 @@
     "abbreviation": "RV",
     "name": "Revised Version",
     "description": "The 1885 British revision of the KJV",
+    "cover": {
+      "title": "Revised",
+      "year": 1885
+    },
     "language": "en",
     "file": "rv/eng-rv_usfx.xml.gz",
     "allowEmptyVerses": true,
@@ -83,6 +103,10 @@
     "abbreviation": "YLT",
     "name": "Young's Literal Translation",
     "description": "Very literal, word for word (1898)",
+    "cover": {
+      "title": "Young's Literal",
+      "year": 1898
+    },
     "language": "en",
     "file": "ylt/engylt_usfx.xml.gz",
     "allowEmptyVerses": true,
@@ -100,6 +124,10 @@
     "abbreviation": "DBY",
     "name": "Darby Translation",
     "description": "A careful literal translation by J. N. Darby (1890)",
+    "cover": {
+      "title": "Darby",
+      "year": 1890
+    },
     "language": "en",
     "file": "dby/engDBY_usfx.xml.gz",
     "allowEmptyVerses": true,
@@ -116,6 +144,10 @@
     "abbreviation": "WBS",
     "name": "Webster Bible",
     "description": "The KJV in American English, by Noah Webster (1833)",
+    "cover": {
+      "title": "Webster",
+      "year": 1833
+    },
     "language": "en",
     "file": "wbs/engwebster_usfx.xml.gz",
     "allowEmptyVerses": true,
@@ -133,6 +165,10 @@
     "abbreviation": "GNV",
     "name": "Geneva Bible 1599",
     "description": "The Bible of Shakespeare and the Pilgrims, in its 1599 spelling",
+    "cover": {
+      "title": "Geneva",
+      "year": 1599
+    },
     "language": "en",
     "file": "gnv/enggnv_usfx.xml.gz",
     "allowEmptyVerses": true,
@@ -150,6 +186,10 @@
     "abbreviation": "IRV",
     "name": "Tamil Indian Revised Version",
     "description": "Tamil, traditional wording, revised in 2017",
+    "cover": {
+      "title": "இண்டியன் ரிவைஸ்டு வெர்ஸன்",
+      "year": 2017
+    },
     "language": "ta",
     "file": "tamirv/tam2017_usfx.xml.gz",
     "bookNamesFile": "tamirv/BookNames.xml",
@@ -170,6 +210,10 @@
     "abbreviation": "TCV",
     "name": "Tamil Contemporary Version",
     "description": "Tamil, modern everyday language",
+    "cover": {
+      "title": "தமிழ் சமகால பதிப்பு",
+      "year": 2022
+    },
     "language": "ta",
     "file": "tamtcv/tamtcv_usfx.xml.gz",
     "bookNamesFile": "tamtcv/BookNames.xml",
@@ -190,6 +234,10 @@
     "abbreviation": "HIRV",
     "name": "Hindi Indian Revised Version",
     "description": "Hindi, traditional wording, revised in 2017",
+    "cover": {
+      "title": "इंडियन रिवाइज्ड वर्जन",
+      "year": 2017
+    },
     "language": "hi",
     "file": "hinirv/hin2017_usfx.xml.gz",
     "bookNamesFile": "hinirv/BookNames.xml",
@@ -211,6 +259,10 @@
     "abbreviation": "HCV",
     "name": "Hindi Contemporary Version",
     "description": "Hindi, modern everyday language",
+    "cover": {
+      "title": "हिंदी समकालीन संस्करण",
+      "year": 2019
+    },
     "language": "hi",
     "file": "hincv/hincv_usfx.xml.gz",
     "bookNamesFile": "hincv/BookNames.xml",
@@ -240,6 +292,10 @@
     "abbreviation": "MIRV",
     "name": "Malayalam Indian Revised Version",
     "description": "Malayalam, traditional wording, revised in 2017",
+    "cover": {
+      "title": "ഇന്ത്യൻ റിവൈസ്ഡ് വേർഷൻ",
+      "year": 2017
+    },
     "language": "ml",
     "file": "malirv/mal_usfx.xml.gz",
     "bookNamesFile": "malirv/BookNames.xml",
@@ -260,6 +316,10 @@
     "abbreviation": "MSV",
     "name": "Sathyavedapusthakam (Malayalam 1910)",
     "description": "The classic 1910 Malayalam Bible, in today's spelling",
+    "cover": {
+      "title": "സത്യവേദപുസ്തകം",
+      "year": 1910
+    },
     "language": "ml",
     "file": "malsv/mal2015_usfx.xml.gz",
     "bookNamesFile": "malsv/BookNames.xml",
@@ -284,6 +344,10 @@
     "abbreviation": "MCV",
     "name": "Malayalam Contemporary Version",
     "description": "Malayalam, modern everyday language",
+    "cover": {
+      "title": "സമകാലിക മലയാളവിവർത്തനം",
+      "year": 2020
+    },
     "language": "ml",
     "file": "malcv/malc_usfx.xml.gz",
     "bookNamesFile": "malcv/BookNames.xml",
@@ -308,6 +372,10 @@
     "abbreviation": "TEIRV",
     "name": "Telugu Indian Revised Version",
     "description": "Telugu, traditional wording, revised in 2017",
+    "cover": {
+      "title": "ఇండియన్ రివైజ్డ్ వెర్షన్",
+      "year": 2017
+    },
     "language": "te",
     "file": "telirv/tel2017_usfx.xml.gz",
     "bookNamesFile": "telirv/BookNames.xml",
@@ -345,6 +413,10 @@
     "abbreviation": "TECV",
     "name": "Telugu Contemporary Version",
     "description": "Telugu, modern everyday language",
+    "cover": {
+      "title": "తెలుగు సమకాలీన అనువాదం",
+      "year": 2024
+    },
     "language": "te",
     "file": "telcv/telotsa_usfx.xml.gz",
     "bookNamesFile": "telcv/BookNames.xml",
