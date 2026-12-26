@@ -13,8 +13,7 @@ export const defaultTextSize = 19
  * than a phone, and the text column (which follows the text size) then fills more of the screen.
  */
 const wideDefaults = [
-  { query: mediaQuery('3xl'), size: 23 },
-  { query: mediaQuery('xl'), size: 21 },
+  { query: mediaQuery('lg'), size: 21 },
 ] as const
 
 const storageKey = 'textSize'

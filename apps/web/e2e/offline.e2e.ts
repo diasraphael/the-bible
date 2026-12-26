@@ -92,8 +92,8 @@ test('the reader keeps the text size, font, layout, spacing, alignment, verse li
   await downloadKjv(page)
   await page.goto('./read/kjv/gen/1')
   await page.getByRole('button', { name: 'Reading settings' }).click()
-  // Larger screens start larger (21px from xl); a choice then sticks.
-  const wide = atLeast(page, 'xl')
+  // Larger screens start larger (21px from lg); a choice then sticks.
+  const wide = atLeast(page, 'lg')
   await expect(page.getByText(wide ? '21 px' : '19 px')).toBeVisible()
   const size = wide ? 23 : 21
   await page.getByRole('button', { name: 'Larger text' }).click()
@@ -160,14 +160,13 @@ test('compare is offered once a second translation is downloaded', async ({ page
   // Side by side the names head the two columns once; stacked, every verse names them.
   if (!atLeast(page, 'lg')) return
   const names = page.locator('article').getByText('KJV', { exact: true })
-  await page.setViewportSize({ width: 1300, height: 900 })
+  // Two columns from xl; below it, and beside the verse panel, one.
+  await expect.poll(() => names.count()).toBeGreaterThan(1)
+  await page.setViewportSize({ width: breakpointPx('xl'), height: 900 })
   await expect(names).toHaveCount(1)
-  // The verse panel leaves too little room for two columns until 2xl.
   await page.getByText('The LORD is my shepherd').click()
   await expect(page.getByRole('dialog', { name: 'Psalm 23:1' })).toBeVisible()
   await expect.poll(() => names.count()).toBeGreaterThan(1)
-  await page.setViewportSize({ width: breakpointPx('2xl'), height: 900 })
-  await expect(names).toHaveCount(1)
 })
 
 test('tablets: the verse sheet sits beside the icon rail, its actions together', async ({ page }) => {
@@ -216,7 +215,7 @@ test('a downloaded Bible takes new details by itself, and offers a corrected tex
 
 test('wide screens: chapter panel and arrow keys', async ({ page }) => {
   test.skip(!atLeast(page, 'lg'), 'Runs once, in the desktop project, made wider')
-  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.setViewportSize({ width: breakpointPx('xl'), height: 900 })
   await downloadKjv(page)
   await page.goto('./read/kjv/gen/1')
   await expect(page.getByRole('heading', { name: 'Genesis 1', level: 1 })).toBeVisible()

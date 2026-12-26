@@ -5,12 +5,12 @@
  *
  * - md (768 px): icon rail instead of bottom tabs; dialogs centred instead of full screen; the verse
  *   sheet starts beside the rail
- * - lg (1120 px): sidebar with labels; verse actions in a side panel; tab pages in two columns
- * - xl (1280 px): wider reading column, arrows in its margins, compare side by side, larger text
- * - 2xl (1440 px): the reader's chapter panel; compare stays side by side beside the verse panel
- * - 3xl (1600 px): the largest default text size
+ * - lg (1120 px): sidebar with labels; verse actions in a side panel; tab pages in two columns; the
+ *   reader's arrows in its margins and larger default text
+ * - xl (1440 px): only the reader, for what needs the most room: the chapter panel and compare's
+ *   two columns (both give way to the verse panel)
  */
-export const breakpoints = { md: 48, lg: 70, xl: 80, '2xl': 90, '3xl': 100 } as const
+export const breakpoints = { md: 48, lg: 70, xl: 90 } as const
 
 export type Breakpoint = keyof typeof breakpoints
 

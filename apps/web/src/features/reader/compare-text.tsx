@@ -12,7 +12,7 @@ type Props = VerseSelection & {
 
 /**
  * Compare mode, as in the design: each verse in the translation being read, with the other
- * translation under it. With room for two columns (`xl`, or `2xl` beside the verse panel) the
+ * translation under it. With room for two columns (`xl`, and the verse panel closed) the
  * two stand side by side, like a parallel Bible, with their names above the columns. Tapping either selects the verse; highlights show
  * on the first.
  */
