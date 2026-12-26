@@ -1,6 +1,7 @@
 import { Check, ChevronDown, Columns2, Minus, Plus, Settings } from 'lucide-react'
 import { useRef } from 'react'
 import { useHideOnScroll } from './hide-on-scroll'
+import { usePopoverBelow } from './popover-below'
 import { Link } from 'react-router'
 import type { TranslationRecord } from '../../db/database'
 import { chapterTitle, readerPath, type ChapterRef } from '../bible/navigation'
@@ -36,32 +37,35 @@ export function ReaderToolbar({
   return (
     <header
       ref={bar}
-      className={`sticky top-0 z-10 flex items-center gap-1 border-b border-line bg-canvas py-2.5 ps-4 pe-3 transition-transform duration-200 motion-reduce:transition-none md:py-3 ${hidden ? 'max-md:-translate-y-full' : ''}`}
+      className={`sticky top-0 z-10 border-b border-line bg-canvas py-2.5 ps-4 pe-3 transition-transform lg:px-0 duration-200 motion-reduce:transition-none md:py-3 ${hidden ? 'max-md:-translate-y-full' : ''}`}
     >
-      <button
-        type="button"
-        onClick={onOpenPicker}
-        aria-label={`Choose book and chapter, currently ${chapterTitle(current, translation.bookNames)}`}
-        aria-haspopup="dialog"
-        className="inline-flex h-11 items-center gap-1.5 rounded-full bg-surface ps-4.5 pe-3.5 font-semibold hover:bg-accent-tint"
-      >
-        {chapterTitle(current, translation.bookNames)}
-        <ChevronDown className="size-4 flex-none" strokeWidth={2.25} aria-hidden="true" />
-      </button>
-      <TranslationMenu current={current} translation={translation} installed={installed} />
-      {compare && (
+      {/* On wide screens the bar's contents keep to the page's frame, over the text. */}
+      <div className="mx-auto flex items-center gap-1 lg:max-w-5xl lg:px-10">
         <button
           type="button"
-          onClick={compare.onToggle}
-          aria-pressed={Boolean(compare.partner)}
-          aria-label={compare.partner ? `Compare translations, on: ${translation.abbreviation} and ${compare.partner.abbreviation}` : 'Compare translations'}
-          className="flex size-11 flex-none items-center justify-center rounded-full text-ink-muted hover:bg-surface hover:text-ink aria-pressed:bg-accent-tint aria-pressed:text-accent"
+          onClick={onOpenPicker}
+          aria-label={`Choose book and chapter, currently ${chapterTitle(current, translation.bookNames)}`}
+          aria-haspopup="dialog"
+          className="inline-flex h-11 items-center gap-1.5 rounded-full bg-surface ps-4.5 pe-3.5 font-semibold hover:bg-accent-tint"
         >
-          <Columns2 className="size-4.5" strokeWidth={1.75} aria-hidden="true" />
+          {chapterTitle(current, translation.bookNames)}
+          <ChevronDown className="size-4 flex-none" strokeWidth={2.25} aria-hidden="true" />
         </button>
-      )}
-      <span className="flex-1" />
-      <TextPanel onBeforeLayoutChange={onBeforeLayoutChange} />
+        <TranslationMenu current={current} translation={translation} installed={installed} />
+        {compare && (
+          <button
+            type="button"
+            onClick={compare.onToggle}
+            aria-pressed={Boolean(compare.partner)}
+            aria-label={compare.partner ? `Compare translations, on: ${translation.abbreviation} and ${compare.partner.abbreviation}` : 'Compare translations'}
+            className="flex size-11 flex-none items-center justify-center rounded-full text-ink-muted hover:bg-surface hover:text-ink aria-pressed:bg-accent-tint aria-pressed:text-accent"
+          >
+            <Columns2 className="size-4.5" strokeWidth={1.75} aria-hidden="true" />
+          </button>
+        )}
+        <span className="flex-1" />
+        <TextPanel onBeforeLayoutChange={onBeforeLayoutChange} />
+      </div>
     </header>
   )
 }
@@ -79,6 +83,7 @@ function TranslationMenu({
   installed: TranslationRecord[]
 }) {
   const popover = useRef<HTMLDivElement>(null)
+  usePopoverBelow(popover, 'start')
   const close = () => popover.current?.hidePopover()
   return (
     <>
@@ -133,6 +138,8 @@ function TextPanel({ onBeforeLayoutChange }: { onBeforeLayoutChange?: () => void
   const size = useTextSize()
   const smallest = size === textSizes[0]
   const largest = size === textSizes[textSizes.length - 1]
+  const panel = useRef<HTMLDivElement>(null)
+  usePopoverBelow(panel, 'end')
   return (
     <>
       <button
@@ -143,7 +150,7 @@ function TextPanel({ onBeforeLayoutChange }: { onBeforeLayoutChange?: () => void
       >
         <Settings className="size-5.5" strokeWidth={1.75} aria-hidden="true" />
       </button>
-      <div id="text-panel" popover="auto" aria-label="Reading settings" className={`${popoverClasses} max-h-[calc(100dvh-5.5rem)] overflow-y-auto overscroll-contain p-4`}>
+      <div ref={panel} id="text-panel" popover="auto" aria-label="Reading settings" className={`${popoverClasses} max-h-[calc(100dvh-5.5rem)] overflow-y-auto overscroll-contain p-4`}>
         <p className="mb-2 text-xs font-semibold tracking-widest text-ink-muted uppercase">Text size</p>
         <div className="flex items-center justify-between gap-2 rounded-lg bg-surface p-1">
           <button
