@@ -297,6 +297,72 @@ test('cross references download once, then list under a verse and open in the re
   await expect(page.getByRole('button', { name: /^Download cross references/ })).toBeVisible()
 })
 
+/** Click one word inside a verse, the way a reader taps it. */
+async function clickWord(page: Page, verse: number, word: string) {
+  const point = await page.evaluate(
+    ([verse, word]) => {
+      for (const span of document.querySelectorAll(`main span[data-verse="${verse}"]`)) {
+        const walker = document.createTreeWalker(span, NodeFilter.SHOW_TEXT)
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          const at = node.textContent?.indexOf(word) ?? -1
+          if (at < 0) continue
+          const range = document.createRange()
+          range.setStart(node, at)
+          range.setEnd(node, at + word.length)
+          // Into the top quarter of the screen, clear of the bar and of the sheet on phones.
+          window.scrollBy(0, range.getBoundingClientRect().top - innerHeight / 4)
+          const box = range.getBoundingClientRect()
+          const x = box.x + box.width / 2
+          const y = box.y + box.height / 2
+          return span.contains(document.elementFromPoint(x, y)) ? { x, y } : null
+        }
+      }
+      return null
+    },
+    [String(verse), word] as const,
+  )
+  if (!point) throw new Error(`No visible "${word}" in verse ${verse}`)
+  await page.mouse.click(point.x, point.y)
+}
+
+test('original words download once, then a tapped word shows its Greek offline', async ({ page }) => {
+  test.setTimeout(180_000)
+  await downloadKjv(page)
+  await waitForServiceWorker(page)
+  await page.goto('./you')
+  await page.getByRole('button', { name: /^Download original words/ }).click()
+  await expect(page.getByRole('button', { name: 'Remove original words from this device' })).toBeVisible({
+    timeout: 60_000,
+  })
+
+  await goOffline(page)
+  await page.goto('./read/kjv/jhn/3')
+  await expect(page.getByRole('heading', { name: 'John 3', level: 1 })).toBeVisible()
+  await clickWord(page, 16, 'loved')
+  const actions = page.getByRole('dialog', { name: 'John 3:16' })
+  const card = actions.getByRole('region', { name: 'Meaning of loved' })
+  await expect(card).toContainText('ἀγαπάω')
+  await expect(card).toContainText('Strong’s G25')
+
+  // Another word in the same verse switches the card and keeps the panel open.
+  await clickWord(page, 16, 'world')
+  await expect(actions.getByRole('region', { name: 'Meaning of the world' })).toContainText('κόσμος')
+
+  // Every word of the verse, with the credit.
+  const phone = (page.viewportSize()?.width ?? 0) < 1024
+  if (phone) await actions.getByRole('button', { name: /^All words in the original/ }).click()
+  await actions.getByRole('button', { name: /^Show all \d+/ }).click()
+  await expect(actions.getByText('μονογενής').first()).toBeVisible()
+  await expect(actions.getByText(/Open Scriptures, CC BY-SA/)).toBeVisible()
+
+  // Hebrew in the Old Testament, written right to left.
+  await page.goto('./read/kjv/gen/1')
+  await clickWord(page, 1, 'created')
+  const hebrew = page.getByRole('region', { name: 'Meaning of created' }).locator('[lang="he"]')
+  await expect(hebrew).toHaveAttribute('dir', 'rtl')
+  await expect(hebrew).toHaveText(/^[\u0590-\u05FF]+$/)
+})
+
 test('a verse shares as a picture in the chosen style and shape, offline', async ({ page }) => {
   // Stand in for the system share sheet, which Firefox does not offer for files.
   await page.addInitScript(() => {

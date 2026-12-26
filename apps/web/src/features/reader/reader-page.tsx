@@ -131,9 +131,19 @@ export function ReaderPage() {
   }, [bookId, chapterNumber])
 
   // The selected verse belongs to the chapter it was chosen in, so it clears on leaving it.
-  const [selection, setSelection] = useState<{ chapter: string; verse: number } | null>(null)
+  const [selection, setSelection] = useState<{ chapter: string; verse: number; word?: string } | null>(null)
   const selectedVerse = shown && selection?.chapter === shown ? selection.verse : null
-  const selectVerse = useCallback((verse: number | null) => setSelection(verse && shown ? { chapter: shown, verse } : null), [shown])
+  // A tap on another word of the selected verse moves to that word; on the same word or the
+  // verse number, it clears the selection.
+  const selectVerse = useCallback(
+    (verse: number, word?: string) =>
+      setSelection((current) => {
+        if (!shown) return null
+        if (current?.chapter !== shown || current.verse !== verse) return { chapter: shown, verse, word }
+        return word && word !== current.word ? { ...current, word } : null
+      }),
+    [shown],
+  )
   const closeActions = useCallback(() => setSelection(null), [])
 
   // Wide screens: ← / → turn the chapter while nothing else wants the keys.
@@ -238,7 +248,7 @@ export function ReaderPage() {
         )}
       </div>
       {selectedVerse && (
-        <VerseActions translation={translation} verseRef={{ ...ref, verse: selectedVerse }} onClose={closeActions} />
+        <VerseActions translation={translation} verseRef={{ ...ref, verse: selectedVerse }} word={selection?.word} onClose={closeActions} />
       )}
       {pickerOpen && <BookPicker translationId={translationId} current={ref} onClose={() => setPickerOpen(false)} />}
     </div>

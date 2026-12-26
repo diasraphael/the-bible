@@ -71,6 +71,8 @@ export type Manifest = {
   translations: TranslationManifest[]
   /** Cross references between verses, a separate download used with any translation. */
   crossReferences?: CrossReferencesManifest
+  /** The Hebrew and Greek words behind each verse, a separate download used with any translation. */
+  wordStudy?: WordStudyManifest
 }
 
 export type CrossReferencesManifest = {
@@ -87,6 +89,24 @@ export type CrossReferencesManifest = {
   licenseUrl: string
   sourceUrl: string
   source: { name: string; url: string; date: string }
+}
+
+export type WordStudyManifest = Omit<CrossReferencesManifest, 'references'> & {
+  /** Dictionary entries (Strong's numbers) used. */
+  words: number
+}
+
+/** A Strong's dictionary entry: `[word, transliteration, meaning, KJV renderings]`. */
+export type OriginalWordEntry = [lemma: string, transliteration: string, meaning: string, kjv: string]
+
+/**
+ * The generated word study file: each verse's original words in order, as `[Strong's key, the
+ * KJV's English for it]` by verse code (see cross-references/codes.ts), and the dictionary.
+ */
+export type WordStudyFile = {
+  schema: 1
+  words: Record<string, OriginalWordEntry>
+  verses: Record<string, [key: string, english: string][]>
 }
 
 /** The generated cross reference file: each verse's references, by verse code (see codes.ts). */

@@ -1,0 +1,15 @@
+{
+  "tagsFrom": "kjv",
+  "greekFile": "strongs/strongs-greek-dictionary.js.gz",
+  "hebrewFile": "strongs/strongs-hebrew-dictionary.js.gz",
+  "license": "CC BY-SA 3.0",
+  "licenseNote": "James Strong's Greek (1890) and Hebrew (1894) dictionaries are public domain. The digital text is Open Scriptures' JSON (github.com/openscriptures/strongs, commit 0acd2f2): 'Copyright 2009/2010, Open Scriptures. CC-BY-SA', from Ulrik Petersen's Greek XML and David Instone-Brewer's and David Troidl's Hebrew text. No version is given; 3.0 was current when it was published. The words come from the public-domain KJV's Strong's tags (eBible.org eng-kjv). The app keeps each entry's word, transliteration, pronunciation, definition and KJV renderings, and leaves out derivations.",
+  "attribution": "Original words: Strong's Greek (1890) and Hebrew (1894) dictionaries, public domain; digital text by Open Scriptures, CC BY-SA. Words matched through the KJV's Strong's numbers (eBible.org). Meanings are in English.",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "sourceUrl": "https://github.com/openscriptures/strongs",
+  "source": {
+    "name": "Open Scriptures, Strong's dictionaries (JSON)",
+    "url": "https://github.com/openscriptures/strongs/tree/0acd2f251c2d35ff8db2dece4e0593979d3ac223",
+    "date": "2026-12-26"
+  }
+}

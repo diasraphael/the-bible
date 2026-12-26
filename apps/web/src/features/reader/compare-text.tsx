@@ -23,7 +23,7 @@ export function CompareText({ rows, mainLabel, otherLabel, marks, selected = nul
         <Label className="text-ink-muted">{otherLabel}</Label>
       </div>
       {/* Keyboard users select a verse with its number, which is a button; this adds tapping the text. */}
-      <div className="leading-[calc(var(--reading-leading)-0.15)]" onClick={verseTapHandler(selected, onSelectVerse)}>
+      <div className="leading-[calc(var(--reading-leading)-0.15)]" onClick={verseTapHandler(onSelectVerse)}>
         {rows.map(({ verse, main, other }) => (
           <div
             key={verse}

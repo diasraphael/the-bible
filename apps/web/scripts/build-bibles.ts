@@ -12,12 +12,22 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gunzipSync } from 'node:zlib'
 import { books, type BookId } from '../src/features/bible/books.ts'
-import type { Chapter, CrossReferencesFile, CrossReferencesManifest, Manifest, TranslationFile, TranslationManifest } from '../src/features/bible/types.ts'
+import type {
+  Chapter,
+  CrossReferencesFile,
+  CrossReferencesManifest,
+  Manifest,
+  TranslationFile,
+  TranslationManifest,
+  WordStudyFile,
+  WordStudyManifest,
+} from '../src/features/bible/types.ts'
 import { encodeReferences, encodeVerse, type VerseRef } from '../src/features/cross-references/codes.ts'
 import { versesOf } from '../src/features/bible/verses.ts'
 import { verseBlocksOf } from '../src/features/reader/verse-parts.ts'
 import { parseCrossReferences, type Row } from './cross-references.ts'
 import { parseUsfx } from './usfx.ts'
+import { parseKjvTags, parseStrongsScript, toEntry, unrendered } from './word-study.ts'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
 const sourcesDir = resolve(root, 'data/sources')
@@ -57,6 +67,15 @@ type CrossReferencesConfig = Omit<CrossReferencesManifest, 'file' | 'bytes' | 't
 }
 const crossReferencesConfig: CrossReferencesConfig = JSON.parse(readFileSync(resolve(sourcesDir, 'cross-references.json'), 'utf8'))
 
+type WordStudyConfig = Omit<WordStudyManifest, 'file' | 'bytes' | 'textHash' | 'verses' | 'words'> & {
+  /** The translation whose Strong's numbers link verses to words. */
+  tagsFrom: string
+  greekFile: string
+  hebrewFile: string
+  licenseNote: string
+}
+const wordStudyConfig: WordStudyConfig = JSON.parse(readFileSync(resolve(sourcesDir, 'word-study.json'), 'utf8'))
+
 function hashInputs(): string {
   const hash = createHash('sha256')
   const files = [
@@ -64,6 +83,10 @@ function hashInputs(): string {
     resolve(sourcesDir, 'cross-references.json'),
     resolve(sourcesDir, crossReferencesConfig.file),
     ...['cross-references.ts', '../src/features/cross-references/codes.ts'].map((f) => resolve(scriptsDir, f)),
+    resolve(sourcesDir, 'word-study.json'),
+    resolve(sourcesDir, wordStudyConfig.greekFile),
+    resolve(sourcesDir, wordStudyConfig.hebrewFile),
+    resolve(scriptsDir, 'word-study.ts'),
     ...sources.flatMap((s) => [s.file, ...(s.bookNamesFile ? [s.bookNamesFile] : [])].map((f) => resolve(sourcesDir, f))),
     ...['build-bibles.ts', 'usfx.ts'].map((f) => resolve(scriptsDir, f)),
     resolve(scriptsDir, '../src/features/bible/books.ts'),
@@ -207,6 +230,7 @@ function build() {
   }
 
   manifest.crossReferences = buildCrossReferences(verseCounts.get('kjv')!)
+  manifest.wordStudy = buildWordStudy()
   writeFileSync(manifestPath, JSON.stringify(manifest))
 }
 
@@ -265,6 +289,57 @@ function buildCrossReferences(kjvVerses: Map<string, number>): CrossReferencesMa
     `✓ Cross references: ${references} for ${byVerse.size} verses, ${(entry.bytes / 1e6).toFixed(1)} MB, ${Date.now() - started} ms`,
   )
   if (dropped.length > 0) console.log(`  ${dropped.length} dropped (verse not in the KJV): ${dropped.join('; ')}`)
+  return entry
+}
+
+/**
+ * The Hebrew and Greek words behind each verse: the KJV's Strong's numbers, and the dictionary
+ * entries they point to (only those used). Every number must have an entry.
+ */
+function buildWordStudy(): WordStudyManifest {
+  const started = Date.now()
+  const { tagsFrom, greekFile, hebrewFile, licenseNote: _licenseNote, ...config } = wordStudyConfig
+  const read = (file: string) => gunzipSync(readFileSync(resolve(sourcesDir, file))).toString('utf8')
+  const dictionary = { ...parseStrongsScript(read(greekFile)), ...parseStrongsScript(read(hebrewFile)) }
+  const source = sources.find((s) => s.id === tagsFrom)
+  if (!source) fail(`word study: no translation ${tagsFrom}`)
+  const tags = parseKjvTags(read(source.file))
+
+  const file: WordStudyFile = { schema: 1, words: {}, verses: {} }
+  const missing = new Set<string>()
+  for (const [code, words] of [...tags].sort(([a], [b]) => a - b)) {
+    const kept: [string, string][] = []
+    for (const [key, english] of words) {
+      const found = dictionary[key]
+      if (!found) {
+        missing.add(key)
+        continue
+      }
+      const entry = (file.words[key] ??= toEntry(found))
+      // Hebrew in the Old Testament, Greek in the New: a mismatch means the tags are misread.
+      if (code < 40_000_000 !== key.startsWith('H')) fail(`word study: ${key} in verse ${code}`)
+      if (!unrendered(entry)) kept.push([key, english])
+    }
+    if (kept.length > 0) file.verses[code] = kept
+  }
+  // Entries only reached through unrendered words are not needed.
+  const used = new Set(Object.values(file.verses).flatMap((words) => words.map(([key]) => key)))
+  for (const key of Object.keys(file.words)) if (!used.has(key)) delete file.words[key]
+  if (missing.size > 20) fail(`word study: ${missing.size} Strong's numbers have no dictionary entry, first: ${[...missing][0]}`)
+
+  const json = JSON.stringify(file)
+  const name = 'word-study.json'
+  writeFileSync(resolve(outDir, name), json)
+  const entry: WordStudyManifest = {
+    ...config,
+    file: name,
+    bytes: Buffer.byteLength(json),
+    textHash: createHash('sha256').update(json).digest('hex').slice(0, 16),
+    verses: Object.keys(file.verses).length,
+    words: used.size,
+  }
+  console.log(`✓ Word study: ${entry.words} words for ${entry.verses} verses, ${(entry.bytes / 1e6).toFixed(1)} MB, ${Date.now() - started} ms`)
+  if (missing.size > 0) console.log(`  ${missing.size} Strong's numbers without an entry: ${[...missing].join(', ')}`)
   return entry
 }
 

@@ -17,6 +17,7 @@ import { verseTitle } from '../bible/navigation'
 import { copyText, verseMessage } from '../bible/share-verse'
 import { CrossReferencesList } from '../cross-references/cross-references-list'
 import { ShareVerseDialog } from '../share/share-verse-dialog'
+import { OriginalWords } from '../study/original-words'
 import { highlightStyles } from './highlight-colors'
 
 /** Matches the `lg` breakpoint, where the actions are a side panel instead of a bottom sheet. */
@@ -27,7 +28,18 @@ const desktop = '(min-width: 70rem)'
  * A bottom sheet on phones and a panel on the right on desktop. It is not modal: tapping
  * another verse moves the selection, and Escape or Close clears it.
  */
-export function VerseActions({ translation, verseRef, onClose }: { translation: TranslationRecord; verseRef: VerseRef; onClose: () => void }) {
+export function VerseActions({
+  translation,
+  verseRef,
+  word,
+  onClose,
+}: {
+  translation: TranslationRecord
+  verseRef: VerseRef
+  /** The word tapped in the verse, if any: its original word is shown first. */
+  word?: string
+  onClose: () => void
+}) {
   const { bookId, chapter, verse } = verseRef
   const data = useLiveQuery(async () => {
     const ref = { bookId, chapter, verse }
@@ -181,6 +193,8 @@ export function VerseActions({ translation, verseRef, onClose }: { translation: 
           <NoteEditor key={`${bookId}.${chapter}.${verse}`} verseRef={verseRef} note={data.note} />
         </div>
       )}
+
+      <OriginalWords translation={translation} verseRef={verseRef} word={word} />
 
       <CrossReferencesList translation={translation} verseRef={verseRef} />
 

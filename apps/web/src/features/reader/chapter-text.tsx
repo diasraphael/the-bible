@@ -32,7 +32,7 @@ export function ChapterText({
 }: Props) {
   const blocks = useMemo(() => (layout === 'verses' ? verseBlocksOf(chapterBlocks) : chapterBlocks), [layout, chapterBlocks])
   const parts = useMemo(() => versePartsOf(blocks), [blocks])
-  const onClick = verseTapHandler(selected, onSelectVerse)
+  const onClick = verseTapHandler(onSelectVerse)
 
   return (
     // Keyboard users select a verse with its number, which is a button; this adds tapping the text.
