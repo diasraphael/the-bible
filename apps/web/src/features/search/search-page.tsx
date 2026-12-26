@@ -5,11 +5,21 @@ import { Link, useSearchParams } from 'react-router'
 import { getChapterVerses, listTranslations } from '../../db/bible-store'
 import type { TranslationRecord } from '../../db/database'
 import { getLastReadingProgress } from '../../db/user-store'
+import type { BookId } from '../bible/books'
 import { bookName, chapterTitle, getBook, readerPath, verseTitle } from '../bible/navigation'
+import { useMediaQuery, wideScreen } from '../../lib/use-media-query'
 import { BookList } from '../reader/book-list'
+import { BookBrowser } from './book-browser'
 import { parseReference, type Reference } from './reference'
 import { loadSearchable } from './searchable'
-import { highlightParts, searchVerses, termsOf, type PreparedTranslation, type SearchableVerse } from './text-search'
+import {
+  countByBook,
+  highlightParts,
+  searchVerses,
+  termsOf,
+  type PreparedTranslation,
+  type SearchableVerse,
+} from './text-search'
 
 /**
  * Search tab, the design's "Find a passage": one box for references (`John 3:16`) and words
@@ -23,8 +33,9 @@ export function SearchPage() {
 
   const translations = useLiveQuery(async () => {
     const [installed, progress] = await Promise.all([listTranslations(), getLastReadingProgress()])
-    return { installed, preferred: progress?.translationId }
+    return { installed, preferred: progress?.translationId, progress }
   })
+  const wide = useMediaQuery(wideScreen)
   const chosen = params.get('t')
   const translation =
     translations?.installed.find((t) => t.id === chosen) ??
@@ -43,7 +54,9 @@ export function SearchPage() {
   }
 
   return (
-    <div className="mx-auto flex max-w-xl flex-col gap-3.5 px-5 pt-6 pb-10 md:px-8 md:pt-10">
+    // Phones and tablets: one column. Wide screens: the books beside their chapters, and the
+    // results beside a list of the books they are in.
+    <div className="mx-auto flex max-w-xl flex-col gap-3.5 px-5 pt-6 pb-10 md:px-8 md:pt-10 lg:max-w-5xl lg:px-10 lg:pt-12">
       <h1 className="text-4xl font-medium tracking-tight">Find a passage</h1>
 
       <form role="search" onSubmit={(event) => event.preventDefault()} className="relative">
@@ -75,6 +88,13 @@ export function SearchPage() {
             query={deferredQuery}
             translation={translation}
             searchable={searchable}
+            wide={wide}
+          />
+        ) : wide ? (
+          <BookBrowser
+            key={translation.id}
+            translationId={translation.id}
+            current={translations?.progress?.translationId === translation.id ? translations.progress : undefined}
           />
         ) : (
           <BookList translationId={translation.id} />
@@ -138,18 +158,24 @@ function Results({
   query,
   translation,
   searchable,
+  wide,
 }: {
   query: string
   translation: TranslationRecord
   searchable: PreparedTranslation | null | 'failed'
+  wide: boolean
 }) {
   const parsed = parseReference(query, translation.bookNames)
   const [limit, setLimit] = useState(pageSize)
+  // Wide screens can narrow the results to one book.
+  const [book, setBook] = useState<BookId | null>(null)
   const failed = searchable === 'failed'
   const prepared = failed ? null : searchable
 
   const matches = useMemo(() => (prepared ? searchVerses(prepared, query) : null), [prepared, query])
   const terms = useMemo(() => termsOf(query), [query])
+  const shown = wide && book ? (matches ?? []).filter((verse) => verse.bookId === book) : (matches ?? [])
+  const showBooks = wide && matches && matches.length > 0
 
   return (
     <div className="mt-2 flex flex-col gap-4">
@@ -168,23 +194,81 @@ function Results({
             {matches.length.toLocaleString('en-US')} {matches.length === 1 ? 'verse' : 'verses'} in{' '}
             {translation.abbreviation}
           </h2>
-          <ol className="mt-1">
-            {matches.slice(0, limit).map((verse) => (
-              <ResultRow key={`${verse.bookId}${verse.chapter}:${verse.verse}`} verse={verse} terms={terms} translation={translation} />
-            ))}
-          </ol>
-          {matches.length > limit && (
-            <button
-              type="button"
-              onClick={() => setLimit((n) => n + pageSize * 2)}
-              className="mt-4 h-11 w-full rounded-full bg-surface text-sm font-semibold hover:bg-accent-tint"
-            >
-              Show more ({(matches.length - limit).toLocaleString('en-US')} left)
-            </button>
-          )}
+          <div className={showBooks ? 'mt-3 grid grid-cols-[14rem_minmax(0,1fr)] items-start gap-8' : ''}>
+            {showBooks && (
+              <BookFilter
+                counts={countByBook(matches)}
+                total={matches.length}
+                chosen={book}
+                names={translation.bookNames}
+                language={translation.language}
+                onChoose={(next) => {
+                  setBook(next)
+                  setLimit(pageSize)
+                }}
+              />
+            )}
+            <div>
+              <ol className={showBooks ? '-mt-3' : 'mt-1'}>
+                {shown.slice(0, limit).map((verse) => (
+                  <ResultRow key={`${verse.bookId}${verse.chapter}:${verse.verse}`} verse={verse} terms={terms} translation={translation} />
+                ))}
+              </ol>
+              {shown.length > limit && (
+                <button
+                  type="button"
+                  onClick={() => setLimit((n) => n + pageSize * 2)}
+                  className="mt-4 h-11 w-full rounded-full bg-surface text-sm font-semibold hover:bg-accent-tint"
+                >
+                  Show more ({(shown.length - limit).toLocaleString('en-US')} left)
+                </button>
+              )}
+            </div>
+          </div>
         </section>
       )}
     </div>
+  )
+}
+
+/** Wide screens: the books the results are in, with how many each has; choosing one narrows the list. */
+function BookFilter({
+  counts,
+  total,
+  chosen,
+  names,
+  language,
+  onChoose,
+}: {
+  counts: { bookId: BookId; count: number }[]
+  total: number
+  chosen: BookId | null
+  names: TranslationRecord['bookNames']
+  language?: string
+  onChoose: (book: BookId | null) => void
+}) {
+  const rows: { id: BookId | null; label: string; count: number }[] = [
+    { id: null, label: 'All books', count: total },
+    ...counts.map(({ bookId, count }) => ({ id: bookId, label: bookName(bookId, names), count })),
+  ]
+  return (
+    <nav aria-label="Books with results" lang={language} className="sticky top-6 max-h-[calc(100dvh-3rem)] overflow-y-auto overscroll-contain">
+      <ul className="flex flex-col gap-0.5">
+        {rows.map((row) => (
+          <li key={row.id ?? 'all'}>
+            <button
+              type="button"
+              aria-pressed={chosen === row.id}
+              onClick={() => onChoose(row.id)}
+              className="flex min-h-10 w-full items-center justify-between gap-3 rounded-md px-3 text-start text-sm hover:bg-surface aria-pressed:bg-accent-tint aria-pressed:font-semibold aria-pressed:text-accent"
+            >
+              <span>{row.label}</span>
+              <span className="text-xs text-ink-muted tabular-nums">{row.count.toLocaleString('en-US')}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </nav>
   )
 }
 
@@ -235,12 +319,12 @@ function ReferenceCard({ reference, translation }: { reference: Reference; trans
   const to = `${readerPath(translation.id, ref)}${reference.kind === 'verse' ? `#v${reference.verse}` : ''}`
 
   return (
-    <Link to={to} lang={translation.language} className="group block rounded-[1.375rem] bg-accent p-5 text-on-accent">
+    <Link to={to} lang={translation.language} className="group block rounded-[1.375rem] bg-accent p-5 text-on-accent lg:p-7">
       <span className="flex items-center justify-between gap-3">
-        <span className="text-2xl font-medium">{title}</span>
+        <span className="text-2xl font-medium lg:text-3xl">{title}</span>
         <ArrowRight className="size-6 flex-none transition-transform group-hover:translate-x-0.5" strokeWidth={2} aria-hidden="true" />
       </span>
-      {verseText && <span className="mt-2 block leading-relaxed opacity-90">{verseText}</span>}
+      {verseText && <span className="mt-2 block leading-relaxed opacity-90 lg:mt-3 lg:max-w-3xl lg:text-lg">{verseText}</span>}
       {reference.kind === 'book' && (
         <span className="mt-1 block text-sm opacity-85">
           {getBook(reference.bookId).chapters} chapters · opens at chapter 1

@@ -56,3 +56,10 @@ export function highlightParts(text: string, terms: readonly string[]): { text: 
   if (last < text.length) parts.push({ text: text.slice(last), match: false })
   return parts
 }
+
+/** How many matches each book has, in the order the matches come (canonical order). */
+export function countByBook(matches: readonly SearchableVerse[]): { bookId: BookId; count: number }[] {
+  const counts = new Map<BookId, number>()
+  for (const verse of matches) counts.set(verse.bookId, (counts.get(verse.bookId) ?? 0) + 1)
+  return [...counts].map(([bookId, count]) => ({ bookId, count }))
+}

@@ -241,6 +241,38 @@ test('the desktop sidebar folds to icons, and stays that way', async ({ page }) 
   await expect.poll(width).toBe(200)
 })
 
+test('wide screens: books beside their chapters, results by book, saved verses in cards', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) < 768, 'Runs once, in the desktop project')
+  await downloadKjv(page)
+
+  // The books down the side, the chosen book's chapters beside them.
+  await page.goto('./search')
+  await expect(page.getByRole('heading', { name: 'Genesis', level: 2 })).toBeVisible()
+  await page.getByRole('button', { name: 'New Testament' }).click()
+  await page.getByRole('button', { name: 'Romans', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Romans', level: 2 })).toBeVisible()
+  await page.getByRole('navigation', { name: 'Romans chapters' }).getByRole('link', { name: 'Romans 8' }).click()
+  await expect(page.getByRole('heading', { name: 'Romans 8', level: 1 })).toBeVisible()
+
+  // Results narrow to one book.
+  await page.goto('./search?q=love%20one%20another')
+  const books = page.getByRole('navigation', { name: 'Books with results' })
+  await expect(books.getByRole('button', { name: /^All books/ })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('listitem').filter({ hasText: 'Romans 13:8' })).toBeVisible()
+  await books.getByRole('button', { name: /^1 John/ }).click()
+  const results = page.getByRole('region', { name: /verses in KJV/ }).locator('ol > li')
+  await expect(results).toHaveCount(5)
+  await expect(results.filter({ hasNotText: '1 John' })).toHaveCount(0)
+
+  // Saved: the tabs with how many each holds.
+  await page.goto('./read/kjv/jhn/3')
+  await verse16(page).click()
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  await page.goto('./saved')
+  await expect(page.getByRole('button', { name: /^Bookmarks/ })).toHaveText('Bookmarks1')
+  await expect(page.getByRole('list', { name: 'Bookmarks' })).toContainText('John 3:16')
+})
+
 test('on phones the reader bar slides away while reading down, and back on scrolling up', async ({ page }) => {
   test.skip((page.viewportSize()?.width ?? 0) >= 768, 'The bar stays put from tablet width up')
   await downloadKjv(page)
