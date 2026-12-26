@@ -187,8 +187,8 @@ export function ReaderPage() {
 
   // About 62 characters a line at any text size (both fonts average ~0.53em a character),
   // plus the translation labels in compare mode, plus the article's side padding (md:px-10).
-  // With room, compare shows two columns of about 30em. From lg the column also leaves 5rem on
-  // each side for the margin arrows, unless the verse panel has hidden them.
+  // With room, compare shows two columns of about 30em. From lg the arrows (2.5rem each side,
+  // like the tab pages' padding) take the place of the side padding, unless the verse panel has hidden them.
   const measure = (partner ? 36 : 33) * textSize
   const sideBySide = Boolean(partner) && roomForTwoColumns
   const wideMeasure = sideBySide ? 62 * textSize : measure
@@ -205,12 +205,13 @@ export function ReaderPage() {
         compare={others.length ? { partner, onToggle: toggleCompare } : undefined}
         onBeforeLayoutChange={noteVerse}
       />
-      <div className="flex">
+      {/* Wide screens: the text, its arrows and the chapter panel keep to the tab pages' 64rem frame. */}
+      <div className="mx-auto flex w-full lg:max-w-5xl">
         <div className="relative min-w-0 flex-1">
           <MarginArrows current={ref} translationId={translationId} names={translation.bookNames} besidePanel={Boolean(selectedVerse)} />
           <article
             style={{ '--measure': `${measure}px`, '--wide-measure': `${wideMeasure}px` } as CSSProperties}
-            className={`mx-auto w-full max-w-[calc(var(--measure)+5rem)] px-7 pt-10 md:px-10 md:pt-12 ${selectedVerse ? 'lg:max-w-[calc(var(--wide-measure)+5rem)]' : 'lg:max-w-[min(calc(var(--wide-measure)+5rem),calc(100%-10rem))]'} ${selectedVerse ? 'pb-[24rem] lg:pb-12' : 'pb-12'}`}
+            className={`mx-auto w-full max-w-[calc(var(--measure)+5rem)] px-7 pt-10 md:px-10 md:pt-12 ${selectedVerse ? 'lg:max-w-[calc(var(--wide-measure)+5rem)]' : 'lg:max-w-[min(var(--wide-measure),calc(100%-5rem))] lg:px-0'} ${selectedVerse ? 'pb-[24rem] lg:pb-12' : 'pb-12'}`}
             aria-labelledby="chapter-title"
           >
             <p lang={translation.language} className="text-[0.8125rem] font-semibold tracking-widest text-label uppercase">

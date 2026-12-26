@@ -53,13 +53,13 @@ function MarginArrow({
   const Icon = direction === 'previous' ? ChevronLeft : ChevronRight
   const label = `${direction === 'previous' ? 'Previous' : 'Next'} chapter: ${chapterTitle(target, names)} (${direction === 'previous' ? '←' : '→'})`
   return (
-    <div className={`pointer-events-none absolute inset-y-0 hidden w-20 lg:block ${direction === 'previous' ? 'start-0' : 'end-0'}`}>
+    <div className={`pointer-events-none absolute inset-y-0 hidden w-10 lg:block ${direction === 'previous' ? 'start-0' : 'end-0'}`}>
       <Link
         to={readerPath(translationId, target)}
         title={label}
         aria-hidden="true"
         tabIndex={-1}
-        className="pointer-events-auto sticky top-[calc(50dvh-1.5rem)] mx-auto flex size-12 items-center justify-center rounded-full text-ink-muted hover:bg-surface hover:text-accent"
+        className="pointer-events-auto sticky top-[calc(50dvh-1.25rem)] mx-auto flex size-10 items-center justify-center rounded-full text-ink-muted hover:bg-surface hover:text-accent"
       >
         <Icon className="size-7" strokeWidth={1.75} />
       </Link>
@@ -93,10 +93,10 @@ export function ChapterPanel({
     <aside
       aria-label="This book and chapter"
       className={`hidden flex-none overflow-x-clip transition-[width] duration-300 ease-out motion-reduce:transition-none xl:block ${
-        open ? 'w-64' : 'w-16'
+        open ? 'w-56' : 'w-16'
       }`}
     >
-      <div className="sticky top-[5.5rem] flex max-h-[calc(100dvh-7rem)] w-58 flex-col overflow-y-auto pt-11 pb-6">
+      <div className="sticky top-[5.5rem] flex max-h-[calc(100dvh-7rem)] w-50 flex-col overflow-y-auto pt-11 pb-6">
         <div className="mb-3 flex items-center gap-2">
           <button
             type="button"

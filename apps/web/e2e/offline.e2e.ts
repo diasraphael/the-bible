@@ -240,7 +240,7 @@ test('wide screens: chapter panel and arrow keys', async ({ page }) => {
   await page.reload()
   await expect.poll(panelWidth).toBe(64)
   await page.getByRole('button', { name: 'Show chapters' }).click()
-  await expect.poll(panelWidth).toBe(256)
+  await expect.poll(panelWidth).toBe(224)
   await expect(panel.getByRole('link', { name: 'Genesis 2', exact: true })).toBeVisible()
 
   // ← and → turn the chapter.
