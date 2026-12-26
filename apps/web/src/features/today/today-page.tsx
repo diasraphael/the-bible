@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { Page } from '../../components/page'
 import { Bookmark, ChevronRight, Settings, Share } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
@@ -21,7 +22,7 @@ export function TodayPage() {
   return (
     // Phones and tablets: one column. Wide screens: Continue reading and the verse of the day side
     // by side, then the verses saved most recently.
-    <div className="mx-auto flex max-w-xl flex-col gap-4 px-5 pt-7 pb-10 md:px-8 md:pt-10 lg:grid lg:max-w-5xl lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-5 lg:px-10 lg:pt-12">
+    <Page className="gap-4 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-5">
       <header className="flex items-start justify-between lg:col-span-2 lg:mb-2">
         <div>
           <p className="text-sm text-ink-muted">{dateFormat.format(today)}</p>
@@ -44,7 +45,7 @@ export function TodayPage() {
       <div className="empty:hidden lg:col-span-2">
         <InstallHint />
       </div>
-    </div>
+    </Page>
   )
 }
 

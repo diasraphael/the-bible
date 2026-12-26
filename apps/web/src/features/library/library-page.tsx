@@ -44,7 +44,7 @@ export function LibraryPage() {
   return (
     // Phones and tablets: tabs above a list. Wide screens: the tabs down the side and the verses as
     // cards in two columns.
-    <Page wide>
+    <Page>
       <PageTitle>Saved</PageTitle>
 
       <div className="lg:mt-8 lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:items-start lg:gap-8">

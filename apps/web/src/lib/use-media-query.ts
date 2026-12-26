@@ -1,7 +1,10 @@
 import { useSyncExternalStore } from 'react'
+import { mediaQuery, type Breakpoint } from './breakpoints'
 
-/** Tailwind's `lg` breakpoint (see `--breakpoint-lg`): wide screens get side-by-side layouts. */
-export const wideScreen = '(min-width: 70rem)'
+/** Whether the screen is at least as wide as a breakpoint, like a `lg:` class. */
+export function useBreakpoint(breakpoint: Breakpoint): boolean {
+  return useMediaQuery(mediaQuery(breakpoint))
+}
 
 /** Whether a media query matches now, following changes (window resized, device rotated). */
 export function useMediaQuery(query: string): boolean {

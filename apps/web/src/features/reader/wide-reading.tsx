@@ -8,19 +8,31 @@ import type { VerseMarks } from './verse-select'
 
 /*
  * What the reader adds on wide screens, where the text column (kept to a comfortable line
- * length) leaves room on both sides: chapter arrows in the margins (80rem), and a panel with the
- * book's chapters and this chapter's highlights, bookmarks and notes (90rem).
+ * length) leaves room on both sides: chapter arrows in the margins (xl), and a panel with the
+ * book's chapters and this chapter's highlights, bookmarks and notes (2xl).
  */
 
 /**
  * Previous / next chapter in the side margins, staying in the middle of the screen while reading.
  * Mouse only: keyboard and screen reader users have the chapter bar under the text and ← / →.
  */
-export function MarginArrows({ current, translationId, names }: { current: ChapterRef; translationId: string; names?: BookNames }) {
+export function MarginArrows({
+  current,
+  translationId,
+  names,
+  besidePanel,
+}: {
+  current: ChapterRef
+  translationId: string
+  names?: BookNames
+  /** The verse panel is open, so the margins are narrower: the arrows wait for `2xl`. */
+  besidePanel: boolean
+}) {
+  const props = { translationId, names, besidePanel }
   return (
     <>
-      <MarginArrow target={previousChapter(current)} translationId={translationId} names={names} direction="previous" />
-      <MarginArrow target={nextChapter(current)} translationId={translationId} names={names} direction="next" />
+      <MarginArrow target={previousChapter(current)} {...props} direction="previous" />
+      <MarginArrow target={nextChapter(current)} {...props} direction="next" />
     </>
   )
 }
@@ -29,18 +41,20 @@ function MarginArrow({
   target,
   translationId,
   names,
+  besidePanel,
   direction,
 }: {
   target: ChapterRef | null
   translationId: string
   names?: BookNames
+  besidePanel: boolean
   direction: 'previous' | 'next'
 }) {
   if (!target) return null
   const Icon = direction === 'previous' ? ChevronLeft : ChevronRight
   const label = `${direction === 'previous' ? 'Previous' : 'Next'} chapter: ${chapterTitle(target, names)} (${direction === 'previous' ? '←' : '→'})`
   return (
-    <div className={`pointer-events-none absolute inset-y-0 hidden w-20 xl:block ${direction === 'previous' ? 'start-0' : 'end-0'}`}>
+    <div className={`pointer-events-none absolute inset-y-0 hidden w-20 ${besidePanel ? '2xl:block' : 'xl:block'} ${direction === 'previous' ? 'start-0' : 'end-0'}`}>
       <Link
         to={readerPath(translationId, target)}
         title={label}
@@ -79,7 +93,7 @@ export function ChapterPanel({
   return (
     <aside
       aria-label="This book and chapter"
-      className={`hidden flex-none overflow-x-clip transition-[width] duration-300 ease-out motion-reduce:transition-none min-[90rem]:block ${
+      className={`hidden flex-none overflow-x-clip transition-[width] duration-300 ease-out motion-reduce:transition-none 2xl:block ${
         open ? 'w-64' : 'w-16'
       }`}
     >

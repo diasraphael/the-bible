@@ -18,14 +18,16 @@ import { copyText, verseMessage } from '../bible/share-verse'
 import { CrossReferencesList } from '../cross-references/cross-references-list'
 import { ShareVerseDialog } from '../share/share-verse-dialog'
 import { OriginalWords } from '../study/original-words'
+import { mediaQuery } from '../../lib/breakpoints'
 import { highlightStyles } from './highlight-colors'
 
-/** Matches the `lg` breakpoint, where the actions are a side panel instead of a bottom sheet. */
-const desktop = '(min-width: 70rem)'
+/** From `lg` the actions are a side panel instead of a bottom sheet. */
+const desktop = mediaQuery('lg')
 
 /**
  * Actions for the selected verse: highlight, copy, share, save and a note.
- * A bottom sheet on phones and a panel on the right on desktop. It is not modal: tapping
+ * A bottom sheet on phones (on tablets beside the icon rail, its content kept to a phone's width)
+ * and a panel on the right on desktop. It is not modal: tapping
  * another verse moves the selection, and Escape or Close clears it.
  */
 export function VerseActions({
@@ -111,7 +113,7 @@ export function VerseActions({
       tabIndex={-1}
       role="dialog"
       aria-labelledby={titleId}
-      className="fixed inset-x-0 bottom-0 z-20 max-h-[85dvh] overflow-y-auto rounded-t-[1.625rem] bg-sheet px-5 pt-2.5 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-ink shadow-[0_-10px_32px_rgb(30_26_20/0.2)] outline-none lg:start-auto lg:top-0 lg:w-[21.25rem] lg:max-h-none lg:rounded-none lg:border-s lg:border-line lg:bg-canvas lg:px-6 lg:pt-6 lg:shadow-none"
+      className="fixed inset-x-0 bottom-0 z-20 max-h-[85dvh] overflow-y-auto rounded-t-[1.625rem] bg-sheet px-5 pt-2.5 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-ink shadow-[0_-10px_32px_rgb(30_26_20/0.2)] outline-none md:start-[4.5rem] md:px-[max(1.25rem,calc((100%-4.5rem-36rem)/2))] lg:start-auto lg:top-0 lg:w-[21.25rem] lg:max-h-none lg:rounded-none lg:border-s lg:border-line lg:bg-canvas lg:px-6 lg:pt-6 lg:shadow-none"
     >
       <div className="mx-auto mb-1.5 h-1 w-10 rounded-full bg-line lg:hidden" aria-hidden="true" />
 

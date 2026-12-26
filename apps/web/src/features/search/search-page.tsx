@@ -7,7 +7,8 @@ import type { TranslationRecord } from '../../db/database'
 import { getLastReadingProgress } from '../../db/user-store'
 import type { BookId } from '../bible/books'
 import { bookName, chapterTitle, getBook, readerPath, verseTitle } from '../bible/navigation'
-import { useMediaQuery, wideScreen } from '../../lib/use-media-query'
+import { Page } from '../../components/page'
+import { useBreakpoint } from '../../lib/use-media-query'
 import { BookList } from '../reader/book-list'
 import { BookBrowser } from './book-browser'
 import { parseReference, type Reference } from './reference'
@@ -35,7 +36,7 @@ export function SearchPage() {
     const [installed, progress] = await Promise.all([listTranslations(), getLastReadingProgress()])
     return { installed, preferred: progress?.translationId, progress }
   })
-  const wide = useMediaQuery(wideScreen)
+  const wide = useBreakpoint('lg')
   const chosen = params.get('t')
   const translation =
     translations?.installed.find((t) => t.id === chosen) ??
@@ -56,7 +57,7 @@ export function SearchPage() {
   return (
     // Phones and tablets: one column. Wide screens: the books beside their chapters, and the
     // results beside a list of the books they are in.
-    <div className="mx-auto flex max-w-xl flex-col gap-3.5 px-5 pt-6 pb-10 md:px-8 md:pt-10 lg:max-w-5xl lg:px-10 lg:pt-12">
+    <Page className="gap-3.5">
       <h1 className="text-4xl font-medium tracking-tight">Find a passage</h1>
 
       <form role="search" onSubmit={(event) => event.preventDefault()} className="relative">
@@ -99,7 +100,7 @@ export function SearchPage() {
         ) : (
           <BookList translationId={translation.id} />
         ))}
-    </div>
+    </Page>
   )
 }
 

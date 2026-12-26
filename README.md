@@ -33,7 +33,7 @@ https://diasraphael.github.io/the-bible/. Left for v1: checking on real phones.
   narrow them to one book.
 - **Verse actions:** tap a verse to highlight it (four colors), copy or
   share it with its reference, save it, or write a note. Bottom sheet on
-  phones, side panel on desktop.
+  phones (beside the icon rail on tablets), side panel on desktop.
 - **Share as a picture:** Share (in the verse panel and on Today) shows the verse as an image in the
   app's fonts and colours: cream, midnight or wine, square for posts or 9:16 for stories. Share it
   through the phone's share sheet, save it, or share the text instead. Bibles under CC BY-SA carry
@@ -48,7 +48,8 @@ https://diasraphael.github.io/the-bible/. Left for v1: checking on real phones.
   in Tamil, Hindi, Malayalam or Telugu, press and hold it (or double-click it) and choose the device's
   Look Up.
 - **Compare translations:** with two translations downloaded, show each verse
-  in both, one under the other on phones and side by side on wide screens.
+  in both, one under the other on phones and side by side on wide screens (from 1440 px while the
+  verse panel is open, so the columns never get cramped).
 - **Saved:** bookmarks, highlights and notes in one place, each opening its
   verse. On wide screens the three lists sit down the side with their counts, and the verses show as
   cards in two columns.

@@ -145,13 +145,13 @@ export function ShareVerseDialog({
           </div>
         </div>
 
-        <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+        <div className="mt-4 flex flex-col gap-2 md:flex-row">
           {sharesFiles && (
             <button
               type="button"
               onClick={() => void shareImage()}
               disabled={!ready}
-              className="flex h-12 items-center sm:flex-1 justify-center gap-2 rounded-full bg-accent px-5 font-semibold text-on-accent hover:bg-accent-hover disabled:opacity-50"
+              className="flex h-12 items-center md:flex-1 justify-center gap-2 rounded-full bg-accent px-5 font-semibold text-on-accent hover:bg-accent-hover disabled:opacity-50"
             >
               <Share className="size-5" strokeWidth={2} aria-hidden="true" />
               Share image
@@ -161,7 +161,7 @@ export function ShareVerseDialog({
             type="button"
             onClick={save}
             disabled={!ready}
-            className={`flex h-12 items-center sm:flex-1 justify-center gap-2 rounded-full px-5 font-semibold disabled:opacity-50 ${sharesFiles ? 'border-[1.5px] border-accent text-accent hover:bg-accent-tint' : 'bg-accent text-on-accent hover:bg-accent-hover'}`}
+            className={`flex h-12 items-center md:flex-1 justify-center gap-2 rounded-full px-5 font-semibold disabled:opacity-50 ${sharesFiles ? 'border-[1.5px] border-accent text-accent hover:bg-accent-tint' : 'bg-accent text-on-accent hover:bg-accent-hover'}`}
           >
             <Download className="size-5" strokeWidth={2} aria-hidden="true" />
             Save image
