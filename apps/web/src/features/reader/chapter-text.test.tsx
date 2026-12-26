@@ -1,6 +1,8 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import type { Block } from '../bible/types'
+import { hardWordIndex } from '../study/hard-words'
+import { HardWordsContext } from '../study/hard-words-context'
 import { ChapterText } from './chapter-text'
 import type { VerseMarks } from './verse-select'
 
@@ -34,5 +36,31 @@ describe('ChapterText', () => {
     expect(html).toMatch(/data-verse="2" aria-label="Verse 2" aria-pressed="true"/)
     expect(html).toContain('aria-label="Saved"')
     expect(html).toContain('aria-label="Has a note"')
+  })
+
+  it('marks words with a simple meaning in verse text, in italics and words of Jesus too, but not quiet words or headings', () => {
+    const index = hardWordIndex({
+      oldBibles: ['kjv'],
+      quiet: [['thou', 'you']],
+      words: [['begat', 'became the father of'], ['raiment', 'clothing'], ['verily', 'truly']],
+      senses: [],
+      verbs: { maketh: 'makes' },
+    })
+    const blocks: Block[] = [
+      { k: 's', c: ['Who begat whom'] },
+      { k: 'p', c: [{ v: 1 }, 'Abraham begat Isaac; thou ', { t: 'raiment', i: 1 }, ' ', { t: 'Verily I say', wj: 1 }, ', he maketh it.'] },
+    ]
+    const html = renderToStaticMarkup(
+      <HardWordsContext value={{ index, oldEnglish: true }}>
+        <ChapterText blocks={blocks} />
+      </HardWordsContext>,
+    )
+    expect(html.match(/<span data-hard="">[^<]*<\/span>/g)).toEqual([
+      '<span data-hard="">begat</span>',
+      '<span data-hard="">raiment</span>',
+      '<span data-hard="">Verily</span>',
+    ])
+    expect(html).toContain('<h2 class="mt-[1.5em] mb-[0.5em] text-[0.85em] font-semibold tracking-wide text-label first:mt-0">Who begat whom</h2>')
+    expect(html).toContain('<em><span data-hard="">raiment</span></em>')
   })
 })

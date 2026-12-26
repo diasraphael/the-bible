@@ -113,6 +113,20 @@ export type WordStudyInfo = {
   downloadedAt: Timestamp
 }
 
+/** An Easton's Bible Dictionary entry, by its lookup key (see study/dictionary-key.ts). */
+export type DictionaryRecord = { key: string; entry: [title: string, paragraphs: string[]] }
+
+/** What is on the device of the dictionary download (kept in `settings`). */
+export type DictionaryInfo = {
+  textHash: string
+  bytes: number
+  entries: number
+  attribution: string
+  licenseUrl: string
+  sourceUrl: string
+  downloadedAt: Timestamp
+}
+
 export type BibleDatabase = Dexie & {
   translations: EntityTable<TranslationRecord, 'id'>
   chapters: Table<ChapterRecord, [translationId: string, bookId: BookId, chapter: number]>
@@ -125,6 +139,7 @@ export type BibleDatabase = Dexie & {
   crossReferences: EntityTable<CrossReferenceRecord, 'code'>
   originalWords: EntityTable<OriginalWordsRecord, 'code'>
   lexicon: EntityTable<LexiconRecord, 'key'>
+  dictionary: EntityTable<DictionaryRecord, 'key'>
 }
 
 export const db = new Dexie('the-bible') as BibleDatabase
@@ -150,4 +165,9 @@ db.version(2).stores({
 db.version(3).stores({
   originalWords: 'code',
   lexicon: 'key',
+})
+
+// Easton's Bible Dictionary: a separate download, for the meanings of words.
+db.version(4).stores({
+  dictionary: 'key',
 })

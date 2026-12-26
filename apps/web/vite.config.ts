@@ -1,6 +1,6 @@
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig, searchForWorkspaceRoot } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 // Where the app is served from. `/` locally; the GitHub Pages deploy sets BASE_PATH=/the-bible/
@@ -10,6 +10,8 @@ const base = process.env.BASE_PATH ?? '/'
 // https://vite.dev/config/
 export default defineConfig({
   base,
+  // The hard-words list is a source file kept with the Bible sources, outside the app.
+  server: { fs: { allow: [searchForWorkspaceRoot(process.cwd()), '../../data/sources/hard-words.json'] } },
   plugins: [
     react(),
     tailwindcss(),

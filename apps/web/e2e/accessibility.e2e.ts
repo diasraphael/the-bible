@@ -51,5 +51,14 @@ for (const theme of ['light', 'dark'] as const) {
     await page.getByRole('button', { name: 'Yellow' }).click()
     await page.getByRole('button', { name: 'Note', exact: true }).click()
     expect(await scan(page), 'Verse actions').toEqual([])
+
+    // A dotted word's popup, and the panel's Words tab.
+    await page.goto('./read/kjv/jhn/3')
+    await page.locator('span[data-verse="16"] [data-hard]').first().click()
+    await expect(page.locator('[data-word-popup]')).toBeVisible()
+    expect(await scan(page), 'Word popup').toEqual([])
+    await page.getByRole('button', { name: 'All words' }).click()
+    await expect(page.getByRole('tab', { name: 'Words' })).toHaveAttribute('aria-selected', 'true')
+    expect(await scan(page), 'Words tab').toEqual([])
   })
 }

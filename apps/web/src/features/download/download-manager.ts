@@ -1,6 +1,13 @@
 import { useSyncExternalStore } from 'react'
-import type { CrossReferencesManifest, TranslationManifest, WordStudyManifest } from '../bible/types.ts'
-import { downloadCrossReferences, downloadTranslation, downloadWordStudy, DownloadError, type DownloadOptions } from './download.ts'
+import type { CrossReferencesManifest, DictionaryManifest, TranslationManifest, WordStudyManifest } from '../bible/types.ts'
+import {
+  downloadCrossReferences,
+  downloadDictionary,
+  downloadTranslation,
+  downloadWordStudy,
+  DownloadError,
+  type DownloadOptions,
+} from './download.ts'
 
 /**
  * Downloads in progress, kept outside React so they carry on while the user moves between
@@ -45,6 +52,14 @@ export const wordStudyDownload = 'word-study'
 /** Start (or retry) the original words download. Resolves true once they are stored. */
 export function startWordStudyDownload(entry: WordStudyManifest): Promise<boolean> {
   return run(wordStudyDownload, entry.bytes, (options) => downloadWordStudy(entry, options))
+}
+
+/** Download key of the Bible dictionary. */
+export const dictionaryDownload = 'dictionary'
+
+/** Start (or retry) the dictionary download. Resolves true once it is stored. */
+export function startDictionaryDownload(entry: DictionaryManifest): Promise<boolean> {
+  return run(dictionaryDownload, entry.bytes, (options) => downloadDictionary(entry, options))
 }
 
 async function run(id: string, bytes: number, task: (options: DownloadOptions) => Promise<void>): Promise<boolean> {

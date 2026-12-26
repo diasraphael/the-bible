@@ -1,5 +1,4 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ChevronDown } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { getVerses } from '../../db/bible-store'
@@ -16,14 +15,13 @@ const passageVerses = 3
 
 /**
  * The selected verse's cross references, strongest first, each with its text in the translation
- * being read and opening it in the reader. Listed in the verse panel on desktop; on phones behind
- * a "Cross references" row, so the sheet stays small.
+ * being read and opening it in the reader. In the verse panel's Cross references tab.
  */
 export function CrossReferencesList({ translation, verseRef }: { translation: TranslationRecord; verseRef: VerseRef }) {
   const fontClass = useReadingFontClass()
   const key = `${verseRef.bookId} ${verseRef.chapter}:${verseRef.verse}`
-  const [shownFor, setShownFor] = useState<{ key: string; all: boolean; open: boolean }>({ key, all: false, open: false })
-  const view = shownFor.key === key ? shownFor : { key, all: false, open: false }
+  const [shownFor, setShownFor] = useState({ key, all: false })
+  const view = shownFor.key === key ? shownFor : { key, all: false }
   const info = useLiveQuery(async () => (await getCrossReferencesInfo()) ?? null)
   const data = useLiveQuery(async () => {
     if (!info) return null
@@ -47,21 +45,12 @@ export function CrossReferencesList({ translation, verseRef }: { translation: Tr
   }, [info?.textHash, translation.id, key, view.all])
 
   return (
-    <section aria-labelledby="cross-references-title" className="mt-2 border-t border-line pt-4">
-      <h3 id="cross-references-title" className="hidden text-[0.8125rem] font-semibold text-ink-muted lg:block">
+    <section aria-labelledby="cross-references-title">
+      {/* The tab names the list; the heading is for screen readers' list of headings. */}
+      <h3 id="cross-references-title" className="sr-only">
         Cross references
       </h3>
-      <button
-        type="button"
-        onClick={() => setShownFor({ ...view, open: !view.open })}
-        aria-expanded={view.open}
-        aria-controls="cross-references-body"
-        className="flex min-h-11 w-full items-center justify-between text-[0.8125rem] font-semibold text-ink-muted lg:hidden"
-      >
-        <span>Cross references{data?.key === key && data.total > 0 ? ` (${data.total})` : ''}</span>
-        <ChevronDown className={`size-4.5 transition-transform ${view.open ? 'rotate-180' : ''}`} strokeWidth={2} aria-hidden="true" />
-      </button>
-      <div id="cross-references-body" className={view.open ? 'block' : 'hidden lg:block'}>
+      <div>
         {info === null ? (
           <div className="mt-2">
             <CrossReferencesDownload compact />

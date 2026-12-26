@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import { applyManifest, hasNewerText, listTranslations } from '../../db/bible-store.ts'
 import { applyCrossReferencesManifest } from '../../db/cross-references-store.ts'
 import { applyWordStudyManifest } from '../../db/word-study-store.ts'
+import { applyDictionaryManifest } from '../../db/dictionary-store.ts'
 import type { TranslationRecord } from '../../db/database.ts'
 import type { Manifest, TranslationManifest } from '../bible/types.ts'
 import { fetchManifest } from './download.ts'
@@ -29,6 +30,7 @@ export async function loadManifest(signal?: AbortSignal): Promise<Manifest> {
   await applyManifest(manifest).catch(() => undefined)
   await applyCrossReferencesManifest(manifest.crossReferences).catch(() => undefined)
   await applyWordStudyManifest(manifest.wordStudy).catch(() => undefined)
+  await applyDictionaryManifest(manifest.dictionary).catch(() => undefined)
   return manifest
 }
 

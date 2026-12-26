@@ -32,7 +32,8 @@ it.skipIf(!existsSync(resolve(generated, 'manifest.json')))('every verse of the 
       expect(text, `${translation.id} ${ref.bookId} ${ref.chapter}:${ref.verse}`).toBeTruthy()
     }
   }
-})
+  // Reads every Bible file too, like the test above.
+}, 30_000)
 
 it.skipIf(!existsSync(resolve(generated, 'kjv.json')))('searches the whole KJV quickly', () => {
   const data: TranslationFile = JSON.parse(readFileSync(resolve(generated, 'kjv.json'), 'utf8'))

@@ -1,9 +1,12 @@
 import { storeTranslation } from '../../db/bible-store.ts'
 import { storeCrossReferences } from '../../db/cross-references-store.ts'
+import { storeDictionary } from '../../db/dictionary-store.ts'
 import { storeWordStudy } from '../../db/word-study-store.ts'
 import type {
   CrossReferencesFile,
   CrossReferencesManifest,
+  DictionaryFile,
+  DictionaryManifest,
   Manifest,
   TranslationFile,
   TranslationManifest,
@@ -72,6 +75,17 @@ export async function downloadWordStudy(entry: WordStudyManifest, options: Downl
   }
   options.signal?.throwIfAborted()
   await storeWordStudy(entry, file as WordStudyFile)
+}
+
+/** Easton's Bible Dictionary, checked against the manifest, stored like a translation. */
+export async function downloadDictionary(entry: DictionaryManifest, options: DownloadOptions = {}): Promise<void> {
+  const file = (await fetchJson(entry.file, entry.bytes, options)) as Partial<DictionaryFile> | null
+  const entries = file?.schema === 1 && file.entries && typeof file.entries === 'object' ? Object.values(file.entries) : null
+  if (!entries || entries.length !== entry.entries || entries.some((item) => !Array.isArray(item) || !Array.isArray(item[1]))) {
+    throw new DownloadError('invalid', 'The downloaded dictionary is incomplete')
+  }
+  options.signal?.throwIfAborted()
+  await storeDictionary(entry, file as DictionaryFile)
 }
 
 export type DownloadOptions = { signal?: AbortSignal; onProgress?: (progress: Progress) => void }

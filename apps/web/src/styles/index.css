@@ -121,3 +121,16 @@
 :lang(te) {
   letter-spacing: normal;
 }
+
+/*
+ * Words with a simple meaning (the "Mark words with simple meanings" setting): a faint dotted
+ * line in the accent, closer to the text than the selected verse's grey one, so both can show.
+ */
+.word-marks [data-hard] {
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: color-mix(in srgb, var(--color-accent) 60%, transparent);
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.18em;
+  text-decoration-skip-ink: none;
+}
