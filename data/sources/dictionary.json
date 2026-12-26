@@ -1,0 +1,13 @@
+{
+  "files": "easton/easton",
+  "license": "Public domain",
+  "licenseNote": "M. G. Easton, Illustrated Bible Dictionary, third edition (Thomas Nelson, 1897), public domain. The digital text is CrossWire's SWORD module Easton 2.0.1 (2008, from the Christian Classics Ethereal Library), whose configuration states 'Public Domain -- Copy Freely' and DistributionLicense=Public Domain. Downloaded from https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Easton.zip; the module's files are kept unchanged in data/sources/easton. The illustrations are not in the module. Changes by this app: markup removed (references kept as text), and the three headwords the module lists twice (Hail, Kadesh, Salmon) joined.",
+  "attribution": "Bible dictionary: M. G. Easton, Illustrated Bible Dictionary (1897), public domain; text from CrossWire's SWORD module.",
+  "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "sourceUrl": "https://www.crosswire.org/sword/modules/ModInfo.jsp?modName=Easton",
+  "source": {
+    "name": "CrossWire SWORD module Easton 2.0.1",
+    "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Easton.zip",
+    "date": "2026-12-26"
+  }
+}

@@ -16,6 +16,8 @@ import type {
   Chapter,
   CrossReferencesFile,
   CrossReferencesManifest,
+  DictionaryFile,
+  DictionaryManifest,
   Manifest,
   TranslationFile,
   TranslationManifest,
@@ -25,7 +27,11 @@ import type {
 import { encodeReferences, encodeVerse, type VerseRef } from '../src/features/cross-references/codes.ts'
 import { versesOf } from '../src/features/bible/verses.ts'
 import { verseBlocksOf } from '../src/features/reader/verse-parts.ts'
+import { dictionaryKey } from '../src/features/study/dictionary-key.ts'
+import type { HardWordsData } from '../src/features/study/hard-words.ts'
 import { parseCrossReferences, type Row } from './cross-references.ts'
+import { readZld, toDictionaryEntry } from './easton.ts'
+import { checkHardWords } from './hard-words.ts'
 import { parseUsfx } from './usfx.ts'
 import { parseKjvTags, parseStrongsScript, toEntry, unrendered } from './word-study.ts'
 
@@ -76,6 +82,14 @@ type WordStudyConfig = Omit<WordStudyManifest, 'file' | 'bytes' | 'textHash' | '
 }
 const wordStudyConfig: WordStudyConfig = JSON.parse(readFileSync(resolve(sourcesDir, 'word-study.json'), 'utf8'))
 
+type DictionaryConfig = Omit<DictionaryManifest, 'file' | 'bytes' | 'textHash' | 'entries'> & {
+  /** The SWORD module's files under data/sources, without their extensions. */
+  files: string
+  licenseNote: string
+}
+const dictionaryConfig: DictionaryConfig = JSON.parse(readFileSync(resolve(sourcesDir, 'dictionary.json'), 'utf8'))
+const dictionaryFiles = ['idx', 'dat', 'zdx', 'zdt'].map((ext) => resolve(sourcesDir, `${dictionaryConfig.files}.${ext}`))
+
 function hashInputs(): string {
   const hash = createHash('sha256')
   const files = [
@@ -87,6 +101,10 @@ function hashInputs(): string {
     resolve(sourcesDir, wordStudyConfig.greekFile),
     resolve(sourcesDir, wordStudyConfig.hebrewFile),
     resolve(scriptsDir, 'word-study.ts'),
+    resolve(sourcesDir, 'dictionary.json'),
+    ...dictionaryFiles,
+    resolve(sourcesDir, 'hard-words.json'),
+    ...['easton.ts', 'hard-words.ts', '../src/features/study/dictionary-key.ts'].map((f) => resolve(scriptsDir, f)),
     ...sources.flatMap((s) => [s.file, ...(s.bookNamesFile ? [s.bookNamesFile] : [])].map((f) => resolve(sourcesDir, f))),
     ...['build-bibles.ts', 'usfx.ts'].map((f) => resolve(scriptsDir, f)),
     resolve(scriptsDir, '../src/features/bible/books.ts'),
@@ -168,6 +186,8 @@ function build() {
   rmSync(outDir, { recursive: true, force: true })
   const manifest: Manifest = { schema: 1, generatedFrom, translations: [] }
   const verseCounts = new Map<string, Map<string, number>>()
+  /** Each English Bible's words, lower case, to check the hard-words list against. */
+  const englishWords = new Map<string, Set<string>>()
 
   for (const source of sources) {
     const { file: sourceFile, allowEmptyVerses = false, versePerParagraph = false, bookNamesFile, bookNameField: _field, bookNamesFromLong: _fromLong, bookNameFixes: _fixes, ...config } = source
@@ -192,6 +212,16 @@ function build() {
     const file = `${config.id}.json`
     mkdirSync(outDir, { recursive: true })
     writeFileSync(resolve(outDir, file), json)
+
+    if (config.language === 'en') {
+      const words = new Set<string>()
+      for (const book of translation.books) {
+        for (const chapter of book.chapters) {
+          for (const verse of versesOf(chapter)) for (const word of verse.text.toLowerCase().match(/[a-z]+/g) ?? []) words.add(word)
+        }
+      }
+      englishWords.set(config.id, words)
+    }
 
     const perChapter = new Map<string, number>()
     const entry: TranslationManifest = {
@@ -231,6 +261,9 @@ function build() {
 
   manifest.crossReferences = buildCrossReferences(verseCounts.get('kjv')!)
   manifest.wordStudy = buildWordStudy()
+  const dictionary = buildDictionary()
+  manifest.dictionary = dictionary.entry
+  checkHardWordsList(englishWords, dictionary.keys)
   writeFileSync(manifestPath, JSON.stringify(manifest))
 }
 
@@ -341,6 +374,54 @@ function buildWordStudy(): WordStudyManifest {
   console.log(`✓ Word study: ${entry.words} words for ${entry.verses} verses, ${(entry.bytes / 1e6).toFixed(1)} MB, ${Date.now() - started} ms`)
   if (missing.size > 0) console.log(`  ${missing.size} Strong's numbers without an entry: ${[...missing].join(', ')}`)
   return entry
+}
+
+/**
+ * Easton's Bible Dictionary, from CrossWire's SWORD module: each entry's paragraphs as plain
+ * text, by lookup key. The few headwords the module lists twice are joined.
+ */
+function buildDictionary(): { entry: DictionaryManifest; keys: Set<string> } {
+  const started = Date.now()
+  const { files: _files, licenseNote: _licenseNote, ...config } = dictionaryConfig
+  const [idx, dat, zdx, zdt] = dictionaryFiles.map((file) => readFileSync(file)) as [Buffer, Buffer, Buffer, Buffer]
+  const file: DictionaryFile = { schema: 1, entries: {} }
+  const joined: string[] = []
+  for (const [key, tei] of readZld({ idx, dat, zdx, zdt })) {
+    const [title, paragraphs] = toDictionaryEntry(tei)
+    if (!title || paragraphs.length === 0) fail(`dictionary: ${key} has no text`)
+    const lookup = dictionaryKey(key)
+    const same = file.entries[lookup]
+    if (same) {
+      same[1].push(...paragraphs)
+      joined.push(title)
+    } else {
+      file.entries[lookup] = [title, paragraphs]
+    }
+  }
+  const entries = Object.keys(file.entries).length
+  if (entries < 3900 || joined.length > 5) fail(`dictionary: ${entries} entries, ${joined.length} joined; the module changed shape`)
+  const json = JSON.stringify(file)
+  const name = 'dictionary.json'
+  writeFileSync(resolve(outDir, name), json)
+  const entry: DictionaryManifest = {
+    ...config,
+    file: name,
+    bytes: Buffer.byteLength(json),
+    textHash: createHash('sha256').update(json).digest('hex').slice(0, 16),
+    entries,
+  }
+  console.log(`✓ Dictionary: ${entries} entries, ${(entry.bytes / 1e6).toFixed(1)} MB, ${Date.now() - started} ms`)
+  if (joined.length > 0) console.log(`  Listed twice in the module, joined: ${joined.join(', ')}`)
+  return { entry, keys: new Set(Object.keys(file.entries)) }
+}
+
+/** The hard-words list is part of the app, not a download: check it, and stop on any problem. */
+function checkHardWordsList(englishWords: Map<string, Set<string>>, dictionary: Set<string>) {
+  const data: HardWordsData = JSON.parse(readFileSync(resolve(sourcesDir, 'hard-words.json'), 'utf8'))
+  const problems = checkHardWords(data, englishWords, dictionary)
+  if (problems.length > 0) fail(`hard words: ${problems.length} problems:\n  ${problems.join('\n  ')}`)
+  const count = data.quiet.length + data.words.length + data.senses.length
+  console.log(`✓ Hard words: ${count} entries and ${Object.keys(data.verbs).length} verb forms, all in the Bibles`)
 }
 
 build()

@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link, Navigate, useLocation, useParams } from 'react-router'
 import { getChapter, getChapterVerses, listTranslations } from '../../db/bible-store'
 import type { TranslationRecord } from '../../db/database'
@@ -25,11 +25,16 @@ import { textAlignClasses, useTextAlign } from './text-align'
 import { lineHeights, useLineSpacing } from './line-spacing'
 import { redLetterClass, useRedLetter } from './red-letter'
 import { useVerseLines } from './verse-lines'
-import { VerseActions } from './verse-actions'
+import { VerseActions, type VerseTab } from './verse-actions'
+import { wordMarksClass, useWordMarks } from './word-marks'
+import { lookUpHardWord, type HardWord } from '../study/hard-words'
+import { HardWordsContext, type HardWordsMarker } from '../study/hard-words-context'
+import { useHardWords } from '../study/use-hard-words'
+import { WordPopup } from '../study/word-popup'
 import { useChapterKeys } from './chapter-keys'
 import { useBreakpoint } from '../../lib/use-media-query'
 import { ChapterPanel, MarginArrows } from './wide-reading'
-import type { VerseMarks } from './verse-select'
+import type { VerseMarks, WordBox } from './verse-select'
 
 const genesis1: ChapterRef = { bookId: 'GEN', chapter: 1 }
 
@@ -66,6 +71,7 @@ export function ReaderPage() {
   const lineSpacing = useLineSpacing()
   const redLetter = useRedLetter()
   const verseLines = useVerseLines()
+  const wordMarks = useWordMarks()
   const [pickerOpen, setPickerOpen] = useState(false)
 
   const translation = installed?.find((t) => t.id === translationId)
@@ -84,6 +90,12 @@ export function ReaderPage() {
   const compareKey = partnerId ? `${translationId}/${partnerId}/${bookId}/${chapterNumber}` : null
   const compareRowsReady = compareKey && rows?.key === compareKey ? rows.rows : null
   const title = ref ? chapterTitle(ref, translation?.bookNames) : null
+  // Simple meanings of hard words, in English Bibles; the older ones also have old senses.
+  const hardWords = useHardWords(translation?.language)
+  const marker = useMemo<HardWordsMarker | null>(
+    () => (hardWords && translation ? { index: hardWords.index, oldEnglish: hardWords.oldBibles.has(translation.id) } : null),
+    [hardWords, translation],
+  )
 
   const { hash } = useLocation()
   const targetVerse = Number(/^#v(\d+)$/.exec(hash)?.[1]) || null
@@ -132,23 +144,42 @@ export function ReaderPage() {
   }, [bookId, chapterNumber])
 
   // The selected verse belongs to the chapter it was chosen in, so it clears on leaving it.
-  const [selection, setSelection] = useState<{ chapter: string; verse: number; word?: string } | null>(null)
+  const [selection, setSelection] = useState<{ chapter: string; verse: number; word?: string; tab: VerseTab } | null>(null)
   const selectedVerse = shown && selection?.chapter === shown ? selection.verse : null
-  // A tap on another word of the selected verse moves to that word; on the same word or the
-  // verse number, it clears the selection.
+  // A dotted word's meaning, in a popup beside it.
+  const [popup, setPopup] = useState<{ chapter: string; verse: number; word: string; hard: HardWord; at: WordBox } | null>(null)
+  const shownPopup = shown && popup?.chapter === shown ? popup : null
+  // A tap on a dotted word shows its meaning (the verse panel stays as it is). Otherwise a tap
+  // selects the verse on its Verse tab; on another word of the selected verse it moves to that
+  // word (the tab stays); on the same word or the verse number, it clears the selection.
   const selectVerse = useCallback(
-    (verse: number, word?: string) =>
+    (verse: number, word?: string, at?: WordBox) => {
+      const hard = at && word && !partnerId && marker ? lookUpHardWord(marker.index, word, marker.oldEnglish) : undefined
+      if (shown && hard && !hard.quiet && word && at) {
+        setPopup({ chapter: shown, verse, word, hard, at })
+        return
+      }
+      setPopup(null)
       setSelection((current) => {
         if (!shown) return null
-        if (current?.chapter !== shown || current.verse !== verse) return { chapter: shown, verse, word }
+        if (current?.chapter !== shown || current.verse !== verse) return { chapter: shown, verse, word, tab: 'verse' }
         return word && word !== current.word ? { ...current, word } : null
-      }),
-    [shown],
+      })
+    },
+    [shown, partnerId, marker],
   )
+  const closePopup = useCallback(() => setPopup(null), [])
+  // From the popup: the verse panel on the tab asked for, with the word.
+  const openPanel = (tab: VerseTab) => {
+    if (!shownPopup) return
+    setSelection({ chapter: shownPopup.chapter, verse: shownPopup.verse, word: shownPopup.word, tab })
+    setPopup(null)
+  }
+  const setTab = useCallback((tab: VerseTab) => setSelection((current) => current && { ...current, tab }), [])
   const closeActions = useCallback(() => setSelection(null), [])
 
   // Wide screens: ← / → turn the chapter while nothing else wants the keys.
-  useChapterKeys(ref, translationId, Boolean(translation) && !pickerOpen && !selectedVerse)
+  useChapterKeys(ref, translationId, Boolean(translation) && !pickerOpen && !selectedVerse && !shownPopup)
   // Compare's two columns need xl; the verse panel takes their room, as it takes the chapter panel's.
   const roomForTwoColumns = useBreakpoint('xl') && !selectedVerse
 
@@ -211,7 +242,7 @@ export function ReaderPage() {
           <MarginArrows current={ref} translationId={translationId} names={translation.bookNames} besidePanel={Boolean(selectedVerse)} />
           <article
             style={{ '--measure': `${measure}px`, '--wide-measure': `${wideMeasure}px` } as CSSProperties}
-            className={`mx-auto w-full max-w-[calc(var(--measure)+5rem)] px-7 pt-10 md:px-10 md:pt-12 ${selectedVerse ? 'lg:max-w-[calc(var(--wide-measure)+5rem)]' : 'lg:max-w-[min(var(--wide-measure),calc(100%-5rem))] lg:px-0'} ${selectedVerse ? 'pb-[24rem] lg:pb-12' : 'pb-12'}`}
+            className={`mx-auto w-full max-w-[calc(var(--measure)+5rem)] px-7 pt-10 md:px-10 md:pt-12 ${selectedVerse ? 'lg:max-w-[calc(var(--wide-measure)+5rem)]' : 'lg:max-w-[min(var(--wide-measure),calc(100%-5rem))] lg:px-0'} ${selectedVerse ? 'pb-[calc(62dvh+1rem)] lg:pb-12' : 'pb-12'}`}
             aria-labelledby="chapter-title"
           >
             <p lang={translation.language} className="text-[0.8125rem] font-semibold tracking-widest text-label uppercase">
@@ -220,7 +251,7 @@ export function ReaderPage() {
             <h1 id="chapter-title" lang={translation.language} className="mt-1.5 mb-7 text-[2.375rem] leading-[1.1] font-medium tracking-tight">
               {title}
             </h1>
-            <div ref={textRef} lang={translation.language} className={`text-reading ${fontClass} ${textAlignClasses(textAlign)} ${redLetterClass(redLetter)}`} style={{ fontSize: `${textSize}px`, '--reading-leading': lineHeights[lineSpacing] } as CSSProperties}>
+            <div ref={textRef} lang={translation.language} className={`text-reading ${fontClass} ${textAlignClasses(textAlign)} ${redLetterClass(redLetter)} ${wordMarksClass(wordMarks)}`} style={{ fontSize: `${textSize}px`, '--reading-leading': lineHeights[lineSpacing] } as CSSProperties}>
               {chapter === undefined ? null : chapter === null ? (
                 <p className="text-ink-muted">This chapter could not be loaded. Try removing and downloading the translation again from You.</p>
               ) : (
@@ -237,11 +268,16 @@ export function ReaderPage() {
                     />
                   )
                 ) : (
-                  <ChapterText
-                    blocks={chapter.blocks}
-                    layout={verseLayout}
-                    lines={verseLines === 'on'}
-                    marks={marks} selected={selectedVerse} onSelectVerse={selectVerse} />
+                  <HardWordsContext value={marker}>
+                    <ChapterText
+                      blocks={chapter.blocks}
+                      layout={verseLayout}
+                      lines={verseLines === 'on'}
+                      marks={marks}
+                      selected={selectedVerse}
+                      onSelectVerse={selectVerse}
+                    />
+                  </HardWordsContext>
                 )
               )}
             </div>
@@ -254,7 +290,26 @@ export function ReaderPage() {
         )}
       </div>
       {selectedVerse && (
-        <VerseActions translation={translation} verseRef={{ ...ref, verse: selectedVerse }} word={selection?.word} onClose={closeActions} />
+        <VerseActions
+          translation={translation}
+          verseRef={{ ...ref, verse: selectedVerse }}
+          word={selection?.word}
+          tab={selection?.tab ?? 'verse'}
+          onTab={setTab}
+          marker={marker}
+          onClose={closeActions}
+        />
+      )}
+      {shownPopup && (
+        <WordPopup
+          key={`${shownPopup.verse} ${shownPopup.word} ${shownPopup.at.left} ${shownPopup.at.top}`}
+          verseRef={{ ...ref, verse: shownPopup.verse }}
+          word={shownPopup.word}
+          hard={shownPopup.hard}
+          at={shownPopup.at}
+          onClose={closePopup}
+          onOpenPanel={openPanel}
+        />
       )}
       {pickerOpen && <BookPicker translationId={translationId} current={ref} onClose={() => setPickerOpen(false)} />}
     </div>

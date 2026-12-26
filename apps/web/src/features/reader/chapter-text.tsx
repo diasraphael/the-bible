@@ -1,6 +1,8 @@
 import { Bookmark, MessageSquare } from 'lucide-react'
-import { useMemo } from 'react'
+import { useContext, useMemo, type ReactNode } from 'react'
 import type { Block, BlockKind, Inline, TextRun } from '../bible/types'
+import { markHardWords } from '../study/hard-words'
+import { HardWordsContext, type HardWordsMarker } from '../study/hard-words-context'
 import type { VerseLayout } from './verse-layout'
 import { verseBlocksOf, versePartsOf, type VersePart } from './verse-parts'
 import { verseTapHandler, verseTextClasses, type VerseMarks, type VerseSelection } from './verse-select'
@@ -113,7 +115,7 @@ function VerseParts({
     if (part.verse === null) return <Runs key={index} items={part.items} />
     return (
       <span key={index} data-verse={part.verse} className={verseTextClasses(marks?.get(part.verse), part.verse === selected)}>
-        <Runs items={part.items} />
+        <Runs items={part.items} marked />
       </span>
     )
   })
@@ -154,12 +156,16 @@ export function VerseNumber({ verse, marks, selected, gutter = false }: { verse:
   )
 }
 
-function Runs({ items }: { items: (string | TextRun)[] }) {
+/** `marked`: verse text, whose words with a simple meaning are marked `data-hard` (English Bibles). */
+function Runs({ items, marked = false }: { items: (string | TextRun)[]; marked?: boolean }) {
+  const marker = useContext(HardWordsContext)
+  const words = marked ? marker : null
   return items.map((item, index) => {
-    if (typeof item === 'string') return item
+    if (typeof item === 'string') return words ? <Marked key={index} text={item} marker={words} /> : item
     // Italics mark words the translators added. Words of Jesus are marked `data-wj`, which the
     // reader colors red when that setting is on.
-    const text = item.i ? <em key={index}>{item.t}</em> : item.t
+    const plain: ReactNode = words ? <Marked key={index} text={item.t} marker={words} /> : item.t
+    const text = item.i ? <em key={index}>{plain}</em> : plain
     return item.wj ? (
       <span key={index} data-wj="">
         {text}
@@ -168,6 +174,21 @@ function Runs({ items }: { items: (string | TextRun)[] }) {
       text
     )
   })
+}
+
+/** Text with its hard words in spans; the reader draws the dotted line when that setting is on. */
+function Marked({ text, marker }: { text: string; marker: HardWordsMarker }) {
+  const parts = markHardWords(text, marker.index, marker.oldEnglish)
+  if (parts.length === 1 && typeof parts[0] === 'string') return text
+  return parts.map((part, index) =>
+    typeof part === 'string' ? (
+      part
+    ) : (
+      <span key={index} data-hard="">
+        {part.word}
+      </span>
+    ),
+  )
 }
 
 /** Text of non-verse blocks (headings, superscriptions). */

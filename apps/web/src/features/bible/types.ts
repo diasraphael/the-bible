@@ -78,6 +78,8 @@ export type Manifest = {
   crossReferences?: CrossReferencesManifest
   /** The Hebrew and Greek words behind each verse, a separate download used with any translation. */
   wordStudy?: WordStudyManifest
+  /** Easton's Bible Dictionary, a separate download. */
+  dictionary?: DictionaryManifest
 }
 
 export type CrossReferencesManifest = {
@@ -118,4 +120,18 @@ export type WordStudyFile = {
 export type CrossReferencesFile = {
   schema: 1
   verses: Record<string, number[]>
+}
+
+/** A Bible dictionary entry: its headword as printed, and its paragraphs as plain text. */
+export type DictionaryEntry = [title: string, paragraphs: string[]]
+
+export type DictionaryManifest = Omit<CrossReferencesManifest, 'references' | 'verses'> & {
+  /** Headwords in the dictionary. */
+  entries: number
+}
+
+/** The generated dictionary file: entries by their lookup key (see study/dictionary-key.ts). */
+export type DictionaryFile = {
+  schema: 1
+  entries: Record<string, DictionaryEntry>
 }

@@ -53,7 +53,7 @@ export function StudyDownload<I extends Stored, E extends Offered>({
       : about
 
   async function remove() {
-    if (confirm(`Remove the ${label} from this device? You can download them again.`)) await removeData()
+    if (confirm(`Remove the ${label} from this device? You can always download again.`)) await removeData()
   }
 
   return (
@@ -97,7 +97,7 @@ export function StudyDownload<I extends Stored, E extends Offered>({
         )}
       </div>
       {!info && !entry && !state && (
-        <p className="pb-3 text-sm text-ink-muted">Connect to the internet to download them.</p>
+        <p className="pb-3 text-sm text-ink-muted">Connect to the internet to download.</p>
       )}
       {state?.status === 'failed' && (
         <div role="alert" className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3">

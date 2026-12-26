@@ -42,15 +42,29 @@ https://diasraphael.github.io/the-bible/. Left for v1: checking on real phones.
   app's fonts and colours: cream, midnight or wine, square for posts or 9:16 for stories. Share it
   through the phone's share sheet, save it, or share the text instead. Bibles under CC BY-SA carry
   their credit line on the picture.
+- **Simple meanings of hard words:** in English Bibles, old and church words ("begat", "wist",
+  "propitiation") have a faint dotted line. Tap one to see its plain meaning in a small popup beside
+  it, with "More" from Easton's Bible Dictionary and buttons into the verse panel. About 760 words
+  and 1,250 old verb forms ("loveth": loves) ship with the app; common ones ("thou", "unto") and verb
+  forms have no line but are explained in the Words tab. The line can be turned off in reading
+  settings ("Mark words with simple meanings"); the words still explain themselves when tapped.
+  Words whose old meaning differs from today's ("prevent": go before) are only marked in the older
+  Bibles.
+- **The verse panel's tabs:** Verse (highlight, copy, note, share, save), Words and Cross references,
+  on desktop and in the phone sheet. Tapping a verse opens Verse; a popup's "All words" opens Words.
+- **Words:** the tapped word first (its simple meaning, then its Hebrew or Greek), the verse's other
+  hard words, then all its words in the original.
+- **Bible dictionary:** a one-time 3 MB download of Easton's Bible Dictionary (1897, public domain,
+  3,960 articles), offered under "More" and in You → Study.
 - **Cross references:** a one-time 4 MB download (OpenBible.info, CC BY 4.0) lists related verses
-  under the selected verse, strongest first, with their text in the Bible being read; each opens in
-  the reader. In the side panel on desktop, behind a "Cross references" row on phones.
+  for the selected verse, strongest first, with their text in the Bible being read; each opens in
+  the reader. In the panel's Cross references tab.
 - **Words in the original:** a one-time 8 MB download (Strong's dictionaries) lists the Hebrew or
   Greek word behind each word of the selected verse: the word, how it sounds, its meaning and how the
-  KJV renders it. Tap a word in the text to see its own card. It works in every translation (the words
-  are matched through the KJV's Strong's numbers, so their English is the KJV's). For a word's meaning
-  in Tamil, Hindi, Malayalam or Telugu, press and hold it (or double-click it) and choose the device's
-  Look Up.
+  KJV renders it. Tap a word in the text to see its own card in the Words tab. It works in every
+  translation (the words are matched through the KJV's Strong's numbers, so their English is the
+  KJV's). For a word's meaning in Tamil, Hindi, Malayalam or Telugu, press and hold it (or
+  double-click it) and choose the device's Look Up.
 - **Compare translations:** with two translations downloaded, show each verse
   in both, one under the other on phones and side by side on wide screens (1440 px and up, while no
   verse is selected, so the columns never get cramped).
@@ -69,7 +83,7 @@ https://diasraphael.github.io/the-bible/. Left for v1: checking on real phones.
 | **Vite + React 19 + TypeScript** | The web app (`apps/web`) |
 | **Tailwind CSS v4** | Styling. Design tokens live in `@theme` (`src/styles/index.css`); dark mode overrides the same variables |
 | **React Router** | Pages and reader URLs such as `/read/kjv/jhn/3` |
-| **Dexie (IndexedDB)** | The on-device database: Bible text, cross references, reading position, highlights, bookmarks, notes (`src/db/`). User records are sync-ready (UUID, `updatedAt`, soft delete). Schema changes are new `db.version(n)` steps (version 2 added `crossReferences`, version 3 `originalWords` and `lexicon`), so existing data is kept |
+| **Dexie (IndexedDB)** | The on-device database: Bible text, cross references, reading position, highlights, bookmarks, notes (`src/db/`). User records are sync-ready (UUID, `updatedAt`, soft delete). Schema changes are new `db.version(n)` steps (version 2 added `crossReferences`, version 3 `originalWords` and `lexicon`, version 4 `dictionary`), so existing data is kept |
 | **dexie-react-hooks** | `useLiveQuery`: screens update by themselves when the database changes |
 | **USFX → JSON pipeline** | `npm run build:bibles` converts the eBible.org sources in `data/sources/` (gzipped USFX, read with `sax` and `node:zlib`) into one JSON file per translation plus a manifest, and fails the build on missing books, chapters or verses (`apps/web/scripts/`). It rebuilds only when a source or script changed |
 | **Cross-reference pipeline** | The same build turns OpenBible.info's tab-separated file (`data/sources/cross-references/`) into `cross-references.json`: every reference checked against KJV's verse counts, sorted by readers' votes, each verse stored as one number (book × 1,000,000 + chapter × 1,000 + verse) to keep the file small |
@@ -82,7 +96,7 @@ https://diasraphael.github.io/the-bible/. Left for v1: checking on real phones.
 | **Fontsource** | Literata and DM Sans, bundled so they work offline |
 | **vite-plugin-pwa (Workbox)** | Service worker that precaches the app shell (not the Bible files) and the web app manifest; icons generated from one SVG with `@vite-pwa/assets-generator` |
 | **Vitest + fake-indexeddb** | Unit tests, including the database in Node |
-| **Playwright + axe-core** | End-to-end tests against the built app and its service worker, at phone (390 px) and desktop (1280 px) sizes: download, go offline, read, search, highlight, note, cross references, original words, reload, folding panels; plus WCAG 2.2 AA scans of every screen in both themes |
+| **Playwright + axe-core** | End-to-end tests against the built app and its service worker, at phone (390 px) and desktop (1280 px) sizes: download, go offline, read, search, highlight, note, cross references, original words, word meanings and the dictionary, the verse panel's tabs, reload, folding panels; plus WCAG 2.2 AA scans of every screen in both themes |
 | **GitHub Actions** | Lint, build, unit and e2e tests on every pull request |
 | **oxlint** | Linting |
 
@@ -130,6 +144,8 @@ Study data:
 |---|---|---|
 | **Cross references** | [OpenBible.info](https://www.openbible.info/labs/cross-references/), mostly the Treasury of Scripture Knowledge, ranked by readers' votes | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The credit and links are shown under every list |
 | **Words in the original** | Strong's Greek (1890) and Hebrew (1894) dictionaries, digital text by [Open Scriptures](https://github.com/openscriptures/strongs); matched through the Strong's numbers in [eBible.org](https://ebible.org/)'s KJV | Dictionaries public domain; Open Scriptures' JSON [CC BY-SA](https://creativecommons.org/licenses/by-sa/3.0/). The credit and links are shown under every list |
+| **Bible dictionary** | M. G. Easton, *Illustrated Bible Dictionary* (1897), from [CrossWire's SWORD module](https://www.crosswire.org/sword/modules/ModInfo.jsp?modName=Easton) (text from CCEL); the module's files are kept unchanged in `data/sources/easton/` | Public domain ("Public Domain -- Copy Freely"). The credit is shown under every article |
+| **Simple meanings** | Written for this app (`data/sources/hard-words.json`) | Public domain |
 
 ## Run it
 

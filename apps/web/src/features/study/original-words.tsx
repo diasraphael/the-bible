@@ -1,5 +1,4 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ChevronDown } from 'lucide-react'
 import { useState } from 'react'
 import type { TranslationRecord, VerseRef } from '../../db/database'
 import { getOriginalWords, getWordStudyInfo, type OriginalWord } from '../../db/word-study-store'
@@ -11,14 +10,14 @@ const first = 8
 
 /**
  * The Hebrew or Greek words behind the selected verse, with their meanings from Strong's
- * dictionary. A word tapped in an English Bible comes first, as a card (on phones too); the rest
- * are listed on desktop, and behind a row on phones so the sheet stays small. Works with every
- * translation: verses line up by number, and the English words shown are the KJV's.
+ * dictionary, in the verse panel's Words tab. A word tapped in an English Bible comes first, as a
+ * card. Works with every translation: verses line up by number, and the English words shown are
+ * the KJV's.
  */
 export function OriginalWords({ translation, verseRef, word }: { translation: TranslationRecord; verseRef: VerseRef; word?: string }) {
   const key = `${verseRef.bookId} ${verseRef.chapter}:${verseRef.verse}`
-  const [shownFor, setShownFor] = useState({ key, all: false, open: false })
-  const view = shownFor.key === key ? shownFor : { key, all: false, open: false }
+  const [shownFor, setShownFor] = useState({ key, all: false })
+  const view = shownFor.key === key ? shownFor : { key, all: false }
   const info = useLiveQuery(async () => (await getWordStudyInfo()) ?? null)
   const data = useLiveQuery(async () => ({ key, words: info ? await getOriginalWords(verseRef) : [] }), [info?.textHash, key])
   if (info === undefined) return null
@@ -30,30 +29,17 @@ export function OriginalWords({ translation, verseRef, word }: { translation: Tr
   const listed = words ? (view.all ? words : words.slice(0, first)) : []
 
   return (
-    <section aria-labelledby="original-words-title" className="mt-2 border-t border-line pt-4">
-      <h3 id="original-words-title" className="hidden text-[0.8125rem] font-semibold text-ink-muted lg:block">
-        Words in the original
+    <section aria-labelledby="original-words-title">
+      <h3 id="original-words-title" className="text-[0.8125rem] font-semibold text-ink-muted">
+        Words in the original{words && words.length > 0 ? ` (${words.length})` : ''}
       </h3>
       {focused && <WordCard word={focused} />}
       {!english && (
-        <p className="mt-1 mb-1 text-sm text-ink-muted lg:mt-2">
+        <p className="mt-2 mb-1 text-sm text-ink-muted">
           To look up a word in {languageName(translation.language)}, press and hold it (or double-click it), then choose Look Up.
         </p>
       )}
-      <button
-        type="button"
-        onClick={() => setShownFor({ ...view, open: !view.open })}
-        aria-expanded={view.open}
-        aria-controls="original-words-body"
-        className="flex min-h-11 w-full items-center justify-between text-[0.8125rem] font-semibold text-ink-muted lg:hidden"
-      >
-        <span>
-          {focused ? 'All words in the original' : 'Words in the original'}
-          {words && words.length > 0 ? ` (${words.length})` : ''}
-        </span>
-        <ChevronDown className={`size-4.5 transition-transform ${view.open ? 'rotate-180' : ''}`} strokeWidth={2} aria-hidden="true" />
-      </button>
-      <div id="original-words-body" className={view.open ? 'block' : 'hidden lg:block'}>
+      <div>
         {info === null ? (
           <div className="mt-2">
             <WordStudyDownload compact />
@@ -139,7 +125,7 @@ function languageName(code = 'en'): string {
 }
 
 /** The word in Hebrew (right to left) or Greek letters. */
-function Lemma({ word, className }: { word: OriginalWord; className: string }) {
+export function Lemma({ word, className }: { word: OriginalWord; className: string }) {
   const greek = word.key.startsWith('G')
   return (
     <span lang={greek ? 'grc' : 'he'} dir={greek ? 'ltr' : 'rtl'} className={className}>

@@ -31,7 +31,7 @@ async function goOffline(page: Page) {
 /** Whether the window is at least as wide as a breakpoint, like a `lg:` class. */
 const atLeast = (page: Page, breakpoint: Breakpoint) => (page.viewportSize()?.width ?? 0) >= breakpointPx(breakpoint)
 
-/** Text of John 3:16, which some steps select. */
+/** Text of John 3:16, which some steps select (by tapping "loved": a dotted word would show its meaning instead). */
 const verse16 = (page: Page) => page.locator('span[data-verse="16"]').first()
 
 test('the list of Bibles shows covers and finds a translation by name, year or language', async ({ page }) => {
@@ -72,7 +72,7 @@ test('download KJV, then read, search and keep notes offline', async ({ page }) 
   await page.goBack()
 
   // Verse actions: highlight, save and a note.
-  await verse16(page).click()
+  await clickWord(page, 16, 'loved')
   const actions = page.getByRole('dialog', { name: 'John 3:16' })
   await expect(actions).toBeVisible()
   await actions.getByRole('button', { name: 'Yellow' }).click()
@@ -196,7 +196,7 @@ test('tablets: the verse sheet sits beside the icon rail, its actions together',
   await page.setViewportSize({ width: 1000, height: 800 })
   await downloadKjv(page)
   await page.goto('./read/kjv/jhn/3')
-  await verse16(page).click()
+  await clickWord(page, 16, 'loved')
   const sheet = page.getByRole('dialog', { name: 'John 3:16' })
   const rail = await page.getByRole('navigation', { name: 'Primary' }).boundingBox()
   const box = await sheet.boundingBox()
@@ -318,7 +318,7 @@ test('wide screens: books beside their chapters, results by book, saved verses i
 
   // Saved: the tabs with how many each holds.
   await page.goto('./read/kjv/jhn/3')
-  await verse16(page).click()
+  await clickWord(page, 16, 'loved')
   await page.getByRole('button', { name: 'Save', exact: true }).click()
   await page.goto('./saved')
   await expect(page.getByRole('button', { name: /^Bookmarks/ })).toHaveText('Bookmarks1')
@@ -344,22 +344,18 @@ test('cross references download once, then list under a verse and open in the re
   await downloadKjv(page)
   await waitForServiceWorker(page)
   await page.goto('./read/kjv/jhn/3')
-  await verse16(page).click()
+  await clickWord(page, 16, 'loved')
   const actions = page.getByRole('dialog', { name: 'John 3:16' })
-  // Phones keep them behind a row, so the sheet stays small; desktop lists them in the panel.
-  const phone = !atLeast(page, 'lg')
-  const disclosure = actions.getByRole('button', { name: /^Cross references/ })
-  if (phone) await disclosure.click()
+  // In the panel's (and on phones the sheet's) Cross references tab.
+  const tab = actions.getByRole('tab', { name: 'Cross references' })
+  await tab.click()
   await actions.getByRole('button', { name: /^Download cross references/ }).click()
   await expect(actions.getByRole('link', { name: /Romans 5:8/ })).toBeVisible({ timeout: 60_000 })
 
   await goOffline(page)
   await page.goto('./read/kjv/jhn/3')
-  await verse16(page).click()
-  if (phone) {
-    await expect(disclosure).toHaveText(/Cross references \(\d+\)/)
-    await disclosure.click()
-  }
+  await clickWord(page, 16, 'loved')
+  await tab.click()
   // Strongest first, with the verse's text and the credit.
   const first = actions.getByRole('listitem').first()
   await expect(first).toContainText('Romans 5:8')
@@ -383,6 +379,8 @@ test('cross references download once, then list under a verse and open in the re
 
 /** Click one word inside a verse, the way a reader taps it. */
 async function clickWord(page: Page, verse: number, word: string) {
+  // Once the chapter is on screen (right after a navigation it may not be yet).
+  await page.locator(`main span[data-verse="${verse}"]`).first().waitFor()
   const point = await page.evaluate(
     ([verse, word]) => {
       for (const span of document.querySelectorAll(`main span[data-verse="${verse}"]`)) {
@@ -424,6 +422,8 @@ test('original words download once, then a tapped word shows its Greek offline',
   await expect(page.getByRole('heading', { name: 'John 3', level: 1 })).toBeVisible()
   await clickWord(page, 16, 'loved')
   const actions = page.getByRole('dialog', { name: 'John 3:16' })
+  // The panel opens on the Verse tab; the Words tab shows the tapped word first.
+  await actions.getByRole('tab', { name: 'Words' }).click()
   const card = actions.getByRole('region', { name: 'Meaning of loved' })
   await expect(card).toContainText('ἀγαπάω')
   await expect(card).toContainText('Strong’s G25')
@@ -433,8 +433,6 @@ test('original words download once, then a tapped word shows its Greek offline',
   await expect(actions.getByRole('region', { name: 'Meaning of the world' })).toContainText('κόσμος')
 
   // Every word of the verse, with the credit.
-  const phone = !atLeast(page, 'lg')
-  if (phone) await actions.getByRole('button', { name: /^All words in the original/ }).click()
   await actions.getByRole('button', { name: /^Show all \d+/ }).click()
   await expect(actions.getByText('μονογενής').first()).toBeVisible()
   await expect(actions.getByText(/Open Scriptures, CC BY-SA/)).toBeVisible()
@@ -442,9 +440,83 @@ test('original words download once, then a tapped word shows its Greek offline',
   // Hebrew in the Old Testament, written right to left.
   await page.goto('./read/kjv/gen/1')
   await clickWord(page, 1, 'created')
+  await page.getByRole('tab', { name: 'Words' }).click()
   const hebrew = page.getByRole('region', { name: 'Meaning of created' }).locator('[lang="he"]')
   await expect(hebrew).toHaveAttribute('dir', 'rtl')
   await expect(hebrew).toHaveText(/^[\u0590-\u05FF]+$/)
+})
+
+test('a dotted word shows its simple meaning beside it, and the verse panel’s tabs show the verse’s words', async ({ page }) => {
+  // KJV, then Easton's Bible Dictionary (about 3 MB), then offline.
+  test.setTimeout(180_000)
+  await downloadKjv(page)
+  await waitForServiceWorker(page)
+  await page.goto('./read/kjv/jhn/3')
+  await expect(page.getByRole('heading', { name: 'John 3', level: 1 })).toBeVisible()
+
+  // Hard words have a faint dotted line; common old words ("whosoever") and verb forms do not.
+  const begotten = page.locator('span[data-verse="16"] [data-hard]', { hasText: 'begotten' })
+  await expect(begotten).toHaveCSS('text-decoration-style', 'dotted')
+  await expect(page.locator('span[data-verse="16"] [data-hard]')).toHaveCount(1)
+
+  // Tapping it shows its meaning in a popup beside it, which Escape closes.
+  await clickWord(page, 16, 'begotten')
+  const popup = page.getByRole('dialog', { name: 'begotten' })
+  await expect(popup).toContainText('fathered; born')
+  const word = await begotten.boundingBox()
+  const box = await popup.boundingBox()
+  expect(box!.y > word!.y + word!.height || box!.y + box!.height < word!.y).toBe(true)
+  expect(box!.x).toBeGreaterThanOrEqual(0)
+  expect(box!.x + box!.width).toBeLessThanOrEqual(page.viewportSize()!.width)
+  await page.keyboard.press('Escape')
+  await expect(popup).toBeHidden()
+  await expect(page.getByRole('dialog', { name: 'John 3:16' })).toBeHidden()
+
+  // "All words" opens the verse panel on its Words tab: the word first, then the verse's other old words.
+  await clickWord(page, 16, 'begotten')
+  await popup.getByRole('button', { name: 'All words' }).click()
+  const actions = page.getByRole('dialog', { name: 'John 3:16' })
+  await expect(actions.getByRole('tab', { name: 'Words' })).toHaveAttribute('aria-selected', 'true')
+  await expect(actions.getByRole('region', { name: 'Simple meaning of begotten' })).toContainText('fathered; born')
+  await expect(actions.getByRole('listitem').filter({ hasText: 'whosoever' })).toContainText('whoever')
+  await expect(actions.getByRole('listitem').filter({ hasText: 'believeth' })).toContainText('believes')
+
+  // The tabs work from the keyboard, as a tab list.
+  await actions.getByRole('tab', { name: 'Words' }).focus()
+  await page.keyboard.press('ArrowLeft')
+  await expect(actions.getByRole('tab', { name: 'Verse' })).toBeFocused()
+  await expect(actions.getByRole('group', { name: 'Highlight' })).toBeVisible()
+  await page.keyboard.press('End')
+  await expect(actions.getByRole('tab', { name: 'Cross references' })).toHaveAttribute('aria-selected', 'true')
+  await actions.getByRole('button', { name: 'Close' }).click()
+
+  // Any other word opens the panel on its Verse tab, as before.
+  await clickWord(page, 16, 'loved')
+  await expect(actions.getByRole('tab', { name: 'Verse' })).toHaveAttribute('aria-selected', 'true')
+  await actions.getByRole('button', { name: 'Close' }).click()
+
+  // More: Easton's Bible Dictionary, downloaded once, then read offline.
+  await page.goto('./read/kjv/1jn/2')
+  await clickWord(page, 2, 'propitiation')
+  const propitiation = page.getByRole('dialog', { name: 'propitiation' })
+  await propitiation.getByRole('button', { name: /More from Easton/ }).click()
+  await propitiation.getByRole('button', { name: /^Download Bible dictionary/ }).click()
+  await expect(propitiation.getByText(/^That by which God is rendered propitious/)).toBeVisible({ timeout: 60_000 })
+
+  await goOffline(page)
+  await page.goto('./read/kjv/1jn/2')
+  await clickWord(page, 2, 'propitiation')
+  await propitiation.getByRole('button', { name: /More from Easton/ }).click()
+  await expect(propitiation.getByText(/^That by which God is rendered propitious/)).toBeVisible()
+  await expect(propitiation.getByText(/M\. G\. Easton, Illustrated Bible Dictionary \(1897\), public domain/)).toBeVisible()
+
+  // The dotted line can be turned off; the word still shows its meaning.
+  await page.goto('./you')
+  await page.locator('label', { hasText: 'Mark words with simple meanings' }).click()
+  await page.goto('./read/kjv/jhn/3')
+  await expect(begotten).toHaveCSS('text-decoration-line', 'none')
+  await clickWord(page, 16, 'begotten')
+  await expect(popup).toContainText('fathered; born')
 })
 
 test('a verse shares as a picture in the chosen style and shape, offline', async ({ page }) => {
@@ -461,7 +533,7 @@ test('a verse shares as a picture in the chosen style and shape, offline', async
   await waitForServiceWorker(page)
   await goOffline(page)
   await page.goto('./read/kjv/jhn/3')
-  await verse16(page).click()
+  await clickWord(page, 16, 'loved')
   const actions = page.getByRole('dialog', { name: 'John 3:16' })
   await actions.getByRole('button', { name: 'Share', exact: true }).click()
 
