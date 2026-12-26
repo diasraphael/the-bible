@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { highlightParts, prepare, searchVerses, termsOf, wordsOf } from './text-search.ts'
+import { countByBook, highlightParts, prepare, searchVerses, termsOf, wordsOf } from './text-search.ts'
 
 const verses = prepare([
   { bookId: 'GEN', chapter: 1, verse: 1, text: 'In the beginning God created the heaven and the earth.' },
@@ -34,6 +34,13 @@ describe('searchVerses', () => {
 })
 
 describe('helpers', () => {
+  it('counts matches per book, in Bible order', () => {
+    expect(countByBook(searchVerses(verses, 'lov'))).toEqual([
+      { bookId: 'DEU', count: 1 },
+      { bookId: 'JHN', count: 2 },
+    ])
+  })
+
   it('splits words and terms', () => {
     expect(wordsOf("The LORD's day, 2nd")).toEqual(['the', "lord's", 'day', '2nd'])
     expect(termsOf('Love love GOD')).toEqual(['love', 'god'])

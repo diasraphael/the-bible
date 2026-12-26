@@ -28,7 +28,9 @@ https://diasraphael.github.io/the-bible/. Left for v1: checking on real phones.
   day you can bookmark or share; an update notice when a downloaded Bible's text is corrected. On wide
   screens two columns, with your recently saved verses.
 - **Search:** references (`John 3:16`, `jn 3`, `Genesis`) jump to the
-  passage; words (`love God`) list matching verses, offline.
+  passage; words (`love God`) list matching verses, offline. On wide screens the books sit beside the
+  chosen book's chapters, and results come with a list of the books they are in, with counts, to
+  narrow them to one book.
 - **Verse actions:** tap a verse to highlight it (four colors), copy or
   share it with its reference, save it, or write a note. Bottom sheet on
   phones, side panel on desktop.
@@ -48,7 +50,8 @@ https://diasraphael.github.io/the-bible/. Left for v1: checking on real phones.
 - **Compare translations:** with two translations downloaded, show each verse
   in both, one under the other on phones and side by side on wide screens.
 - **Saved:** bookmarks, highlights and notes in one place, each opening its
-  verse.
+  verse. On wide screens the three lists sit down the side with their counts, and the verses show as
+  cards in two columns.
 - **Remembers your place:** Read reopens the last chapter and verse you read.
 - **Works offline and installs like an app:** the app shell is cached by a
   service worker; an offline label, an update prompt and an "Add to Home
