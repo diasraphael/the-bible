@@ -93,6 +93,24 @@ export type CrossReferencesInfo = {
   downloadedAt: Timestamp
 }
 
+/** One verse's original words in order: `[Strong's key, the KJV's English for it]`. */
+export type OriginalWordsRecord = { code: number; words: [key: string, english: string][] }
+
+/** A Strong's dictionary entry: `[word, transliteration, meaning, KJV renderings]`. */
+export type LexiconRecord = { key: string; entry: [lemma: string, transliteration: string, meaning: string, kjv: string] }
+
+/** What is on the device of the original words download (kept in `settings`). */
+export type WordStudyInfo = {
+  textHash: string
+  bytes: number
+  verses: number
+  words: number
+  attribution: string
+  licenseUrl: string
+  sourceUrl: string
+  downloadedAt: Timestamp
+}
+
 export type BibleDatabase = Dexie & {
   translations: EntityTable<TranslationRecord, 'id'>
   chapters: Table<ChapterRecord, [translationId: string, bookId: BookId, chapter: number]>
@@ -103,6 +121,8 @@ export type BibleDatabase = Dexie & {
   notes: EntityTable<NoteRecord, 'id'>
   settings: EntityTable<SettingRecord, 'key'>
   crossReferences: EntityTable<CrossReferenceRecord, 'code'>
+  originalWords: EntityTable<OriginalWordsRecord, 'code'>
+  lexicon: EntityTable<LexiconRecord, 'key'>
 }
 
 export const db = new Dexie('the-bible') as BibleDatabase
@@ -122,4 +142,10 @@ db.version(1).stores({
 // Cross references: a separate download, used with any translation.
 db.version(2).stores({
   crossReferences: 'code',
+})
+
+// Original words (Hebrew and Greek, with Strong's dictionary): a separate download, used with any translation.
+db.version(3).stores({
+  originalWords: 'code',
+  lexicon: 'key',
 })

@@ -1,6 +1,15 @@
 import { storeTranslation } from '../../db/bible-store.ts'
 import { storeCrossReferences } from '../../db/cross-references-store.ts'
-import type { CrossReferencesFile, CrossReferencesManifest, Manifest, TranslationFile, TranslationManifest } from '../bible/types.ts'
+import { storeWordStudy } from '../../db/word-study-store.ts'
+import type {
+  CrossReferencesFile,
+  CrossReferencesManifest,
+  Manifest,
+  TranslationFile,
+  TranslationManifest,
+  WordStudyFile,
+  WordStudyManifest,
+} from '../bible/types.ts'
 import { validateTranslation } from './validate.ts'
 
 /** Where the generated Bible files are served (apps/web/public/bibles). */
@@ -51,6 +60,18 @@ export async function downloadCrossReferences(entry: CrossReferencesManifest, op
   }
   options.signal?.throwIfAborted()
   await storeCrossReferences(entry, file as CrossReferencesFile)
+}
+
+/** The original words and their dictionary, checked against the manifest, stored like a translation. */
+export async function downloadWordStudy(entry: WordStudyManifest, options: DownloadOptions = {}): Promise<void> {
+  const file = (await fetchJson(entry.file, entry.bytes, options)) as Partial<WordStudyFile> | null
+  const verses = file?.schema === 1 && file.verses && typeof file.verses === 'object' ? Object.values(file.verses) : null
+  const words = file?.words && typeof file.words === 'object' ? Object.keys(file.words).length : -1
+  if (!verses || verses.length !== entry.verses || words !== entry.words || verses.some((list) => !Array.isArray(list))) {
+    throw new DownloadError('invalid', 'The downloaded original words are incomplete')
+  }
+  options.signal?.throwIfAborted()
+  await storeWordStudy(entry, file as WordStudyFile)
 }
 
 export type DownloadOptions = { signal?: AbortSignal; onProgress?: (progress: Progress) => void }
