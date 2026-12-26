@@ -46,9 +46,13 @@
 
   --text-title: 2.5rem;
 
-  /* Navigation: icon rail from md, sidebar from lg */
+  /* Where the layout changes; the same names and values are in src/lib/breakpoints.ts. sm is
+     not used: phones and small tablets share one layout up to md. */
+  --breakpoint-sm: initial;
   --breakpoint-md: 48rem;
   --breakpoint-lg: 70rem;
+  --breakpoint-xl: 90rem;
+  --breakpoint-2xl: initial;
 }
 
 @layer base {

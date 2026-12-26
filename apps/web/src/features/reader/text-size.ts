@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { mediaQuery } from '../../lib/breakpoints'
 
 /**
  * Reader text size in px. Kept in localStorage, like the theme, so the first chapter renders at
@@ -12,8 +13,7 @@ export const defaultTextSize = 19
  * than a phone, and the text column (which follows the text size) then fills more of the screen.
  */
 const wideDefaults = [
-  { query: '(min-width: 100rem)', size: 23 },
-  { query: '(min-width: 80rem)', size: 21 },
+  { query: mediaQuery('lg'), size: 21 },
 ] as const
 
 const storageKey = 'textSize'

@@ -15,9 +15,9 @@ https://diasraphael.github.io/the-bible/. Left for v1: checking on real phones.
 - **Reader:** chapters with paragraphs, indented poetry, headings and psalm
   titles; "Find a passage" book and chapter picker; previous / next across
   books; switch translation; adjustable text size; serif (Literata) or sans font; paragraphs or verse by verse; compact, normal or relaxed line spacing; left or justified (hyphenated); optional lines between verses; words of Jesus in the brand color. On phones the reader bar slides away while reading down.
-- **Big screens:** the text grows with the screen (21 px from 1280 px wide, 23 px from 1600 px) unless
-  you chose a size; arrows in the margins and the ← / → keys turn the chapter; a chapter list beside the
-  text folds to its toggle; the sidebar folds to icons. Both folds animate and are remembered.
+- **Big screens:** from 1120 px the text is a size larger (21 px) unless you chose a size, and arrows in
+  the margins and the ← / → keys turn the chapter; from 1440 px a chapter list sits beside the text and
+  folds to its toggle; the sidebar folds to icons. Both folds animate and are remembered.
 - **Themes:** light (cream) and dark (midnight), or follow the device.
 - **Manage Bibles:** the You tab lists downloaded translations, their size,
   and lets you remove one or download another. Credit lines and book names stay up to date by
@@ -33,7 +33,7 @@ https://diasraphael.github.io/the-bible/. Left for v1: checking on real phones.
   narrow them to one book.
 - **Verse actions:** tap a verse to highlight it (four colors), copy or
   share it with its reference, save it, or write a note. Bottom sheet on
-  phones, side panel on desktop.
+  phones (beside the icon rail on tablets), side panel on desktop.
 - **Share as a picture:** Share (in the verse panel and on Today) shows the verse as an image in the
   app's fonts and colours: cream, midnight or wine, square for posts or 9:16 for stories. Share it
   through the phone's share sheet, save it, or share the text instead. Bibles under CC BY-SA carry
@@ -48,7 +48,8 @@ https://diasraphael.github.io/the-bible/. Left for v1: checking on real phones.
   in Tamil, Hindi, Malayalam or Telugu, press and hold it (or double-click it) and choose the device's
   Look Up.
 - **Compare translations:** with two translations downloaded, show each verse
-  in both, one under the other on phones and side by side on wide screens.
+  in both, one under the other on phones and side by side on wide screens (1440 px and up, while no
+  verse is selected, so the columns never get cramped).
 - **Saved:** bookmarks, highlights and notes in one place, each opening its
   verse. On wide screens the three lists sit down the side with their counts, and the verses show as
   cards in two columns.

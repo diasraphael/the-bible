@@ -60,6 +60,7 @@ describe('CompareText', () => {
         rows={[{ verse: 1, main: 'The LORD is my shepherd', other: 'Yahweh is my shepherd' }, { verse: 2, main: 'He maketh me' }]}
         mainLabel="KJV"
         otherLabel="WEB"
+        sideBySide={false}
         marks={new Map([[1, { highlight: 'yellow' }]])}
       />,
     )
@@ -67,5 +68,14 @@ describe('CompareText', () => {
     expect(html).toMatch(/class="[^"]*bg-hl-yellow[^"]*">The LORD is my shepherd</)
     expect(html).toContain('Yahweh is my shepherd')
     expect(html).toContain('Not in WEB at this verse number')
+    expect(html.match(/>KJV</g)).toHaveLength(2)
+  })
+
+  it('names the translations once, above two columns, when side by side', () => {
+    const html = renderToStaticMarkup(
+      <CompareText rows={[{ verse: 1, main: 'In the beginning', other: 'In the beginning' }, { verse: 2, main: 'And the earth' }]} mainLabel="KJV" otherLabel="WEB" sideBySide />,
+    )
+    expect(html.match(/>KJV</g)).toHaveLength(1)
+    expect(html).toContain('grid-cols-2')
   })
 })

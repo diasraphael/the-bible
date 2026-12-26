@@ -27,6 +27,7 @@ import { redLetterClass, useRedLetter } from './red-letter'
 import { useVerseLines } from './verse-lines'
 import { VerseActions } from './verse-actions'
 import { useChapterKeys } from './chapter-keys'
+import { useBreakpoint } from '../../lib/use-media-query'
 import { ChapterPanel, MarginArrows } from './wide-reading'
 import type { VerseMarks } from './verse-select'
 
@@ -148,6 +149,8 @@ export function ReaderPage() {
 
   // Wide screens: ← / → turn the chapter while nothing else wants the keys.
   useChapterKeys(ref, translationId, Boolean(translation) && !pickerOpen && !selectedVerse)
+  // Compare's two columns need xl; the verse panel takes their room, as it takes the chapter panel's.
+  const roomForTwoColumns = useBreakpoint('xl') && !selectedVerse
 
   // Then follow the verse at the top of the screen as the user scrolls.
   useReadingPosition(textRef, translationId, shown && bookId ? bookId : null, chapterNumber ?? 0)
@@ -184,10 +187,11 @@ export function ReaderPage() {
 
   // About 62 characters a line at any text size (both fonts average ~0.53em a character),
   // plus the translation labels in compare mode, plus the article's side padding (md:px-10).
-  // Wide screens compare in two columns of about 30em. There the column also leaves 5rem on
-  // each side for the margin arrows.
+  // With room, compare shows two columns of about 30em. From lg the column also leaves 5rem on
+  // each side for the margin arrows, unless the verse panel has hidden them.
   const measure = (partner ? 36 : 33) * textSize
-  const wideMeasure = partner ? 62 * textSize : measure
+  const sideBySide = Boolean(partner) && roomForTwoColumns
+  const wideMeasure = sideBySide ? 62 * textSize : measure
   // The chapter panel needs the room that compare's second column and the verse panel take.
   const showPanel = !partner && !selectedVerse
   return (
@@ -203,10 +207,10 @@ export function ReaderPage() {
       />
       <div className="flex">
         <div className="relative min-w-0 flex-1">
-          <MarginArrows current={ref} translationId={translationId} names={translation.bookNames} />
+          <MarginArrows current={ref} translationId={translationId} names={translation.bookNames} besidePanel={Boolean(selectedVerse)} />
           <article
             style={{ '--measure': `${measure}px`, '--wide-measure': `${wideMeasure}px` } as CSSProperties}
-            className={`mx-auto w-full max-w-[calc(var(--measure)+5rem)] px-7 pt-10 md:px-10 md:pt-12 xl:max-w-[min(calc(var(--wide-measure)+5rem),calc(100%-10rem))] ${selectedVerse ? 'pb-[24rem] lg:pb-12' : 'pb-12'}`}
+            className={`mx-auto w-full max-w-[calc(var(--measure)+5rem)] px-7 pt-10 md:px-10 md:pt-12 ${selectedVerse ? 'lg:max-w-[calc(var(--wide-measure)+5rem)]' : 'lg:max-w-[min(calc(var(--wide-measure)+5rem),calc(100%-10rem))]'} ${selectedVerse ? 'pb-[24rem] lg:pb-12' : 'pb-12'}`}
             aria-labelledby="chapter-title"
           >
             <p lang={translation.language} className="text-[0.8125rem] font-semibold tracking-widest text-label uppercase">
@@ -225,6 +229,7 @@ export function ReaderPage() {
                       rows={compareRowsReady}
                       mainLabel={translation.abbreviation}
                       otherLabel={partner.abbreviation}
+                      sideBySide={sideBySide}
                       marks={marks}
                       selected={selectedVerse}
                       onSelectVerse={selectVerse}

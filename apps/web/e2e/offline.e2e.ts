@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
+import { breakpointPx, type Breakpoint } from '../src/lib/breakpoints.ts'
 
 /**
  * The v1 promise: download once, then everything works without internet and survives a reload.
@@ -26,6 +27,9 @@ async function goOffline(page: Page) {
   await page.reload()
   await expect(page.getByText('Offline. Downloaded Bibles still work.')).toBeVisible()
 }
+
+/** Whether the window is at least as wide as a breakpoint, like a `lg:` class. */
+const atLeast = (page: Page, breakpoint: Breakpoint) => (page.viewportSize()?.width ?? 0) >= breakpointPx(breakpoint)
 
 /** Text of John 3:16, which some steps select. */
 const verse16 = (page: Page) => page.locator('span[data-verse="16"]').first()
@@ -88,8 +92,8 @@ test('the reader keeps the text size, font, layout, spacing, alignment, verse li
   await downloadKjv(page)
   await page.goto('./read/kjv/gen/1')
   await page.getByRole('button', { name: 'Reading settings' }).click()
-  // Larger screens start larger (21px from 80rem wide); a choice then sticks.
-  const wide = (page.viewportSize()?.width ?? 0) >= 1280
+  // Larger screens start larger (21px from lg); a choice then sticks.
+  const wide = atLeast(page, 'lg')
   await expect(page.getByText(wide ? '21 px' : '19 px')).toBeVisible()
   const size = wide ? 23 : 21
   await page.getByRole('button', { name: 'Larger text' }).click()
@@ -152,6 +156,32 @@ test('compare is offered once a second translation is downloaded', async ({ page
   await expect(page.getByRole('button', { name: /Compare translations, on: KJV and WEB/ })).toBeVisible()
   await expect(page.getByText('Yahweh is my shepherd')).toBeVisible()
   await expect(page.getByText('The LORD is my shepherd')).toBeVisible()
+
+  // Side by side the names head the two columns once; stacked, every verse names them.
+  if (!atLeast(page, 'lg')) return
+  const names = page.locator('article').getByText('KJV', { exact: true })
+  // Two columns from xl; below it, and beside the verse panel, one.
+  await expect.poll(() => names.count()).toBeGreaterThan(1)
+  await page.setViewportSize({ width: breakpointPx('xl'), height: 900 })
+  await expect(names).toHaveCount(1)
+  await page.getByText('The LORD is my shepherd').click()
+  await expect(page.getByRole('dialog', { name: 'Psalm 23:1' })).toBeVisible()
+  await expect.poll(() => names.count()).toBeGreaterThan(1)
+})
+
+test('tablets: the verse sheet sits beside the icon rail, its actions together', async ({ page }) => {
+  test.skip(!atLeast(page, 'lg'), 'Runs once, in the desktop project, made tablet-sized')
+  await page.setViewportSize({ width: 1000, height: 800 })
+  await downloadKjv(page)
+  await page.goto('./read/kjv/jhn/3')
+  await verse16(page).click()
+  const sheet = page.getByRole('dialog', { name: 'John 3:16' })
+  const rail = await page.getByRole('navigation', { name: 'Primary' }).boundingBox()
+  const box = await sheet.boundingBox()
+  expect(box!.x).toBe(rail!.x + rail!.width)
+  const copy = await sheet.getByRole('button', { name: 'Copy' }).boundingBox()
+  const save = await sheet.getByRole('button', { name: 'Save', exact: true }).boundingBox()
+  expect(save!.x + save!.width - copy!.x).toBeLessThanOrEqual(36 * 16)
 })
 
 test('a downloaded Bible takes new details by itself, and offers a corrected text', async ({ page }) => {
@@ -184,8 +214,8 @@ test('a downloaded Bible takes new details by itself, and offers a corrected tex
 })
 
 test('wide screens: chapter panel and arrow keys', async ({ page }) => {
-  test.skip((page.viewportSize()?.width ?? 0) < 768, 'Runs once, in the desktop project, made wider')
-  await page.setViewportSize({ width: 1440, height: 900 })
+  test.skip(!atLeast(page, 'lg'), 'Runs once, in the desktop project, made wider')
+  await page.setViewportSize({ width: breakpointPx('xl'), height: 900 })
   await downloadKjv(page)
   await page.goto('./read/kjv/gen/1')
   await expect(page.getByRole('heading', { name: 'Genesis 1', level: 1 })).toBeVisible()
@@ -225,7 +255,7 @@ test('wide screens: chapter panel and arrow keys', async ({ page }) => {
 })
 
 test('the desktop sidebar folds to icons, and stays that way', async ({ page }) => {
-  test.skip((page.viewportSize()?.width ?? 0) < 1024, 'The sidebar has labels from desktop width')
+  test.skip(!atLeast(page, 'lg'), 'The sidebar has labels from lg')
   await downloadKjv(page)
   const sidebar = page.getByRole('navigation', { name: 'Primary' })
   const width = () => sidebar.evaluate((nav) => Math.round(nav.getBoundingClientRect().width))
@@ -242,7 +272,7 @@ test('the desktop sidebar folds to icons, and stays that way', async ({ page }) 
 })
 
 test('wide screens: books beside their chapters, results by book, saved verses in cards', async ({ page }) => {
-  test.skip((page.viewportSize()?.width ?? 0) < 768, 'Runs once, in the desktop project')
+  test.skip(!atLeast(page, 'lg'), 'Runs once, in the desktop project')
   await downloadKjv(page)
 
   // The books down the side, the chosen book's chapters beside them.
@@ -274,7 +304,7 @@ test('wide screens: books beside their chapters, results by book, saved verses i
 })
 
 test('on phones the reader bar slides away while reading down, and back on scrolling up', async ({ page }) => {
-  test.skip((page.viewportSize()?.width ?? 0) >= 768, 'The bar stays put from tablet width up')
+  test.skip(atLeast(page, 'md'), 'The bar stays put from md up')
   await downloadKjv(page)
   await page.goto('./read/kjv/mat/5')
   await expect(page.getByRole('heading', { name: 'Matthew 5', level: 1 })).toBeVisible()
@@ -295,7 +325,7 @@ test('cross references download once, then list under a verse and open in the re
   await verse16(page).click()
   const actions = page.getByRole('dialog', { name: 'John 3:16' })
   // Phones keep them behind a row, so the sheet stays small; desktop lists them in the panel.
-  const phone = (page.viewportSize()?.width ?? 0) < 1024
+  const phone = !atLeast(page, 'lg')
   const disclosure = actions.getByRole('button', { name: /^Cross references/ })
   if (phone) await disclosure.click()
   await actions.getByRole('button', { name: /^Download cross references/ }).click()
@@ -381,7 +411,7 @@ test('original words download once, then a tapped word shows its Greek offline',
   await expect(actions.getByRole('region', { name: 'Meaning of the world' })).toContainText('κόσμος')
 
   // Every word of the verse, with the credit.
-  const phone = (page.viewportSize()?.width ?? 0) < 1024
+  const phone = !atLeast(page, 'lg')
   if (phone) await actions.getByRole('button', { name: /^All words in the original/ }).click()
   await actions.getByRole('button', { name: /^Show all \d+/ }).click()
   await expect(actions.getByText('μονογενής').first()).toBeVisible()
