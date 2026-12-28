@@ -11,6 +11,7 @@ import { LayoutPicker } from '../reader/layout-picker'
 import { ReaderSwitches } from '../reader/reader-switches'
 import { SpacingPicker } from '../reader/spacing-picker'
 import { ThemePicker } from '../theme/theme-picker'
+import { AccountSection } from './account-section'
 
 export function YouPage() {
   return (
@@ -20,6 +21,9 @@ export function YouPage() {
       <div className="mt-8 flex flex-col gap-12 lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start lg:gap-x-12 lg:gap-y-10">
         <div className="empty:hidden lg:col-span-2">
           <InstallHint />
+        </div>
+        <div className="empty:hidden lg:col-span-2">
+          <AccountSection />
         </div>
         <section aria-labelledby="you-bibles">
           <h2 id="you-bibles" className="mb-4 text-xl font-semibold">

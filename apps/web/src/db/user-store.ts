@@ -9,15 +9,17 @@ import {
   type ReadingProgressRecord,
   type VerseRef,
 } from './database.ts'
+import { userDataChanged } from './user-changes.ts'
 
 /**
  * User data: reading progress, highlights, bookmarks, notes and settings.
  *
  * Highlights, bookmarks and notes are one per verse. Removing one only sets `deletedAt`, and
- * adding it again revives the same record (same `id`), so a later sync sees one record per verse.
+ * adding it again revives the same record (same `id`), so sync sees one record per verse. Every
+ * change is marked `dirty` and announced, so a signed-in device sends it to the account.
  */
 
-type VerseRecordBase = VerseRef & { id: string; updatedAt: number; deletedAt: number | null }
+type VerseRecordBase = VerseRef & { id: string; updatedAt: number; deletedAt: number | null; dirty?: 1 }
 
 const verseIndex = '[bookId+chapter+verse]'
 const live = <T extends { deletedAt: number | null }>(record: T | undefined) => (record && record.deletedAt === null ? record : undefined)
@@ -27,7 +29,7 @@ async function upsertForVerse<T extends VerseRecordBase>(
   ref: VerseRef,
   fields: Omit<T, keyof VerseRecordBase>,
 ): Promise<T> {
-  return db.transaction('rw', table, async () => {
+  const saved = await db.transaction('rw', table, async () => {
     const existing = await findForVerse(table, ref)
     const record = {
       ...fields,
@@ -35,21 +37,27 @@ async function upsertForVerse<T extends VerseRecordBase>(
       chapter: ref.chapter,
       verse: ref.verse,
       id: existing?.id ?? crypto.randomUUID(),
-      updatedAt: Date.now(),
+      // Later than the change it replaces, even if that one came from a device whose clock is ahead.
+      updatedAt: Math.max(Date.now(), (existing?.updatedAt ?? 0) + 1),
       deletedAt: null,
+      dirty: 1,
     } as T
     await table.put(record)
     return record
   })
+  userDataChanged()
+  return saved
 }
 
 async function softDeleteForVerse<T extends VerseRecordBase>(table: EntityTable<T, 'id'>, ref: VerseRef) {
-  await db.transaction('rw', table, async () => {
+  const removed = await db.transaction('rw', table, async () => {
     const existing = await findForVerse(table, ref)
-    if (!live(existing)) return
-    const now = Date.now()
-    await table.put({ ...existing!, updatedAt: now, deletedAt: now })
+    if (!live(existing)) return false
+    const now = Math.max(Date.now(), existing!.updatedAt + 1)
+    await table.put({ ...existing!, updatedAt: now, deletedAt: now, dirty: 1 })
+    return true
   })
+  if (removed) userDataChanged()
 }
 
 function findForVerse<T extends VerseRecordBase>(table: EntityTable<T, 'id'>, ref: VerseRef): Promise<T | undefined> {
@@ -142,8 +150,8 @@ export function listNotes(): Promise<NoteRecord[]> {
 // Reading progress
 
 /** Remember where the user is reading. One position per translation. */
-export function saveReadingProgress(translationId: string, ref: VerseRef): Promise<ReadingProgressRecord> {
-  return db.transaction('rw', db.readingProgress, async () => {
+export async function saveReadingProgress(translationId: string, ref: VerseRef): Promise<ReadingProgressRecord> {
+  const saved = await db.transaction('rw', db.readingProgress, async () => {
     const existing = await db.readingProgress.where('translationId').equals(translationId).first()
     const record: ReadingProgressRecord = {
       id: existing?.id ?? crypto.randomUUID(),
@@ -151,12 +159,15 @@ export function saveReadingProgress(translationId: string, ref: VerseRef): Promi
       bookId: ref.bookId,
       chapter: ref.chapter,
       verse: ref.verse,
-      updatedAt: Date.now(),
+      updatedAt: Math.max(Date.now(), (existing?.updatedAt ?? 0) + 1),
       deletedAt: null,
+      dirty: 1,
     }
     await db.readingProgress.put(record)
     return record
   })
+  userDataChanged()
+  return saved
 }
 
 /** The most recent reading position, in any translation, for "Continue reading". */

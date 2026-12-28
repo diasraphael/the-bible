@@ -34,6 +34,10 @@ jobs:
       - run: npm run build
         env:
           BASE_PATH: /the-bible/
+          # Accounts and sync (README: Accounts and sync). Public values; without them the app
+          # still works, with everything kept on the device.
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
       # GitHub Pages has no rewrites: unknown paths (/the-bible/read/kjv/jhn/3) get 404.html,
       # so make it the app too. After the first visit the service worker answers instead.
       - run: cp dist/index.html dist/404.html
