@@ -7,7 +7,10 @@ export type VerseMarks = { highlight?: HighlightColor; bookmarked?: boolean; not
 
 export type VerseSelection = {
   marks?: ReadonlyMap<number, VerseMarks>
-  selected?: number | null
+  /** The selected verses (none, one or several). */
+  selected?: readonly number[]
+  /** Choosing several verses: each shows a checkbox, ticked when selected. */
+  picking?: boolean
   /**
    * Tap (or Enter on a verse number) on a verse, with the word tapped and where it is on screen
    * (none on the number). The reader selects the verse, moves to another word of it, clears it,
@@ -80,10 +83,11 @@ function wordAtPoint(x: number, y: number): { word: string; box: WordBox } | und
 }
 
 /** Classes for a verse's text: its highlight, and a dotted underline when selected. */
-export function verseTextClasses(marks: VerseMarks | undefined, selected: boolean): string {
+export function verseTextClasses(marks: VerseMarks | undefined, selected: boolean, picking = false): string {
   return [
     'cursor-pointer rounded-[0.25em] py-[0.15em] box-decoration-clone',
-    marks?.highlight ? highlightStyles[marks.highlight].text : '',
-    selected ? 'underline decoration-ink-muted decoration-dotted decoration-[0.08em] underline-offset-[0.3em]' : '',
+    marks?.highlight ? highlightStyles[marks.highlight].text : picking && selected ? 'bg-accent-tint' : '',
+    // One verse selected the usual way: a dotted line under it. Ticked verses have their checkbox.
+    selected && !picking ? 'underline decoration-ink-muted decoration-dotted decoration-[0.08em] underline-offset-[0.3em]' : '',
   ].join(' ')
 }

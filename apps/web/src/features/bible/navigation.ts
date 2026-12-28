@@ -63,6 +63,26 @@ export function verseTitle(ref: ChapterRef & { verse: number; through?: number }
 }
 
 /**
+ * Several verses of one chapter, in order, runs joined: "Genesis 5:1–3, 5, 7–8". One verse is
+ * just its title.
+ */
+export function versesTitle(ref: ChapterRef, verses: readonly number[], names?: BookNames): string {
+  const runs = verseRuns(verses).map(([first, last]) => (last > first ? `${first}–${last}` : `${first}`))
+  return `${chapterTitle(ref, names)}:${runs.join(', ')}`
+}
+
+/** Sorted verse numbers as runs of neighbours: [1, 2, 3, 5] → [[1, 3], [5, 5]]. */
+export function verseRuns(verses: readonly number[]): [number, number][] {
+  const runs: [number, number][] = []
+  for (const verse of [...new Set(verses)].sort((a, b) => a - b)) {
+    const last = runs.at(-1)
+    if (last && verse === last[1] + 1) last[1] = verse
+    else runs.push([verse, verse])
+  }
+  return runs
+}
+
+/**
  * A passage: "John 3:16", "Proverbs 8:22–30", "Genesis 1:31–2:3", or across books
  * "Leviticus 27:34–Numbers 1:1".
  */

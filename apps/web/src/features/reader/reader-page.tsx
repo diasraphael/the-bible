@@ -37,6 +37,8 @@ import { ChapterPanel, MarginArrows } from './wide-reading'
 import type { VerseMarks, WordBox } from './verse-select'
 
 const genesis1: ChapterRef = { bookId: 'GEN', chapter: 1 }
+/** No verse selected (one array, so it stays the same between renders). */
+const noVerses: number[] = []
 
 /** `/read`: reopen where the user last was, else Genesis 1 in a downloaded translation. */
 export function ReadRedirect() {
@@ -143,45 +145,60 @@ export function ReaderPage() {
     return byVerse
   }, [bookId, chapterNumber])
 
-  // The selected verse belongs to the chapter it was chosen in, so it clears on leaving it.
-  const [selection, setSelection] = useState<{ chapter: string; verse: number; word?: string; tab: VerseTab } | null>(null)
-  const selectedVerse = shown && selection?.chapter === shown ? selection.verse : null
+  // The selected verses (in order) belong to the chapter they were chosen in, so they clear on
+  // leaving it. `picking`: choosing several verses with checkboxes, from the panel's Select verses.
+  const [selection, setSelection] = useState<{ chapter: string; verses: number[]; word?: string; tab: VerseTab; picking?: boolean } | null>(null)
+  const current = shown && selection?.chapter === shown ? selection : null
+  const selectedVerses = current ? current.verses : noVerses
+  const picking = Boolean(current?.picking)
+  const panelOpen = selectedVerses.length > 0 || picking
   // A dotted word's meaning, in a popup beside it.
   const [popup, setPopup] = useState<{ chapter: string; verse: number; word: string; hard: HardWord; at: WordBox } | null>(null)
   const shownPopup = shown && popup?.chapter === shown ? popup : null
-  // A tap on a dotted word shows its meaning (the verse panel stays as it is). Otherwise a tap
-  // selects the verse on its Verse tab; on another word of the selected verse it moves to that
-  // word (the tab stays); on the same word or the verse number, it clears the selection.
+  // While picking, a tap ticks or unticks the verse. Otherwise a tap on a dotted word shows its
+  // meaning (the verse panel stays as it is), and any other tap selects the verse on its Verse tab;
+  // on another word of the selected verse it moves to that word (the tab stays); on the same word
+  // or the verse number, it clears the selection.
   const selectVerse = useCallback(
     (verse: number, word?: string, at?: WordBox) => {
+      if (!shown) return
+      if (picking) {
+        setSelection((now) => {
+          if (!now) return now
+          const verses = now.verses.includes(verse) ? now.verses.filter((v) => v !== verse) : [...now.verses, verse].sort((a, b) => a - b)
+          return { ...now, verses }
+        })
+        return
+      }
       const hard = at && word && !partnerId && marker ? lookUpHardWord(marker.index, word, marker.oldEnglish) : undefined
-      if (shown && hard && !hard.quiet && word && at) {
+      if (hard && !hard.quiet && word && at) {
         setPopup({ chapter: shown, verse, word, hard, at })
         return
       }
       setPopup(null)
-      setSelection((current) => {
-        if (!shown) return null
-        if (current?.chapter !== shown || current.verse !== verse) return { chapter: shown, verse, word, tab: 'verse' }
-        return word && word !== current.word ? { ...current, word } : null
+      setSelection((now) => {
+        if (now?.chapter !== shown || now.verses[0] !== verse) return { chapter: shown, verses: [verse], word, tab: 'verse' }
+        return word && word !== now.word ? { ...now, word } : null
       })
     },
-    [shown, partnerId, marker],
+    [shown, picking, partnerId, marker],
   )
+  // From the panel: tick more verses (words and cross references are for one verse, so the Verse tab).
+  const startPicking = useCallback(() => setSelection((now) => now && { ...now, picking: true, tab: 'verse', word: undefined }), [])
   const closePopup = useCallback(() => setPopup(null), [])
   // From the popup: the verse panel on the tab asked for, with the word.
   const openPanel = (tab: VerseTab) => {
     if (!shownPopup) return
-    setSelection({ chapter: shownPopup.chapter, verse: shownPopup.verse, word: shownPopup.word, tab })
+    setSelection({ chapter: shownPopup.chapter, verses: [shownPopup.verse], word: shownPopup.word, tab })
     setPopup(null)
   }
   const setTab = useCallback((tab: VerseTab) => setSelection((current) => current && { ...current, tab }), [])
   const closeActions = useCallback(() => setSelection(null), [])
 
   // Wide screens: ← / → turn the chapter while nothing else wants the keys.
-  useChapterKeys(ref, translationId, Boolean(translation) && !pickerOpen && !selectedVerse && !shownPopup)
+  useChapterKeys(ref, translationId, Boolean(translation) && !pickerOpen && !panelOpen && !shownPopup)
   // Compare's two columns need xl; the verse panel takes their room, as it takes the chapter panel's.
-  const roomForTwoColumns = useBreakpoint('xl') && !selectedVerse
+  const roomForTwoColumns = useBreakpoint('xl') && !panelOpen
 
   // Then follow the verse at the top of the screen as the user scrolls.
   useReadingPosition(textRef, translationId, shown && bookId ? bookId : null, chapterNumber ?? 0)
@@ -224,10 +241,10 @@ export function ReaderPage() {
   const sideBySide = Boolean(partner) && roomForTwoColumns
   const wideMeasure = sideBySide ? 62 * textSize : measure
   // The chapter panel needs the room that compare's second column and the verse panel take.
-  const showPanel = !partner && !selectedVerse
+  const showPanel = !partner && !panelOpen
   return (
     // On desktop the verse actions panel takes the right side, so the page makes room for it.
-    <div className={selectedVerse ? 'lg:pe-[21.25rem]' : undefined}>
+    <div className={panelOpen ? 'lg:pe-[21.25rem]' : undefined}>
       <ReaderToolbar
         current={ref}
         translation={translation}
@@ -239,10 +256,10 @@ export function ReaderPage() {
       {/* Wide screens: the text, its arrows and the chapter panel keep to the tab pages' 64rem frame. */}
       <div className="mx-auto flex w-full lg:max-w-5xl">
         <div className="relative min-w-0 flex-1">
-          <MarginArrows current={ref} translationId={translationId} names={translation.bookNames} besidePanel={Boolean(selectedVerse)} />
+          <MarginArrows current={ref} translationId={translationId} names={translation.bookNames} besidePanel={panelOpen} />
           <article
             style={{ '--measure': `${measure}px`, '--wide-measure': `${wideMeasure}px` } as CSSProperties}
-            className={`mx-auto w-full max-w-[calc(var(--measure)+5rem)] px-7 pt-10 md:px-10 md:pt-12 ${selectedVerse ? 'lg:max-w-[calc(var(--wide-measure)+5rem)]' : 'lg:max-w-[min(var(--wide-measure),calc(100%-5rem))] lg:px-0'} ${selectedVerse ? 'pb-[calc(62dvh+1rem)] lg:pb-12' : 'pb-12'}`}
+            className={`mx-auto w-full max-w-[calc(var(--measure)+5rem)] px-7 pt-10 md:px-10 md:pt-12 ${panelOpen ? 'lg:max-w-[calc(var(--wide-measure)+5rem)]' : 'lg:max-w-[min(var(--wide-measure),calc(100%-5rem))] lg:px-0'} ${panelOpen ? 'pb-[calc(62dvh+1rem)] lg:pb-12' : 'pb-12'}`}
             aria-labelledby="chapter-title"
           >
             <p lang={translation.language} className="text-[0.8125rem] font-semibold tracking-widest text-label uppercase">
@@ -263,7 +280,8 @@ export function ReaderPage() {
                       otherLabel={partner.abbreviation}
                       sideBySide={sideBySide}
                       marks={marks}
-                      selected={selectedVerse}
+                      selected={selectedVerses}
+                      picking={picking}
                       onSelectVerse={selectVerse}
                     />
                   )
@@ -274,7 +292,8 @@ export function ReaderPage() {
                       layout={verseLayout}
                       lines={verseLines === 'on'}
                       marks={marks}
-                      selected={selectedVerse}
+                      selected={selectedVerses}
+                      picking={picking}
                       onSelectVerse={selectVerse}
                     />
                   </HardWordsContext>
@@ -289,10 +308,13 @@ export function ReaderPage() {
           <ChapterPanel current={ref} translationId={translationId} names={translation.bookNames} language={translation.language} marks={marks} />
         )}
       </div>
-      {selectedVerse && (
+      {panelOpen && (
         <VerseActions
           translation={translation}
-          verseRef={{ ...ref, verse: selectedVerse }}
+          chapterRef={ref}
+          verses={selectedVerses}
+          picking={picking}
+          onPick={startPicking}
           word={selection?.word}
           tab={selection?.tab ?? 'verse'}
           onTab={setTab}

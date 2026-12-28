@@ -1,20 +1,20 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Bookmark, Check, Copy, MessageSquare, Share, X, type LucideIcon } from 'lucide-react'
+import { Bookmark, Check, Copy, ListChecks, MessageSquare, Share, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
-import { getVerse } from '../../db/bible-store'
+import { getVerses } from '../../db/bible-store'
 import { highlightColors, type NoteRecord, type TranslationRecord, type VerseRef } from '../../db/database'
 import {
   getBookmark,
   getHighlight,
   getNote,
-  removeBookmark,
-  removeHighlight,
-  saveBookmark,
-  saveHighlight,
+  removeBookmarks,
+  removeHighlights,
+  saveBookmarks,
+  saveHighlights,
   saveNote,
 } from '../../db/user-store'
-import { verseTitle } from '../bible/navigation'
-import { copyText, verseMessage } from '../bible/share-verse'
+import { versesTitle, type ChapterRef } from '../bible/navigation'
+import { copyText, quoteMessage } from '../bible/share-verse'
 import { CrossReferencesList } from '../cross-references/cross-references-list'
 import { ShareVerseDialog } from '../share/share-verse-dialog'
 import type { HardWordsMarker } from '../study/hard-words-context'
@@ -34,15 +34,20 @@ const tabs: { id: VerseTab; label: string }[] = [
 ]
 
 /**
- * The selected verse's panel, in three tabs: Verse (highlight, copy, share, save and a note),
- * Words (simple meanings and the original words) and Cross references.
+ * The selected verses' panel, in three tabs: Verse (highlight, copy, share, save and a note),
+ * Words (simple meanings and the original words) and Cross references. Select verses ticks more
+ * verses (`picking`): then it is the Verse tab alone, acting on all the ticked verses (no note:
+ * notes are one per verse), and Done ends it.
  * A bottom sheet on phones (on tablets beside the icon rail, its content kept to a phone's width)
  * and a panel on the right on desktop. It is not modal: tapping
- * another verse moves the selection, and Escape or Close clears it.
+ * another verse moves the selection (or ticks it, while picking), and Escape or Close clears it.
  */
 export function VerseActions({
   translation,
-  verseRef,
+  chapterRef,
+  verses,
+  picking,
+  onPick,
   word,
   tab,
   onTab,
@@ -50,7 +55,12 @@ export function VerseActions({
   onClose,
 }: {
   translation: TranslationRecord
-  verseRef: VerseRef
+  chapterRef: ChapterRef
+  /** The selected verses, in order: one, or while picking any number (none yet, too). */
+  verses: readonly number[]
+  /** Ticking several verses, from Select verses. */
+  picking: boolean
+  onPick: () => void
   /** The word tapped in the verse, if any: the Words tab shows it first. */
   word?: string
   tab: VerseTab
@@ -59,22 +69,39 @@ export function VerseActions({
   marker: HardWordsMarker | null
   onClose: () => void
 }) {
-  const { bookId, chapter, verse } = verseRef
+  const { bookId, chapter } = chapterRef
+  // The first verse stands for the selection where only one verse makes sense (words, notes).
+  const verse = verses[0] ?? 0
+  const verseRef: VerseRef = { bookId, chapter, verse }
+  const single = !picking && verses.length === 1
+  const none = verses.length === 0
+  const key = verses.join(',')
   const data = useLiveQuery(async () => {
-    const ref = { bookId, chapter, verse }
-    const [text, highlight, bookmark, note] = await Promise.all([
-      getVerse(translation.id, ref),
-      getHighlight(ref),
-      getBookmark(ref),
-      getNote(ref),
+    const refs = key ? key.split(',').map((v) => ({ bookId, chapter, verse: Number(v) })) : []
+    const [texts, highlights, bookmarks, note] = await Promise.all([
+      getVerses(translation.id, refs),
+      Promise.all(refs.map(getHighlight)),
+      Promise.all(refs.map(getBookmark)),
+      refs.length === 1 ? getNote(refs[0]!) : undefined,
     ])
-    return { text: text?.text ?? '', highlight: highlight?.color, bookmarked: Boolean(bookmark), note, verse }
-  }, [translation.id, bookId, chapter, verse])
+    const colors = new Set(highlights.map((h) => h?.color))
+    return {
+      key,
+      refs,
+      lines: refs.map((ref, i) => ({ verse: ref.verse, text: texts[i]?.text ?? '' })),
+      // The color every selected verse has, if they all have the same one.
+      highlight: colors.size === 1 ? [...colors][0] : undefined,
+      anyHighlighted: highlights.some(Boolean),
+      bookmarked: bookmarks.length > 0 && bookmarks.every(Boolean),
+      note,
+    }
+  }, [translation.id, bookId, chapter, key])
 
   const panel = useRef<HTMLElement>(null)
   const titleId = useId()
   const tabsId = useId()
-  const [status, setStatus] = useState<{ verse: number; message: string } | null>(null)
+  const [status, setStatus] = useState<{ key: string; message: string } | null>(null)
+  const last = verses.at(-1)
   const [noteOpenFor, setNoteOpenFor] = useState<number | null>(null)
   const noteOpen = noteOpenFor === verse
   const [sharing, setSharing] = useState(false)
@@ -98,13 +125,13 @@ export function VerseActions({
     }
   }, [])
 
-  // On phones, scroll the verse up if the sheet covers it, also whenever the sheet grows (note
+  // On phones, scroll the (last) verse up if the sheet covers it, also whenever the sheet grows (note
   // editor, another tab, a list that has loaded).
   useLayoutEffect(() => {
     const sheet = panel.current
-    if (!sheet || matchMedia(desktop).matches) return
+    if (!sheet || !last || matchMedia(desktop).matches) return
     const uncover = () => {
-      const parts = [...document.querySelectorAll(`[data-verse="${verse}"]`)]
+      const parts = [...document.querySelectorAll(`[data-verse="${last}"]`)]
       if (!parts.length) return
       const bottom = Math.max(...parts.map((part) => part.getBoundingClientRect().bottom))
       const overlap = bottom - (sheet.getBoundingClientRect().top - 16)
@@ -114,14 +141,16 @@ export function VerseActions({
     const observer = new ResizeObserver(uncover)
     observer.observe(sheet)
     return () => observer.disconnect()
-  }, [verse])
+  }, [last])
 
-  const reference = verseTitle(verseRef, translation.bookNames)
-  const say = (message: string) => setStatus({ verse, message })
+  const reference = none ? 'Select verses' : versesTitle(chapterRef, verses, translation.bookNames)
+  const say = (message: string) => setStatus({ key, message })
+  const ready = data?.key === key
+  const text = ready ? passageText(data.lines) : ''
 
   async function copy() {
-    if (!data?.text) return
-    say((await copyText(verseMessage(data.text, verseRef, translation))) ? 'Copied' : "Couldn't copy")
+    if (!text) return
+    say((await copyText(quoteMessage(text, reference, translation.abbreviation))) ? 'Copied' : "Couldn't copy")
   }
 
 
@@ -131,8 +160,6 @@ export function VerseActions({
     // The editor is in the panel already on desktop, and appears on phones; focus it either way.
     requestAnimationFrame(() => panel.current?.querySelector('textarea')?.focus())
   }
-
-  const ready = data?.verse === verse
 
   // Arrow keys, Home and End move between the tabs (and show them).
   function onTabKey(event: ReactKeyboardEvent) {
@@ -156,27 +183,48 @@ export function VerseActions({
       <div className="mx-auto mb-1.5 h-1 w-10 rounded-full bg-line lg:hidden" aria-hidden="true" />
 
       <div className="flex items-center justify-between">
-        <p className="hidden text-xs font-semibold tracking-widest text-label uppercase lg:block">Selected verse</p>
+        <p className="hidden text-xs font-semibold tracking-widest text-label uppercase lg:block">
+          {picking ? `${verses.length} ${verses.length === 1 ? 'verse' : 'verses'} selected` : 'Selected verse'}
+        </p>
         <div className="flex items-baseline gap-2 lg:hidden">
           <h2 id={titleId} className="text-[1.0625rem] font-semibold">
             {reference}
           </h2>
           <span className="text-sm text-ink-muted">{translation.abbreviation}</span>
         </div>
-        <button type="button" onClick={onClose} aria-label="Close" className="-me-2.5 flex size-11 items-center justify-center rounded-full text-ink-muted hover:bg-surface">
-          <X className="size-5.5" strokeWidth={1.75} aria-hidden="true" />
-        </button>
+        {picking ? (
+          <button type="button" onClick={onClose} className="-me-1 h-10 rounded-full bg-accent px-5 text-sm font-semibold text-on-accent hover:bg-accent-hover">
+            Done
+          </button>
+        ) : (
+          <button type="button" onClick={onClose} aria-label="Close" className="-me-2.5 flex size-11 items-center justify-center rounded-full text-ink-muted hover:bg-surface">
+            <X className="size-5.5" strokeWidth={1.75} aria-hidden="true" />
+          </button>
+        )}
       </div>
 
-      {/* Desktop shows the verse itself; on phones it is right above the sheet. */}
+      {/* Desktop shows the verses themselves; on phones they are right above the sheet. */}
       <div className="mb-2 hidden lg:block">
         <p className="text-xl font-medium" aria-hidden="true">
           {reference} <span className="text-sm font-normal text-ink-muted">{translation.abbreviation}</span>
         </p>
-        <p className="mt-2 leading-relaxed">{ready ? data.text : ''}</p>
+        <div className="mt-2 max-h-[40dvh] overflow-y-auto leading-relaxed">
+          {ready &&
+            (single ? (
+              <p>{data.lines[0]?.text}</p>
+            ) : (
+              data.lines.map((line) => (
+                <p key={line.verse} className="mb-1.5">
+                  <sup className="me-1 text-[0.7em] font-medium text-verse-number">{line.verse}</sup>
+                  {line.text}
+                </p>
+              ))
+            ))}
+        </div>
       </div>
+      {picking && <p className="mt-0.5 mb-3 text-sm text-ink-muted lg:mt-1">Tap verses to tick or untick them.</p>}
 
-      <div role="tablist" aria-label="Verse panel" onKeyDown={onTabKey} className="-mx-1 mt-1 mb-4 flex border-b border-line lg:mt-3">
+      <div hidden={!single} role="tablist" aria-label="Verse panel" onKeyDown={onTabKey} className="-mx-1 mt-1 mb-4 flex border-b border-line lg:mt-3">
         {tabs.map((t) => (
           <button
             key={t.id}
@@ -198,16 +246,18 @@ export function VerseActions({
         <p className="mt-1.5 mb-2 text-[0.8125rem] font-semibold text-ink-muted ">Highlight</p>
         <div className="flex gap-3" role="group" aria-label="Highlight">
           {highlightColors.map((color) => {
-            const on = ready && data.highlight === color
+            // Pressed when every selected verse has this color; tapping it then takes it off them all.
+            const on = ready && !none && data.highlight === color
             return (
               <button
                 key={color}
                 type="button"
                 aria-pressed={on}
                 aria-label={highlightStyles[color].name}
+                disabled={none}
                 // Tapping the verse's own color again takes the highlight off.
-                onClick={() => void (on ? removeHighlight(verseRef) : saveHighlight(verseRef, color))}
-                className={`flex size-11 items-center justify-center rounded-full border text-accent aria-pressed:border-2 aria-pressed:border-accent ${highlightStyles[color].swatch}`}
+                onClick={() => ready && void (on ? removeHighlights(data.refs) : saveHighlights(data.refs, color))}
+                className={`flex size-11 items-center justify-center rounded-full border text-accent aria-pressed:border-2 aria-pressed:border-accent disabled:opacity-40 ${highlightStyles[color].swatch}`}
               >
                 {on && <Check className="size-4.5" strokeWidth={2.5} aria-hidden="true" />}
               </button>
@@ -216,39 +266,47 @@ export function VerseActions({
           <button
             type="button"
             aria-label="Remove highlight"
-            disabled={!ready || !data.highlight}
-            onClick={() => void removeHighlight(verseRef)}
+            disabled={!ready || !data.anyHighlighted}
+            onClick={() => ready && void removeHighlights(data.refs)}
             className="flex size-11 items-center justify-center rounded-full border border-dashed border-ink-muted text-ink-muted disabled:opacity-40"
           >
             <X className="size-4.5" strokeWidth={1.75} aria-hidden="true" />
           </button>
         </div>
 
-        <div className="mt-4.5 grid grid-cols-4 gap-2">
-          <Action icon={Copy} onClick={() => void copy()}>
+        <div className={`mt-4.5 grid gap-1 ${single ? 'grid-cols-5' : 'grid-cols-3'}`}>
+          <Action icon={Copy} disabled={none} onClick={() => void copy()}>
             Copy
           </Action>
-          <Action icon={MessageSquare} onClick={openNote} filled={ready && Boolean(data.note)}>
-            Note
-          </Action>
-          <Action icon={Share} onClick={() => ready && data.text && setSharing(true)}>
+          {single && (
+            <Action icon={MessageSquare} onClick={openNote} filled={ready && Boolean(data.note)}>
+              Note
+            </Action>
+          )}
+          <Action icon={Share} disabled={none} onClick={() => text && setSharing(true)}>
             Share
           </Action>
           <Action
             icon={Bookmark}
+            disabled={none}
             pressed={ready && data.bookmarked}
             filled={ready && data.bookmarked}
-            onClick={() => void (data?.bookmarked ? removeBookmark(verseRef) : saveBookmark(verseRef))}
+            onClick={() => ready && void (data.bookmarked ? removeBookmarks(data.refs) : saveBookmarks(data.refs))}
           >
             {ready && data.bookmarked ? 'Saved' : 'Save'}
           </Action>
+          {single && (
+            <Action icon={ListChecks} onClick={onPick}>
+              Select verses
+            </Action>
+          )}
         </div>
 
         <p role="status" className="mt-2 min-h-5 text-center text-sm text-ink-muted">
-          {status?.verse === verse ? status.message : ''}
+          {status?.key === key ? status.message : ''}
         </p>
 
-        {ready && (
+        {ready && single && (
           <div className={noteOpen || data.note ? 'block' : 'hidden lg:block'}>
             <NoteEditor key={`${bookId}.${chapter}.${verse}`} verseRef={verseRef} note={data.note} />
           </div>
@@ -256,20 +314,31 @@ export function VerseActions({
       </div>
 
       <div id={`${tabsId}-words-panel`} role="tabpanel" aria-labelledby={`${tabsId}-words`} hidden={tab !== 'words'}>
-        {tab === 'words' && ready && (
-          <VerseWords translation={translation} verseRef={verseRef} text={data.text} word={word} marker={marker} />
+        {tab === 'words' && ready && single && (
+          <VerseWords translation={translation} verseRef={verseRef} text={text} word={word} marker={marker} />
         )}
       </div>
 
       <div id={`${tabsId}-references-panel`} role="tabpanel" aria-labelledby={`${tabsId}-references`} hidden={tab !== 'references'}>
-        {tab === 'references' && <CrossReferencesList translation={translation} verseRef={verseRef} />}
+        {tab === 'references' && single && <CrossReferencesList translation={translation} verseRef={verseRef} />}
       </div>
 
-      {sharing && ready && (
-        <ShareVerseDialog translation={translation} verseRef={verseRef} text={data.text} onClose={() => setSharing(false)} />
+      {sharing && text && (
+        <ShareVerseDialog
+          translation={translation}
+          verseRef={{ ...verseRef, through: last }}
+          reference={reference}
+          text={text}
+          onClose={() => setSharing(false)}
+        />
       )}
     </section>
   )
+}
+
+/** The verses' text as one passage, with "…" where verses in between are left out. */
+function passageText(lines: readonly { verse: number; text: string }[]): string {
+  return lines.map((line, i) => (i > 0 && line.verse !== lines[i - 1]!.verse + 1 ? `… ${line.text}` : line.text)).join(' ')
 }
 
 function Action({
@@ -277,10 +346,12 @@ function Action({
   onClick,
   pressed,
   filled,
+  disabled,
   children,
 }: {
   icon: LucideIcon
   onClick: () => void
+  disabled?: boolean
   pressed?: boolean
   filled?: boolean
   children: ReactNode
@@ -290,9 +361,10 @@ function Action({
       type="button"
       onClick={onClick}
       aria-pressed={pressed}
-      className="group flex flex-col items-center gap-2 text-[0.8125rem] font-medium"
+      disabled={disabled}
+      className="group flex flex-col items-center gap-2 text-center text-[0.8125rem] leading-tight font-medium disabled:opacity-40"
     >
-      <span className="flex size-14 items-center justify-center rounded-full bg-surface group-hover:bg-accent-tint group-aria-pressed:text-accent">
+      <span className="flex size-14 items-center justify-center rounded-full bg-surface lg:size-12 group-hover:bg-accent-tint group-aria-pressed:text-accent">
         <Icon className="size-5.5" strokeWidth={1.75} fill={filled ? 'currentColor' : 'none'} aria-hidden="true" />
       </span>
       {children}

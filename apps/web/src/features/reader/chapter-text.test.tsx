@@ -13,7 +13,7 @@ const psalm: Block[] = [
 ]
 
 const render = (marks?: Map<number, VerseMarks>, selected?: number) =>
-  renderToStaticMarkup(<ChapterText blocks={psalm} marks={marks} selected={selected} />)
+  renderToStaticMarkup(<ChapterText blocks={psalm} marks={marks} selected={selected === undefined ? undefined : [selected]} />)
 
 describe('ChapterText', () => {
   it('keeps verse anchors and makes each verse number a button', () => {

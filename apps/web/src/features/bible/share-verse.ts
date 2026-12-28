@@ -3,7 +3,12 @@ import { verseTitle, type BookNames } from './navigation'
 
 /** How a verse is copied and shared: “In the beginning…” Genesis 1:1 (KJV), with the book named in the translation's language. */
 export function verseMessage(text: string, ref: VerseRef & { through?: number }, translation: { abbreviation: string; bookNames?: BookNames }): string {
-  return `“${text}” ${verseTitle(ref, translation.bookNames)} (${translation.abbreviation})`
+  return quoteMessage(text, verseTitle(ref, translation.bookNames), translation.abbreviation)
+}
+
+/** “text” Reference (ABBR), for a reference already written out ("Genesis 5:1–3, 5"). */
+export function quoteMessage(text: string, reference: string, abbreviation: string): string {
+  return `“${text}” ${reference} (${abbreviation})`
 }
 
 export type ShareResult = 'shared' | 'copied' | 'cancelled' | 'failed'

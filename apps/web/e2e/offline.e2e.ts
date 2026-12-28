@@ -339,6 +339,48 @@ test('wide screens: books beside their chapters, results by book, saved verses b
   await expect(page.getByRole('list', { name: 'Genesis' })).toBeHidden()
 })
 
+test('Select verses ticks several verses, which are highlighted and saved together and show in Saved as one passage', async ({ page }) => {
+  await downloadKjv(page)
+  await page.goto('./read/kjv/jhn/3')
+  await clickWord(page, 16, 'loved')
+  await expect(page.getByRole('dialog', { name: 'John 3:16' })).toBeVisible()
+  // Without Select verses, a tap on another verse moves to it.
+  await clickWord(page, 17, 'condemn')
+  await expect(page.getByRole('dialog', { name: 'John 3:17' })).toBeVisible()
+  await expect(page.getByRole('checkbox')).toHaveCount(0)
+
+  // Select verses: a checkbox on every verse, this one ticked; taps tick and untick.
+  await page.getByRole('button', { name: 'Select verses' }).click()
+  await expect(page.getByRole('checkbox', { name: 'Verse 17' })).toBeChecked()
+  await expect(page.getByRole('checkbox', { name: 'Verse 16' })).not.toBeChecked()
+  await clickWord(page, 16, 'loved')
+  await page.getByRole('checkbox', { name: 'Verse 18' }).click()
+  const actions = page.getByRole('dialog', { name: 'John 3:16–18' })
+  await expect(actions).toBeVisible()
+  await expect(actions.getByRole('tab')).toHaveCount(0)
+  await clickWord(page, 18, 'condemned')
+  await expect(page.getByRole('checkbox', { name: 'Verse 18' })).not.toBeChecked()
+  await expect(page.getByRole('dialog', { name: 'John 3:16–17' })).toBeVisible()
+
+  await page.getByRole('dialog').getByRole('button', { name: 'Green' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Save', exact: true }).click()
+  await expect(page.getByRole('dialog').getByRole('button', { name: 'Saved', exact: true })).toBeVisible()
+  await page.getByRole('dialog').getByRole('button', { name: 'Done' }).click()
+  await expect(page.getByRole('checkbox')).toHaveCount(0)
+  for (const verse of [16, 17]) await expect(page.locator(`span[data-verse="${verse}"]`).first()).toHaveClass(/bg-hl-green/)
+  await expect(page.locator('span[data-verse="18"]').first()).not.toHaveClass(/bg-hl-/)
+
+  // Saved: one passage, verse under verse.
+  await page.goto('./saved')
+  const passage = page.getByRole('list', { name: 'John' }).getByRole('listitem')
+  await expect(passage).toHaveCount(1)
+  await expect(passage).toContainText('John 3:16–17')
+  await expect(passage).toContainText('For God so loved the world')
+  await expect(passage).toContainText('For God sent not his Son')
+  await page.getByRole('button', { name: /^Highlights/ }).click()
+  await expect(page.getByRole('list', { name: 'John' }).getByRole('listitem')).toContainText('John 3:16–17')
+})
+
 test('on phones the reader bar slides away while reading down, and back on scrolling up', async ({ page }) => {
   test.skip(atLeast(page, 'md'), 'The bar stays put from md up')
   await downloadKjv(page)

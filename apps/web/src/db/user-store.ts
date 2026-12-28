@@ -29,33 +29,50 @@ async function upsertForVerse<T extends VerseRecordBase>(
   ref: VerseRef,
   fields: Omit<T, keyof VerseRecordBase>,
 ): Promise<T> {
+  return (await upsertForVerses(table, [ref], fields))[0]!
+}
+
+/** The same change to several verses, in one transaction and announced once. */
+async function upsertForVerses<T extends VerseRecordBase>(
+  table: EntityTable<T, 'id'>,
+  refs: readonly VerseRef[],
+  fields: Omit<T, keyof VerseRecordBase>,
+): Promise<T[]> {
   const saved = await db.transaction('rw', table, async () => {
-    const existing = await findForVerse(table, ref)
-    const record = {
-      ...fields,
-      bookId: ref.bookId,
-      chapter: ref.chapter,
-      verse: ref.verse,
-      id: existing?.id ?? crypto.randomUUID(),
-      // Later than the change it replaces, even if that one came from a device whose clock is ahead.
-      updatedAt: Math.max(Date.now(), (existing?.updatedAt ?? 0) + 1),
-      deletedAt: null,
-      dirty: 1,
-    } as T
-    await table.put(record)
-    return record
+    const records: T[] = []
+    for (const ref of refs) {
+      const existing = await findForVerse(table, ref)
+      const record = {
+        ...fields,
+        bookId: ref.bookId,
+        chapter: ref.chapter,
+        verse: ref.verse,
+        id: existing?.id ?? crypto.randomUUID(),
+        // Later than the change it replaces, even if that one came from a device whose clock is ahead.
+        updatedAt: Math.max(Date.now(), (existing?.updatedAt ?? 0) + 1),
+        deletedAt: null,
+        dirty: 1,
+      } as T
+      await table.put(record)
+      records.push(record)
+    }
+    return records
   })
-  userDataChanged()
+  if (saved.length) userDataChanged()
   return saved
 }
 
-async function softDeleteForVerse<T extends VerseRecordBase>(table: EntityTable<T, 'id'>, ref: VerseRef) {
+async function softDeleteForVerses<T extends VerseRecordBase>(table: EntityTable<T, 'id'>, refs: readonly VerseRef[]) {
   const removed = await db.transaction('rw', table, async () => {
-    const existing = await findForVerse(table, ref)
-    if (!live(existing)) return false
-    const now = Math.max(Date.now(), existing!.updatedAt + 1)
-    await table.put({ ...existing!, updatedAt: now, deletedAt: now, dirty: 1 })
-    return true
+    let count = 0
+    for (const ref of refs) {
+      const existing = await findForVerse(table, ref)
+      if (!live(existing)) continue
+      const now = Math.max(Date.now(), existing!.updatedAt + 1)
+      await table.put({ ...existing!, updatedAt: now, deletedAt: now, dirty: 1 })
+      count++
+    }
+    return count
   })
   if (removed) userDataChanged()
 }
@@ -82,8 +99,17 @@ export function saveHighlight(ref: VerseRef, color: HighlightColor): Promise<Hig
   return upsertForVerse(db.highlights, ref, { color })
 }
 
+/** Highlight several verses in one color. */
+export async function saveHighlights(refs: readonly VerseRef[], color: HighlightColor): Promise<void> {
+  await upsertForVerses(db.highlights, refs, { color })
+}
+
 export function removeHighlight(ref: VerseRef): Promise<void> {
-  return softDeleteForVerse(db.highlights, ref)
+  return removeHighlights([ref])
+}
+
+export function removeHighlights(refs: readonly VerseRef[]): Promise<void> {
+  return softDeleteForVerses(db.highlights, refs)
 }
 
 export function getChapterHighlights(bookId: BookId, chapter: number): Promise<HighlightRecord[]> {
@@ -104,8 +130,17 @@ export function saveBookmark(ref: VerseRef): Promise<BookmarkRecord> {
   return upsertForVerse(db.bookmarks, ref, {})
 }
 
+/** Bookmark several verses. */
+export async function saveBookmarks(refs: readonly VerseRef[]): Promise<void> {
+  await upsertForVerses(db.bookmarks, refs, {})
+}
+
 export function removeBookmark(ref: VerseRef): Promise<void> {
-  return softDeleteForVerse(db.bookmarks, ref)
+  return removeBookmarks([ref])
+}
+
+export function removeBookmarks(refs: readonly VerseRef[]): Promise<void> {
+  return softDeleteForVerses(db.bookmarks, refs)
 }
 
 export function getChapterBookmarks(bookId: BookId, chapter: number): Promise<BookmarkRecord[]> {
@@ -132,7 +167,7 @@ export async function saveNote(ref: VerseRef, body: string): Promise<NoteRecord 
 }
 
 export function removeNote(ref: VerseRef): Promise<void> {
-  return softDeleteForVerse(db.notes, ref)
+  return softDeleteForVerses(db.notes, [ref])
 }
 
 export async function getNote(ref: VerseRef): Promise<NoteRecord | undefined> {

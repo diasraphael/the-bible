@@ -1,4 +1,4 @@
-import { Bookmark, MessageSquare } from 'lucide-react'
+import { Bookmark, Check, MessageSquare } from 'lucide-react'
 import { useContext, useMemo, type ReactNode } from 'react'
 import type { Block, BlockKind, Inline, TextRun } from '../bible/types'
 import { markHardWords } from '../study/hard-words'
@@ -29,7 +29,8 @@ export function ChapterText({
   layout = 'paragraphs',
   lines = false,
   marks,
-  selected = null,
+  selected = none,
+  picking = false,
   onSelectVerse,
 }: Props) {
   const blocks = useMemo(() => (layout === 'verses' ? verseBlocksOf(chapterBlocks) : chapterBlocks), [layout, chapterBlocks])
@@ -40,11 +41,13 @@ export function ChapterText({
     // Keyboard users select a verse with its number, which is a button; this adds tapping the text.
     <div className={`leading-(--reading-leading) ${layout === 'verses' ? '[&>p]:mb-[0.65em]' : ''}`} onClick={onClick}>
       {blocks.map((block, index) => (
-        <BlockView key={index} block={block} parts={parts[index]} marks={marks} selected={selected} gutter={layout === 'verses'} lines={lines} />
+        <BlockView key={index} block={block} parts={parts[index]} marks={marks} selected={selected} picking={picking} gutter={layout === 'verses'} lines={lines} />
       ))}
     </div>
   )
 }
+
+const none: readonly number[] = []
 
 const blockClasses: Record<Exclude<BlockKind, 'b' | 's' | 'd'>, string> = {
   p: 'mb-[1em]',
@@ -60,7 +63,8 @@ type BlockProps = {
   block: Block
   parts: VersePart[] | null
   marks?: ReadonlyMap<number, VerseMarks>
-  selected: number | null
+  selected: readonly number[]
+  picking: boolean
   /** Verse numbers in a left margin (verse-by-verse layout). */
   gutter: boolean
   lines: boolean
@@ -70,7 +74,7 @@ type BlockProps = {
 // padding, so the verse text lines up (nearly) with the chapter title instead of being indented.
 const verseLineClasses = 'border-b border-line/60 pb-[0.65em] last:border-b-0'
 
-function BlockView({ block, parts, marks, selected, gutter, lines }: BlockProps) {
+function BlockView({ block, parts, marks, selected, picking, gutter, lines }: BlockProps) {
   switch (block.k) {
     case 'b':
       return <div className="h-[0.75em]" aria-hidden="true" />
@@ -89,7 +93,7 @@ function BlockView({ block, parts, marks, selected, gutter, lines }: BlockProps)
     default:
       return (
         <p className={parts && gutter ? `${blockClasses[block.k]} relative ps-[max(0px,calc(1.6em-1.25rem))] ${lines ? verseLineClasses : ''}` : blockClasses[block.k]}>
-          {parts ? <VerseParts parts={parts} marks={marks} selected={selected} gutter={gutter} /> : <Inlines items={block.c} />}
+          {parts ? <VerseParts parts={parts} marks={marks} selected={selected} picking={picking} gutter={gutter} /> : <Inlines items={block.c} />}
         </p>
       )
   }
@@ -99,22 +103,24 @@ function VerseParts({
   parts,
   marks,
   selected,
+  picking,
   gutter,
 }: {
   parts: VersePart[]
   marks?: ReadonlyMap<number, VerseMarks>
-  selected: number | null
+  selected: readonly number[]
+  picking: boolean
   gutter: boolean
 }) {
   return parts.map((part, index) => {
     if (part.kind === 'number') {
       return (
-        <VerseNumber key={index} verse={part.verse} marks={marks?.get(part.verse)} selected={part.verse === selected} gutter={gutter} />
+        <VerseNumber key={index} verse={part.verse} marks={marks?.get(part.verse)} selected={selected.includes(part.verse)} picking={picking} gutter={gutter} />
       )
     }
     if (part.verse === null) return <Runs key={index} items={part.items} />
     return (
-      <span key={index} data-verse={part.verse} className={verseTextClasses(marks?.get(part.verse), part.verse === selected)}>
+      <span key={index} data-verse={part.verse} className={verseTextClasses(marks?.get(part.verse), selected.includes(part.verse), picking)}>
         <Runs items={part.items} marked />
       </span>
     )
@@ -122,11 +128,24 @@ function VerseParts({
 }
 
 /**
- * The verse number, which is also the keyboard way to open the verse's actions.
+ * The verse number, which is also the keyboard way to open the verse's actions. While picking
+ * verses it is a checkbox, with a box drawn before the number (below it in the margin).
  * Inline before the verse's text, or (`gutter`) in the paragraph's left margin, with the
  * bookmark and note marks stacked under it. Sizes are in the number's own em (0.6 of the text).
  */
-export function VerseNumber({ verse, marks, selected, gutter = false }: { verse: number; marks?: VerseMarks; selected: boolean; gutter?: boolean }) {
+export function VerseNumber({
+  verse,
+  marks,
+  selected,
+  picking = false,
+  gutter = false,
+}: {
+  verse: number
+  marks?: VerseMarks
+  selected: boolean
+  picking?: boolean
+  gutter?: boolean
+}) {
   const iconClasses = gutter ? 'size-[1.1em]' : 'ms-[0.2em] inline size-[1.1em] align-[-0.1em]'
   return (
     <sup
@@ -134,16 +153,24 @@ export function VerseNumber({ verse, marks, selected, gutter = false }: { verse:
       className={
         gutter
           ? 'absolute -start-[min(2.667em,1.25rem)] top-[calc(1.05em+(var(--reading-leading)-1.7)*0.8333em)] flex w-[2.2em] scroll-mt-24 flex-col items-end gap-[0.35em] text-[0.6em] leading-none font-medium text-verse-number'
-          : 'me-[0.3em] ms-[0.15em] scroll-mt-24 align-[0.45em] text-[0.6em] font-medium text-verse-number first:ms-0'
+          : `me-[0.3em] ms-[0.15em] scroll-mt-24 text-[0.6em] font-medium text-verse-number first:ms-0 ${picking ? 'align-[-0.35em]' : 'align-[0.45em]'}`
       }
     >
       <button
         type="button"
         data-verse={verse}
         aria-label={`Verse ${verse}`}
-        aria-pressed={selected}
-        className="rounded-sm aria-pressed:text-accent"
+        {...(picking ? { role: 'checkbox', 'aria-checked': selected } : { 'aria-pressed': selected })}
+        className={`rounded-sm aria-pressed:text-accent ${picking ? `inline-flex items-center gap-[0.35em] ${gutter ? 'flex-col-reverse' : ''}` : ''}`}
       >
+        {picking && (
+          <span
+            className={`flex size-[1.9em] flex-none items-center justify-center rounded-[0.4em] border-[0.14em] ${selected ? 'border-accent bg-accent text-on-accent' : 'border-ink-muted bg-canvas'}`}
+            aria-hidden="true"
+          >
+            {selected && <Check className="size-[1.4em]" strokeWidth={3} />}
+          </span>
+        )}
         {verse}
       </button>
       {marks?.bookmarked && (
