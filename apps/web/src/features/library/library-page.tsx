@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Bookmark, Highlighter, MessageSquare, type LucideIcon } from 'lucide-react'
+import { Bookmark, ChevronDown, Highlighter, MessageSquare, type LucideIcon } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router'
 import { Page } from '../../components/page'
 import { PageTitle } from '../../components/page-title'
@@ -7,10 +7,11 @@ import { getVerses } from '../../db/bible-store'
 import type { HighlightColor, VerseRef } from '../../db/database'
 import { listBookmarks, listHighlights, listNotes } from '../../db/user-store'
 import type { TranslationRecord } from '../../db/database'
-import { readerPath, verseTitle } from '../bible/navigation'
+import { bookName, readerPath, verseTitle } from '../bible/navigation'
 import { getReadingTranslation } from '../bible/reading-translation'
 import { highlightStyles } from '../reader/highlight-colors'
 import { useReadingFontClass } from '../reader/reading-font'
+import { groupByBook } from './group-by-book'
 
 const tabs = [
   { id: 'bookmarks', label: 'Bookmarks', icon: Bookmark, empty: 'Tap a verse while reading and choose Save to keep it here.' },
@@ -24,7 +25,10 @@ type Item = VerseRef & { id: string; updatedAt: number; color?: HighlightColor; 
 
 const dateFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 
-/** The Saved tab: everything the user has kept, newest first, each opening its verse in the reader. */
+/**
+ * The Saved tab: everything the user has kept, grouped by book in Bible order (each book opens and
+ * closes), verses by chapter then verse, each opening its verse in the reader.
+ */
 export function LibraryPage() {
   const [params, setParams] = useSearchParams()
   const tab = tabs.find((t) => t.id === params.get('tab')) ?? tabs[0]
@@ -42,8 +46,7 @@ export function LibraryPage() {
   })
 
   return (
-    // Phones and tablets: tabs above a list. Wide screens: the tabs down the side and the verses as
-    // cards in two columns.
+    // Phones and tablets: tabs above the list. Wide screens: the tabs down the side of it.
     <Page>
       <PageTitle>Saved</PageTitle>
 
@@ -74,12 +77,36 @@ export function LibraryPage() {
               {tab.empty}
             </Empty>
           ) : (
-            <ul className="mt-2 lg:mt-0 lg:grid lg:grid-cols-2 lg:gap-4" aria-label={tab.label}>
-              {data.items.map((item) => (
-                <li key={item.id} className="border-b border-line lg:border-0">
-                  <SavedVerse item={item} translation={data.translation} kind={tab.id} />
-                </li>
-              ))}
+            <ul className="mt-2 flex flex-col gap-2 lg:mt-0 lg:gap-6" aria-label={tab.label}>
+              {groupByBook(data.items).map((group) => {
+                const name = bookName(group.bookId, data.translation?.bookNames)
+                return (
+                  <li key={group.bookId}>
+                    <details open className="group/book">
+                      <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 border-b border-line py-2 select-none hover:text-accent [::-webkit-details-marker]:hidden">
+                        <span lang={data.translation?.language} className="text-lg font-semibold">
+                          {name}
+                        </span>
+                        <span className="rounded-full bg-surface px-2 py-0.5 text-xs font-medium text-ink-muted tabular-nums">
+                          {group.items.length}
+                        </span>
+                        <ChevronDown
+                          className="ms-auto size-5 flex-none text-ink-muted transition-transform group-open/book:rotate-180"
+                          strokeWidth={2.25}
+                          aria-hidden="true"
+                        />
+                      </summary>
+                      <ul aria-label={name}>
+                        {group.items.map((item) => (
+                          <li key={item.id} className="border-b border-line">
+                            <SavedVerse item={item} translation={data.translation} kind={tab.id} />
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
+                  </li>
+                )
+              })}
             </ul>
           ))}
       </div>
@@ -99,7 +126,7 @@ function SavedVerse({ item, translation, kind }: { item: Item & { text?: string 
         <span className="text-sm text-ink-muted">{dateFormat.format(item.updatedAt)}</span>
       </span>
       {item.text && (
-        <span lang={translation?.language} className={`mt-1.5 line-clamp-3 leading-relaxed lg:line-clamp-5 text-ink-muted ${fontClass}`}>
+        <span lang={translation?.language} className={`mt-1.5 line-clamp-3 leading-relaxed text-ink-muted ${fontClass}`}>
           {kind === 'highlights' && item.color ? (
             <span className={`rounded-[0.25em] py-[0.15em] text-ink box-decoration-clone ${highlightStyles[item.color].text}`}>
               {item.text}
@@ -112,9 +139,9 @@ function SavedVerse({ item, translation, kind }: { item: Item & { text?: string 
       {kind === 'notes' && item.body && <span className="mt-2 block border-s-2 border-accent ps-3 whitespace-pre-line">{item.body}</span>}
     </>
   )
-  if (!translationId) return <div className="flex flex-col py-4 lg:h-full lg:rounded-[1.375rem] lg:border lg:border-line lg:p-5">{content}</div>
+  if (!translationId) return <div className="flex flex-col py-4 lg:px-3">{content}</div>
   return (
-    <Link to={`${readerPath(translationId, item)}#v${item.verse}`} className="flex flex-col py-4 hover:bg-surface/60 lg:h-full lg:rounded-[1.375rem] lg:border lg:border-line lg:p-5">
+    <Link to={`${readerPath(translationId, item)}#v${item.verse}`} className="flex flex-col py-4 hover:bg-surface/60 lg:px-3">
       {content}
     </Link>
   )

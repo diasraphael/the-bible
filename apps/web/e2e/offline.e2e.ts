@@ -293,7 +293,7 @@ test('the desktop sidebar folds to icons, and stays that way', async ({ page }) 
   await expect.poll(width).toBe(200)
 })
 
-test('wide screens: books beside their chapters, results by book, saved verses in cards', async ({ page }) => {
+test('wide screens: books beside their chapters, results by book, saved verses by book', async ({ page }) => {
   test.skip(!atLeast(page, 'lg'), 'Runs once, in the desktop project')
   await downloadKjv(page)
 
@@ -320,9 +320,17 @@ test('wide screens: books beside their chapters, results by book, saved verses i
   await page.goto('./read/kjv/jhn/3')
   await clickWord(page, 16, 'loved')
   await page.getByRole('button', { name: 'Save', exact: true }).click()
+  await page.goto('./read/kjv/gen/1')
+  await clickWord(page, 1, 'beginning')
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
   await page.goto('./saved')
-  await expect(page.getByRole('button', { name: /^Bookmarks/ })).toHaveText('Bookmarks1')
-  await expect(page.getByRole('list', { name: 'Bookmarks' })).toContainText('John 3:16')
+  await expect(page.getByRole('button', { name: /^Bookmarks/ })).toHaveText('Bookmarks2')
+  // Grouped by book in Bible order, each book opening and closing.
+  const saved = page.getByRole('list', { name: 'Bookmarks' })
+  await expect(saved.locator('summary')).toHaveText(['Genesis1', 'John1'])
+  await expect(page.getByRole('list', { name: 'John' })).toContainText('John 3:16')
+  await saved.locator('summary').filter({ hasText: 'Genesis' }).click()
+  await expect(page.getByRole('list', { name: 'Genesis' })).toBeHidden()
 })
 
 test('on phones the reader bar slides away while reading down, and back on scrolling up', async ({ page }) => {
