@@ -66,7 +66,11 @@ export type VerseRecord = {
 /** Where a piece of user data points. Not tied to a translation, so it follows the user across translations. */
 export type VerseRef = { bookId: BookId; chapter: number; verse: number }
 
-type SyncFields = { id: string; updatedAt: Timestamp; deletedAt: Timestamp | null }
+/**
+ * `dirty`: changed on this device and not yet sent to the account (see sync/sync.ts). Not
+ * indexed: the tables hold one record per verse at most, and sync reads them whole.
+ */
+type SyncFields = { id: string; updatedAt: Timestamp; deletedAt: Timestamp | null; dirty?: 1 }
 
 /** Last reading position, one per translation. */
 export type ReadingProgressRecord = SyncFields & VerseRef & { translationId: string }

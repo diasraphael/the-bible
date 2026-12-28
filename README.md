@@ -160,12 +160,43 @@ npm run build
 npm run preview  # the built app with its service worker, on http://localhost:4173
 ```
 
+## Accounts and sync (optional)
+
+Without any setup the app keeps everything on the device, as before. Signing in keeps
+highlights, bookmarks, notes and reading positions in the account, on every device.
+
+There is no users table of our own: The Bible uses the accounts (Supabase's `auth.users`) of
+the Supabase project made for [Roots](https://github.com/diasraphael/roots), so one account
+works in every app. The apps share the `diasraphael.github.io` origin and keep the session in
+the same place (`roots.auth`), so signing in to one signs in to all of them on that browser.
+
+1. In that project, run `supabase/schema.sql` in the SQL editor. It adds four tables
+   (`bible_highlights`, `bible_bookmarks`, `bible_notes`, `bible_reading_progress`) with
+   row-level security, so each person reads and writes only their own rows. Safe to run again.
+2. In **Authentication → URL Configuration**, add the redirect URLs
+   `https://diasraphael.github.io/the-bible/**` and `http://localhost:5173/**` (sign-in links
+   bring people back to You).
+3. For development, put the project's URL and anon key in `apps/web/.env.local`
+   (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, the same values as Roots). For the deployed
+   site, add the same two names as GitHub Actions **variables** of this repository. Both values
+   are public by design; row-level security protects the data.
+
+How sync works (`src/sync/`): every change on the device is marked as not yet sent. While
+signed in, the app sends those changes and fetches what changed elsewhere: on sign-in, on start,
+on coming back online or to the app, a few seconds after a change, and every few minutes. Each
+mark is one row per verse (per Bible for reading positions); the latest change wins, and a
+removal is kept as a row with `deleted_at` so other devices learn of it. On a device's first
+sign-in, what it already had is added to the account. Signing out removes the account's data
+from the device; it stays in the account.
+
 ## Deploy
 
 GitHub Pages, at https://diasraphael.github.io/the-bible/. Every merge to
 `main` runs `.github/workflows/deploy.yml`: it builds with
 `BASE_PATH=/the-bible/` (the app lives under the repo's name) and copies
-`index.html` to `404.html`, so reader links open directly on a first visit.
+`index.html` to `404.html`, so reader links open directly on a first visit. Accounts work on
+the deployed site once the repository has the `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`
+variables (see above).
 To test the deployed site: `E2E_BASE_URL=https://diasraphael.github.io/the-bible/ npx playwright test`.
 
 ## Docs
