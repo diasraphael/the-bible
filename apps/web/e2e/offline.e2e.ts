@@ -293,7 +293,7 @@ test('the desktop sidebar folds to icons, and stays that way', async ({ page }) 
   await expect.poll(width).toBe(200)
 })
 
-test('wide screens: books beside their chapters, results by book, saved verses in cards', async ({ page }) => {
+test('wide screens: books beside their chapters, results by book, saved verses by book', async ({ page }) => {
   test.skip(!atLeast(page, 'lg'), 'Runs once, in the desktop project')
   await downloadKjv(page)
 

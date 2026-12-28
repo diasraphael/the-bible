@@ -46,8 +46,7 @@ export function LibraryPage() {
   })
 
   return (
-    // Phones and tablets: tabs above a list. Wide screens: the tabs down the side and the verses as
-    // cards in two columns.
+    // Phones and tablets: tabs above the list. Wide screens: the tabs down the side of it.
     <Page>
       <PageTitle>Saved</PageTitle>
 
@@ -84,7 +83,7 @@ export function LibraryPage() {
                 return (
                   <li key={group.bookId}>
                     <details open className="group/book">
-                      <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 border-b border-line py-2 select-none hover:text-accent lg:border-0 [&::-webkit-details-marker]:hidden">
+                      <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 border-b border-line py-2 select-none hover:text-accent [::-webkit-details-marker]:hidden">
                         <span lang={data.translation?.language} className="text-lg font-semibold">
                           {name}
                         </span>
@@ -97,9 +96,9 @@ export function LibraryPage() {
                           aria-hidden="true"
                         />
                       </summary>
-                      <ul className="lg:mt-2 lg:grid lg:grid-cols-2 lg:gap-4" aria-label={name}>
+                      <ul aria-label={name}>
                         {group.items.map((item) => (
-                          <li key={item.id} className="border-b border-line lg:border-0">
+                          <li key={item.id} className="border-b border-line">
                             <SavedVerse item={item} translation={data.translation} kind={tab.id} />
                           </li>
                         ))}
@@ -127,7 +126,7 @@ function SavedVerse({ item, translation, kind }: { item: Item & { text?: string 
         <span className="text-sm text-ink-muted">{dateFormat.format(item.updatedAt)}</span>
       </span>
       {item.text && (
-        <span lang={translation?.language} className={`mt-1.5 line-clamp-3 leading-relaxed lg:line-clamp-5 text-ink-muted ${fontClass}`}>
+        <span lang={translation?.language} className={`mt-1.5 line-clamp-3 leading-relaxed text-ink-muted ${fontClass}`}>
           {kind === 'highlights' && item.color ? (
             <span className={`rounded-[0.25em] py-[0.15em] text-ink box-decoration-clone ${highlightStyles[item.color].text}`}>
               {item.text}
@@ -140,9 +139,9 @@ function SavedVerse({ item, translation, kind }: { item: Item & { text?: string 
       {kind === 'notes' && item.body && <span className="mt-2 block border-s-2 border-accent ps-3 whitespace-pre-line">{item.body}</span>}
     </>
   )
-  if (!translationId) return <div className="flex flex-col py-4 lg:h-full lg:rounded-[1.375rem] lg:border lg:border-line lg:p-5">{content}</div>
+  if (!translationId) return <div className="flex flex-col py-4 lg:px-3">{content}</div>
   return (
-    <Link to={`${readerPath(translationId, item)}#v${item.verse}`} className="flex flex-col py-4 hover:bg-surface/60 lg:h-full lg:rounded-[1.375rem] lg:border lg:border-line lg:p-5">
+    <Link to={`${readerPath(translationId, item)}#v${item.verse}`} className="flex flex-col py-4 hover:bg-surface/60 lg:px-3">
       {content}
     </Link>
   )
