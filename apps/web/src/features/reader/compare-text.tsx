@@ -16,7 +16,7 @@ type Props = VerseSelection & {
  * two stand side by side, like a parallel Bible, with their names above the columns. Tapping either selects the verse; highlights show
  * on the first.
  */
-export function CompareText({ rows, mainLabel, otherLabel, sideBySide, marks, selected = null, onSelectVerse }: Props) {
+export function CompareText({ rows, mainLabel, otherLabel, sideBySide, marks, selected = [], picking = false, onSelectVerse }: Props) {
   return (
     <>
       {/* Side by side, the translations' names head the two columns (each row names them otherwise). */}
@@ -36,8 +36,8 @@ export function CompareText({ rows, mainLabel, otherLabel, sideBySide, marks, se
           >
             {!sideBySide && <Label className="text-accent">{mainLabel}</Label>}
             <p>
-              <VerseNumber verse={verse} marks={marks?.get(verse)} selected={verse === selected} />
-              {main ? <span className={verseTextClasses(marks?.get(verse), verse === selected)}>{main}</span> : <Missing label={mainLabel} />}
+              <VerseNumber verse={verse} marks={marks?.get(verse)} selected={selected.includes(verse)} picking={picking} />
+              {main ? <span className={verseTextClasses(marks?.get(verse), selected.includes(verse), picking)}>{main}</span> : <Missing label={mainLabel} />}
             </p>
             {!sideBySide && <Label className="text-ink-muted">{otherLabel}</Label>}
             <p>{other ?? <Missing label={otherLabel} />}</p>

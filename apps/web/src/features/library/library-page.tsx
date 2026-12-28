@@ -11,7 +11,7 @@ import { bookName, readerPath, verseTitle } from '../bible/navigation'
 import { getReadingTranslation } from '../bible/reading-translation'
 import { highlightStyles } from '../reader/highlight-colors'
 import { useReadingFontClass } from '../reader/reading-font'
-import { groupByBook } from './group-by-book'
+import { groupByBook, joinNeighbours } from './group-by-book'
 
 const tabs = [
   { id: 'bookmarks', label: 'Bookmarks', icon: Bookmark, empty: 'Tap a verse while reading and choose Save to keep it here.' },
@@ -27,7 +27,8 @@ const dateFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'nume
 
 /**
  * The Saved tab: everything the user has kept, grouped by book in Bible order (each book opens and
- * closes), verses by chapter then verse, each opening its verse in the reader.
+ * closes), verses by chapter then verse, each opening its verse in the reader. Bookmarked or
+ * highlighted verses that follow each other show as one passage (Genesis 5:1–5), verse under verse.
  */
 export function LibraryPage() {
   const [params, setParams] = useSearchParams()
@@ -97,11 +98,13 @@ export function LibraryPage() {
                         />
                       </summary>
                       <ul aria-label={name}>
-                        {group.items.map((item) => (
-                          <li key={item.id} className="border-b border-line">
-                            <SavedVerse item={item} translation={data.translation} kind={tab.id} />
-                          </li>
-                        ))}
+                        {(tab.id === 'notes' ? group.items.map((item) => [item]) : joinNeighbours(group.items, (a, b) => a.color === b.color)).map(
+                          (passage) => (
+                            <li key={passage[0]!.id} className="border-b border-line">
+                              <SavedPassage items={passage} translation={data.translation} kind={tab.id} />
+                            </li>
+                          ),
+                        )}
                       </ul>
                     </details>
                   </li>
@@ -114,27 +117,35 @@ export function LibraryPage() {
   )
 }
 
-function SavedVerse({ item, translation, kind }: { item: Item & { text?: string }; translation?: TranslationRecord; kind: TabId }) {
+/** One saved verse, or several that follow each other, each verse on its own line with its number. */
+function SavedPassage({ items, translation, kind }: { items: (Item & { text?: string })[]; translation?: TranslationRecord; kind: TabId }) {
   const translationId = translation?.id
   const fontClass = useReadingFontClass()
+  const item = items[0]!
+  const several = items.length > 1
+  const changed = Math.max(...items.map((i) => i.updatedAt))
   const content = (
     <>
       <span className="flex items-baseline justify-between gap-3">
         <span lang={translation?.language} className="font-semibold">
-          {verseTitle(item, translation?.bookNames)}
+          {verseTitle({ ...item, through: items.at(-1)!.verse }, translation?.bookNames)}
         </span>
-        <span className="text-sm text-ink-muted">{dateFormat.format(item.updatedAt)}</span>
+        <span className="text-sm text-ink-muted">{dateFormat.format(changed)}</span>
       </span>
-      {item.text && (
-        <span lang={translation?.language} className={`mt-1.5 line-clamp-3 leading-relaxed text-ink-muted ${fontClass}`}>
-          {kind === 'highlights' && item.color ? (
-            <span className={`rounded-[0.25em] py-[0.15em] text-ink box-decoration-clone ${highlightStyles[item.color].text}`}>
-              {item.text}
+      {items.map(
+        (line) =>
+          line.text && (
+            <span key={line.id} lang={translation?.language} className={`mt-1.5 line-clamp-3 leading-relaxed text-ink-muted ${fontClass}`}>
+              {several && <sup className="me-1 font-sans text-[0.7em] font-medium text-verse-number">{line.verse}</sup>}
+              {kind === 'highlights' && line.color ? (
+                <span className={`rounded-[0.25em] py-[0.15em] text-ink box-decoration-clone ${highlightStyles[line.color].text}`}>
+                  {line.text}
+                </span>
+              ) : (
+                line.text
+              )}
             </span>
-          ) : (
-            item.text
-          )}
-        </span>
+          ),
       )}
       {kind === 'notes' && item.body && <span className="mt-2 block border-s-2 border-accent ps-3 whitespace-pre-line">{item.body}</span>}
     </>

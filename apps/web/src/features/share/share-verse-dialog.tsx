@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { TranslationRecord, VerseRef } from '../../db/database'
 import type { BookId } from '../bible/books'
 import { verseTitle } from '../bible/navigation'
-import { canShareFiles, saveFile, shareFile, shareText, verseMessage } from '../bible/share-verse'
+import { canShareFiles, quoteMessage, saveFile, shareFile, shareText } from '../bible/share-verse'
 import { useReadingFont } from '../reader/reading-font'
 import { setImageShape, setImageStyle, useImageShape, useImageStyle } from './image-choice'
 import { imageCredit, imageShapes, imageStyles, renderVerseImage, type ImageShape, type ImageStyle } from './verse-image'
@@ -15,11 +15,14 @@ import { imageCredit, imageShapes, imageStyles, renderVerseImage, type ImageShap
 export function ShareVerseDialog({
   translation,
   verseRef,
+  reference: given,
   text,
   onClose,
 }: {
   translation: TranslationRecord
   verseRef: VerseRef & { through?: number }
+  /** The reference written out, when it is not one run of verses ("Genesis 5:1–3, 5"). */
+  reference?: string
   text: string
   onClose: () => void
 }) {
@@ -27,8 +30,8 @@ export function ShareVerseDialog({
   const style = useImageStyle()
   const shape = useImageShape()
   const font = useReadingFont()
-  const reference = verseTitle(verseRef, translation.bookNames)
-  const message = verseMessage(text, verseRef, translation)
+  const reference = given ?? verseTitle(verseRef, translation.bookNames)
+  const message = quoteMessage(text, reference, translation.abbreviation)
   const fileName = imageFileName(verseRef)
   const credit = imageCredit(translation)
   const { abbreviation } = translation

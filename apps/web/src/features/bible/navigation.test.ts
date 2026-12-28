@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { books } from './books.ts'
-import { chapterTitle, nextChapter, parseChapterRef, passageTitle, previousChapter, readerPath, verseTitle, type ChapterRef } from './navigation.ts'
+import { chapterTitle, nextChapter, parseChapterRef, passageTitle, previousChapter, readerPath, verseRuns, versesTitle, verseTitle, type ChapterRef } from './navigation.ts'
 
 describe('chapter navigation', () => {
   it('moves within a book and across book boundaries', () => {
@@ -66,5 +66,18 @@ describe('chapterTitle', () => {
   it('names a single psalm "Psalm"', () => {
     expect(chapterTitle({ bookId: 'PSA', chapter: 23 })).toBe('Psalm 23')
     expect(chapterTitle({ bookId: 'SNG', chapter: 2 })).toBe('Song of Solomon 2')
+  })
+})
+
+describe('versesTitle', () => {
+  it('joins runs of neighbouring verses', () => {
+    expect(versesTitle({ bookId: 'GEN', chapter: 5 }, [5, 1, 2, 3, 7, 8])).toBe('Genesis 5:1–3, 5, 7–8')
+    expect(versesTitle({ bookId: 'GEN', chapter: 5 }, [1, 2, 3, 4, 5])).toBe('Genesis 5:1–5')
+    expect(versesTitle({ bookId: 'PSA', chapter: 23 }, [4])).toBe('Psalm 23:4')
+  })
+
+  it('finds runs', () => {
+    expect(verseRuns([3, 1, 2, 5, 5])).toEqual([[1, 3], [5, 5]])
+    expect(verseRuns([])).toEqual([])
   })
 })

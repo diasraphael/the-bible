@@ -18,3 +18,18 @@ export function groupByBook<T extends VerseRef>(items: readonly T[]): BookGroup<
   }
   return groups
 }
+
+/**
+ * Sorted verses joined where they follow each other in a chapter (and `alike`, such as the same
+ * highlight color): Genesis 5:1, 5:2 and 5:3 become one passage, Genesis 5:1–3.
+ */
+export function joinNeighbours<T extends VerseRef>(items: readonly T[], alike: (a: T, b: T) => boolean = () => true): T[][] {
+  const passages: T[][] = []
+  for (const item of items) {
+    const passage = passages.at(-1)
+    const last = passage?.at(-1)
+    if (passage && last && last.bookId === item.bookId && last.chapter === item.chapter && item.verse === last.verse + 1 && alike(last, item)) passage.push(item)
+    else passages.push([item])
+  }
+  return passages
+}
