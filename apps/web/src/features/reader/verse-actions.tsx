@@ -205,7 +205,8 @@ export function VerseActions({
                 type="button"
                 aria-pressed={on}
                 aria-label={highlightStyles[color].name}
-                onClick={() => void saveHighlight(verseRef, color)}
+                // Tapping the verse's own color again takes the highlight off.
+                onClick={() => void (on ? removeHighlight(verseRef) : saveHighlight(verseRef, color))}
                 className={`flex size-11 items-center justify-center rounded-full border text-accent aria-pressed:border-2 aria-pressed:border-accent ${highlightStyles[color].swatch}`}
               >
                 {on && <Check className="size-4.5" strokeWidth={2.5} aria-hidden="true" />}
