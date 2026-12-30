@@ -13,6 +13,7 @@ import { useReadingFontClass } from '../reader/reading-font'
 import { ShareVerseDialog } from '../share/share-verse-dialog'
 import { RecentlySaved } from './recently-saved'
 import { verseForDate } from './verse-of-the-day'
+import { languageProps } from '../bible/text-direction'
 
 const dateFormat = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
 
@@ -71,7 +72,7 @@ function ContinueReading() {
   return (
     <Link to={to} className="group block rounded-[1.375rem] bg-accent p-5.5 text-on-accent lg:flex lg:flex-col lg:items-start lg:p-7">
       <p className="text-xs font-semibold tracking-widest uppercase opacity-80">{label}</p>
-      <p lang={titleLanguage} className="mt-2.5 text-[2.375rem] leading-[1.1] font-medium lg:text-5xl">
+      <p {...languageProps(titleLanguage)} className="mt-2.5 text-[2.375rem] leading-[1.1] font-medium lg:text-5xl">
         {title}
       </p>
       <p className="mt-1.5 text-sm opacity-90 lg:mb-6">{detail}</p>
@@ -110,14 +111,14 @@ function VerseOfTheDay({ date }: { date: Date }) {
       <h2 id="votd-label" className="text-xs font-semibold tracking-widest text-label uppercase">
         Verse of the day
       </h2>
-      <blockquote lang={translation.language} className={`mt-3 text-xl leading-normal lg:mt-4 lg:mb-6 lg:text-2xl lg:leading-snug ${fontClass}`}>
+      <blockquote {...languageProps(translation.language)} className={`mt-3 text-xl leading-normal lg:mt-4 lg:mb-6 lg:text-2xl lg:leading-snug ${fontClass}`}>
         <Link to={`${readerPath(translation.id, ref)}#v${ref.verse}`} className="hover:text-accent">
           {text}
         </Link>
       </blockquote>
       <div className="mt-2.5 flex items-center justify-between gap-2 lg:mt-auto">
         <p className="text-sm font-semibold text-ink-muted">
-          {reference}
+          <span {...languageProps(translation.language)}>{reference}</span>
           <span className="sr-only"> ({translation.name})</span>
         </p>
         <div className="flex items-center gap-1">

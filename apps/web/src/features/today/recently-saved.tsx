@@ -8,6 +8,7 @@ import { readerPath, verseTitle } from '../bible/navigation'
 import { getReadingTranslation } from '../bible/reading-translation'
 import { highlightStyles } from '../reader/highlight-colors'
 import { useReadingFontClass } from '../reader/reading-font'
+import { languageProps } from '../bible/text-direction'
 
 type Recent = VerseRef & { updatedAt: number; color?: HighlightColor; bookmarked?: boolean; note?: string }
 
@@ -76,7 +77,7 @@ export function RecentlySaved() {
                 className="flex h-full flex-col rounded-[1.375rem] border border-line p-5 hover:bg-surface"
               >
                 <span className="flex items-center justify-between gap-2">
-                  <span lang={translation.language} className="font-semibold">
+                  <span {...languageProps(translation.language)} className="font-semibold">
                     {verseTitle(item, translation.bookNames)}
                   </span>
                   <span className="flex items-center gap-1.5 text-accent">
@@ -95,7 +96,7 @@ export function RecentlySaved() {
                   </span>
                 </span>
                 {item.text && (
-                  <span lang={translation.language} className={`mt-2 line-clamp-4 leading-relaxed text-ink-muted ${fontClass}`}>
+                  <span {...languageProps(translation.language)} className={`mt-2 line-clamp-4 leading-relaxed text-ink-muted ${fontClass}`}>
                     {item.text}
                   </span>
                 )}

@@ -1603,5 +1603,163 @@
       "url": "https://ebible.org/Scriptures/deu1951_usfx.zip",
       "date": "2026-12-30"
     }
+  },
+  {
+    "id": "arbvd",
+    "abbreviation": "AVD",
+    "name": "Arabic Van Dyck Bible",
+    "description": "Arabic, the classic Smith–Van Dyck translation (1865)",
+    "cover": {
+      "title": "الكتاب المقدس",
+      "year": 1865
+    },
+    "language": "ar",
+    "file": "arbvd/arb-vd_usfx.xml.gz",
+    "bookNamesFile": "arbvd/BookNames.xml",
+    "bookNameField": "short",
+    "allowEmptyVerses": true,
+    "license": "Public Domain",
+    "licenseNote": "Public domain. Translated by Eli Smith and Cornelius Van Dyck for the Syrian Mission; first published by the American Bible Society in 1865. Footnotes and cross references are left out; the wording is unchanged. See arbvd/copr.htm.",
+    "source": {
+      "name": "eBible.org (arb-vd)",
+      "url": "https://ebible.org/Scriptures/arb-vd_usfx.zip",
+      "date": "2026-12-30"
+    },
+    "sourceFixes": [
+      {
+        "why": "Nehemiah 7: a note for readers (\"to verse 73\") before verse 1",
+        "pattern": "<p style=\"p\">[^<]*(<v id=\"1\" bcv=\"NEH\\.7\\.1\" />)",
+        "count": 1,
+        "replace": "<p style=\"p\">$1"
+      },
+      {
+        "why": "Nehemiah 8: the end of 7:73 is repeated before verse 1",
+        "pattern": "<p style=\"p\">[^<]*(<v id=\"1\" bcv=\"NEH\\.8\\.1\" />)",
+        "count": 1,
+        "replace": "<p style=\"p\">$1"
+      },
+      {
+        "why": "Jeremiah 39: the end of 38:28 is repeated before verse 1",
+        "pattern": "<p style=\"p\">[^<]*(<v id=\"1\" bcv=\"JER\\.39\\.1\" />)",
+        "count": 1,
+        "replace": "<p style=\"p\">$1"
+      }
+    ]
+  },
+  {
+    "id": "arbnav",
+    "abbreviation": "NAV",
+    "name": "Arabic New Version (Ketab El Hayat)",
+    "description": "Arabic, modern wording",
+    "cover": {
+      "title": "كتاب الحياة",
+      "year": 2012
+    },
+    "language": "ar",
+    "file": "arbnav/arbnav_usfx.xml.gz",
+    "bookNamesFile": "arbnav/BookNames.xml",
+    "bookNameField": "short",
+    "allowEmptyVerses": true,
+    "license": "CC BY-SA 4.0",
+    "licenseNote": "Copyright © 1988, 1997, 2012 Biblica, Inc. Licensed under the Creative Commons Attribution-ShareAlike 4.0 International License (https://creativecommons.org/licenses/by-sa/4.0/). The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible. Changes by this app: footnotes, cross references and book introductions are left out; the wording is unchanged. As the license requires for a changed copy, the Biblica® trademark is not used in the name, and Biblica, Inc. does not necessarily endorse these changes. The changed text is shared under the same license. See arbnav/copr.htm.",
+    "attribution": "كتاب الحياة، الترجمة العربية الجديدة (Arabic New Version (Ketab El Hayat)). © 1988, 1997, 2012 Biblica, Inc., CC BY-SA 4.0. The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible. Footnotes and book introductions left out; wording unchanged; not endorsed by Biblica, Inc.",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://ebible.org/arbnav/",
+    "source": {
+      "name": "eBible.org (arbnav)",
+      "url": "https://ebible.org/Scriptures/arbnav_usfx.zip",
+      "date": "2026-12-30"
+    }
+  },
+  {
+    "id": "pescv",
+    "abbreviation": "PCB",
+    "name": "Persian Contemporary Bible",
+    "description": "Persian (Farsi), modern everyday language",
+    "cover": {
+      "title": "کتاب مقدس، ترجمهٔ معاصر",
+      "year": 2022
+    },
+    "language": "fa",
+    "file": "pescv/pesopcb_usfx.xml.gz",
+    "bookNamesFile": "pescv/BookNames.xml",
+    "bookNameField": "short",
+    "allowEmptyVerses": true,
+    "license": "CC BY-SA 4.0",
+    "licenseNote": "Copyright © 1995, 2005, 2018, 2022 Biblica, Inc. Licensed under the Creative Commons Attribution-ShareAlike 4.0 International License (https://creativecommons.org/licenses/by-sa/4.0/). The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible. Changes by this app: footnotes, cross references and book introductions are left out; the wording is unchanged. As the license requires for a changed copy, the Biblica® trademark is not used in the name, and Biblica, Inc. does not necessarily endorse these changes. The changed text is shared under the same license. See pescv/copr.htm.",
+    "attribution": "کتاب مقدس، ترجمهٔ معاصر (Persian Contemporary Bible). © 1995, 2005, 2018, 2022 Biblica, Inc., CC BY-SA 4.0. The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible. Footnotes and book introductions left out; wording unchanged; not endorsed by Biblica, Inc.",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://ebible.org/pesopcb/",
+    "source": {
+      "name": "eBible.org (pesopcb)",
+      "url": "https://ebible.org/Scriptures/pesopcb_usfx.zip",
+      "date": "2026-12-30"
+    }
+  },
+  {
+    "id": "urdcv",
+    "abbreviation": "UCV",
+    "name": "Urdu Contemporary Version",
+    "description": "Urdu, modern everyday language",
+    "cover": {
+      "title": "اردو ہم عصر ترجمہ",
+      "year": 2024
+    },
+    "language": "ur",
+    "file": "urdcv/urdoucv_usfx.xml.gz",
+    "bookNamesFile": "urdcv/BookNames.xml",
+    "bookNameField": "short",
+    "allowEmptyVerses": true,
+    "license": "CC BY-SA 4.0",
+    "licenseNote": "Copyright © 1999, 2005, 2022, 2024 Biblica, Inc. Licensed under the Creative Commons Attribution-ShareAlike 4.0 International License (https://creativecommons.org/licenses/by-sa/4.0/). The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible. Changes by this app: footnotes, cross references and book introductions are left out; the wording is unchanged. As the license requires for a changed copy, the Biblica® trademark is not used in the name, and Biblica, Inc. does not necessarily endorse these changes. The changed text is shared under the same license. See urdcv/copr.htm.",
+    "attribution": "اردو ہم عصر ترجمہ (Urdu Contemporary Version). © 1999, 2005, 2022, 2024 Biblica, Inc., CC BY-SA 4.0. The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible. Footnotes and book introductions left out; wording unchanged; not endorsed by Biblica, Inc.",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://ebible.org/urdoucv/",
+    "source": {
+      "name": "eBible.org (urdoucv)",
+      "url": "https://ebible.org/Scriptures/urdoucv_usfx.zip",
+      "date": "2026-12-30"
+    },
+    "sourceFixes": [
+      {
+        "why": "Psalm 69: the title before verse 1 is set as poetry",
+        "pattern": "<q style=\"q1\">([^<]*)</q>(\\s*<q style=\"q1\"><v id=\"1\" bcv=\"PSA\\.69\\.1\" />)",
+        "count": 1,
+        "replace": "<d style=\"d\">$1</d>$2"
+      }
+    ]
+  },
+  {
+    "id": "ckbcv",
+    "abbreviation": "KSS",
+    "name": "Kurdish Sorani Standard Version",
+    "description": "Central Kurdish (Sorani), modern wording",
+    "cover": {
+      "title": "کوردیی سۆرانیی ستاندەر",
+      "year": 2020
+    },
+    "language": "ckb",
+    "file": "ckbcv/ckb_usfx.xml.gz",
+    "bookNamesFile": "ckbcv/BookNames.xml",
+    "bookNameField": "short",
+    "allowEmptyVerses": true,
+    "license": "CC BY-SA 4.0",
+    "licenseNote": "Copyright © 2020 Biblica, Inc. Licensed under the Creative Commons Attribution-ShareAlike 4.0 International License (https://creativecommons.org/licenses/by-sa/4.0/). The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible. Changes by this app: footnotes, cross references and book introductions are left out; the wording is unchanged. As the license requires for a changed copy, the Biblica® trademark is not used in the name, and Biblica, Inc. does not necessarily endorse these changes. The changed text is shared under the same license. See ckbcv/copr.htm.",
+    "attribution": "وەشانی کوردیی سۆرانیی ستاندەر (Kurdish Sorani Standard Version). © 2020 Biblica, Inc., CC BY-SA 4.0. The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible. Footnotes and book introductions left out; wording unchanged; not endorsed by Biblica, Inc.",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://ebible.org/ckb/",
+    "source": {
+      "name": "eBible.org (ckb)",
+      "url": "https://ebible.org/Scriptures/ckb_usfx.zip",
+      "date": "2026-12-30"
+    },
+    "sourceFixes": [
+      {
+        "why": "Psalm 136: the opening \"Hallelujah!\" before verse 1 is set as poetry; it becomes a title line",
+        "pattern": "<q style=\"q1\">([^<]*)</q>(\\s*<q style=\"q1\"><v id=\"1\" bcv=\"PSA\\.136\\.1\" />)",
+        "count": 1,
+        "replace": "<d style=\"d\">$1</d>$2"
+      }
+    ]
   }
 ]

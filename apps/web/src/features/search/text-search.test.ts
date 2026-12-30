@@ -88,3 +88,24 @@ describe('Chinese, written without spaces', () => {
     ])
   })
 })
+
+describe('Arabic, Persian and Urdu, written with vowel marks', () => {
+  const verses = prepare([
+    { bookId: 'JHN', chapter: 3, verse: 16, text: 'کیونکہ خُدا نے دُنیا سے اِس قدر مَحَبّت کی' },
+    { bookId: 'GEN', chapter: 1, verse: 1, text: 'فِي ٱلْبَدْءِ خَلَقَ ٱللهُ ٱلسَّمَاوَاتِ وَٱلْأَرْضَ.' },
+  ])
+
+  it('finds words typed without the marks, and any form of alef', () => {
+    expect(searchVerses(verses, 'محبت').map((v) => v.bookId)).toEqual(['JHN'])
+    expect(searchVerses(verses, 'الله').map((v) => v.bookId)).toEqual(['GEN'])
+    expect(searchVerses(verses, 'والأرض').map((v) => v.bookId)).toEqual(['GEN'])
+  })
+
+  it('highlights the word as it is written, marks and all', () => {
+    expect(highlightParts('اِس قدر مَحَبّت کی', ['محبت'])).toEqual([
+      { text: 'اِس قدر ', match: false },
+      { text: 'مَحَبّت', match: true },
+      { text: ' کی', match: false },
+    ])
+  })
+})

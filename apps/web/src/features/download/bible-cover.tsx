@@ -1,5 +1,6 @@
 import type { BibleCoverDetails } from '../bible/types'
 import { coverColour, coverGold } from './cover-colour'
+import { languageProps } from '../bible/text-direction'
 
 /**
  * A small book cover for a Bible in the list, drawn by the app: cloth in the Bible's own colour,
@@ -32,7 +33,7 @@ export function BibleCover({
       <span className="absolute inset-0 bg-linear-to-br from-white/12 to-transparent" />
       <span className="absolute inset-x-1.5 top-1 h-px opacity-60" style={{ backgroundColor: coverGold }} />
       <span className="absolute inset-x-1.5 bottom-1 h-px opacity-60" style={{ backgroundColor: coverGold }} />
-      <span lang={language} className="line-clamp-4 text-[0.5rem] leading-[1.2] [overflow-wrap:anywhere]">
+      <span {...languageProps(language)} className="line-clamp-4 text-[0.5rem] leading-[1.2] [overflow-wrap:anywhere]">
         {cover?.title ?? name}
       </span>
       <span className="mt-auto text-[0.75rem] leading-none font-semibold tracking-wide">{abbreviation}</span>

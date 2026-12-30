@@ -5,6 +5,7 @@ import { setChapterPanelState, useChapterPanelState } from './chapter-panel-stat
 import { highlightStyles } from './highlight-colors'
 import { scrollToVerse } from './reading-position'
 import type { VerseMarks } from './verse-select'
+import { languageProps } from '../bible/text-direction'
 
 /*
  * What the reader adds on wide screens, where the text column (kept to a comfortable line
@@ -114,7 +115,7 @@ export function ChapterPanel({
             <span className="sr-only">{toggleLabel}</span>
           </button>
           <h2
-            lang={language}
+            {...languageProps(language)}
             className={`text-xs font-semibold tracking-widest whitespace-nowrap text-label uppercase transition-opacity duration-200 motion-reduce:transition-none ${
               open ? '' : 'opacity-0'
             }`}

@@ -11,11 +11,21 @@ type Prepared = SearchableVerse & { words: string[]; lower: string }
 export type PreparedTranslation = readonly Prepared[]
 
 /**
+ * Arabic, Persian and Urdu Bibles write short vowels and other marks over the letters (مَحَبّت)
+ * and some write alef in several forms (ٱ, أ, إ, آ); people type the bare letters (محبت). Both
+ * the verse and the query drop the marks and the stretching line (ـ) and write each alef plainly.
+ */
+const arabicMarks = /[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0640]/g
+const alefForms = /[\u0622\u0623\u0625\u0671]/g
+const fold = (text: string) => text.toLowerCase().replace(arabicMarks, '').replace(alefForms, '\u0627')
+
+/**
  * Lower-case words, with apostrophes kept inside words ("LORD's" → "lord's"). Marks (\p{M}) are
- * part of words: Tamil and other Indic scripts write vowel signs as combining marks.
+ * part of words: Tamil and other Indic scripts write vowel signs as combining marks. Arabic-script
+ * words lose their vowel marks (see `fold`).
  */
 export function wordsOf(text: string): string[] {
-  return text.toLowerCase().match(/[\p{L}\p{M}\p{N}]+(?:['’][\p{L}\p{M}]+)*/gu) ?? []
+  return fold(text).match(/[\p{L}\p{M}\p{N}]+(?:['’][\p{L}\p{M}]+)*/gu) ?? []
 }
 
 /** Split once per translation, so each search only compares words. Verses stay in Bible order. */
@@ -58,7 +68,7 @@ export function highlightParts(text: string, terms: readonly string[]): { text: 
   if (terms.length === 0) return [{ text, match: false }]
   const ranges: [number, number][] = []
   for (const found of text.matchAll(/[\p{L}\p{M}\p{N}]+(?:['’][\p{L}\p{M}]+)*/gu)) {
-    const word = found[0].toLowerCase()
+    const word = fold(found[0])
     if (terms.some((term) => !isUnspaced(term) && word.startsWith(term))) ranges.push([found.index, found.index + found[0].length])
   }
   const lower = text.toLowerCase()

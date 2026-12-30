@@ -139,7 +139,7 @@ test('the reader keeps the text size, font, layout, spacing, alignment, verse li
   await expect(text).toHaveCSS('font-family', /Literata/)
   await page.locator('label', { hasText: 'Sans' }).click()
   await expect(text).toHaveCSS('font-family', /DM Sans/)
-  await expect(text).toHaveCSS('text-align', 'left')
+  await expect(text).toHaveCSS('text-align', 'start')
   await page.locator('label', { hasText: 'Justified' }).click()
   await expect(text).toHaveCSS('text-align', 'justify')
   // Relaxed spacing: 2.05 x the text size.

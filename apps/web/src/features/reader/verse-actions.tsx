@@ -1,3 +1,4 @@
+import { languageProps } from '../bible/text-direction'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Bookmark, Check, Copy, ListChecks, MessageSquare, Share, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
@@ -191,7 +192,7 @@ export function VerseActions({
           {picking ? `${verses.length} ${verses.length === 1 ? 'verse' : 'verses'} selected` : 'Selected verse'}
         </p>
         <div className="flex items-baseline gap-2 lg:hidden">
-          <h2 id={titleId} className="text-[1.0625rem] font-semibold">
+          <h2 id={titleId} {...languageProps(translation.language)} className="text-[1.0625rem] font-semibold">
             {reference}
           </h2>
           <span className="text-sm text-ink-muted">{translation.abbreviation}</span>
@@ -210,9 +211,9 @@ export function VerseActions({
       {/* Desktop shows the verses themselves; on phones they are right above the sheet. */}
       <div className="mb-2 hidden lg:block">
         <p className="text-xl font-medium" aria-hidden="true">
-          {reference} <span className="text-sm font-normal text-ink-muted">{translation.abbreviation}</span>
+          <span {...languageProps(translation.language)}>{reference}</span> <span className="text-sm font-normal text-ink-muted">{translation.abbreviation}</span>
         </p>
-        <div className="mt-2 max-h-[40dvh] overflow-y-auto leading-relaxed">
+        <div {...languageProps(translation.language)} className="mt-2 max-h-[40dvh] overflow-y-auto leading-relaxed">
           {ready &&
             (single ? (
               <p>{data.lines[0]?.text}</p>

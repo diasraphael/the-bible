@@ -7,6 +7,7 @@ import type { TranslationRecord, VerseRef } from '../../db/database'
 import { passageTitle, readerPath } from '../bible/navigation'
 import { useReadingFontClass } from '../reader/reading-font'
 import { CrossReferencesDownload } from './cross-references-download'
+import { languageProps } from '../bible/text-direction'
 
 /** References shown before "Show all". */
 const first = 8
@@ -63,11 +64,11 @@ export function CrossReferencesList({ translation, verseRef }: { translation: Tr
               {data.items.map(({ start, end, text }) => (
                 <li key={`${start.bookId}${start.chapter}:${start.verse}`} className="border-b border-line last:border-b-0">
                   <Link to={`${readerPath(translation.id, start)}#v${start.verse}`} className="block py-3 hover:bg-surface">
-                    <span lang={translation.language} className="block text-sm font-semibold text-accent">
+                    <span {...languageProps(translation.language)} className="block text-sm font-semibold text-accent">
                       {passageTitle(start, end, translation.bookNames)}
                     </span>
                     {text && (
-                      <span lang={translation.language} className={`mt-1 block leading-relaxed ${fontClass}`}>
+                      <span {...languageProps(translation.language)} className={`mt-1 block leading-relaxed ${fontClass}`}>
                         {text}
                       </span>
                     )}

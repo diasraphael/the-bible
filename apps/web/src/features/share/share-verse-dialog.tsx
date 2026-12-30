@@ -7,6 +7,7 @@ import { canShareFiles, quoteMessage, saveFile, shareFile, shareText } from '../
 import { useReadingFont } from '../reader/reading-font'
 import { setImageShape, setImageStyle, useImageShape, useImageStyle } from './image-choice'
 import { imageCredit, imageShapes, imageStyles, renderVerseImage, type ImageShape, type ImageStyle } from './verse-image'
+import { textDirection } from '../bible/text-direction'
 
 /**
  * Share a verse as a picture (in the app's fonts and colours, ready to post) or as text.
@@ -35,6 +36,7 @@ export function ShareVerseDialog({
   const fileName = imageFileName(verseRef)
   const credit = imageCredit(translation)
   const { abbreviation } = translation
+  const direction = textDirection(translation.language)
   const sharesFiles = useMemo(() => canShareFiles(), [])
 
   const [image, setImage] = useState<{ key: string; file: File; url: string } | null>(null)
@@ -49,7 +51,7 @@ export function ShareVerseDialog({
   useEffect(() => {
     let current = true
     let url = ''
-    renderVerseImage({ text, reference, abbreviation, credit, style, shape, font })
+    renderVerseImage({ text, reference, abbreviation, credit, style, shape, font, direction })
       .then((blob) => {
         if (!current) return
         url = URL.createObjectURL(blob)
@@ -60,7 +62,7 @@ export function ShareVerseDialog({
       current = false
       if (url) URL.revokeObjectURL(url)
     }
-  }, [key, text, reference, abbreviation, credit, style, shape, font, fileName])
+  }, [key, text, reference, abbreviation, credit, style, shape, font, direction, fileName])
 
   const ready = image?.key === key ? image : null
 

@@ -12,5 +12,5 @@ export const useTextAlign = align.use
  * gaps between words; this needs the page's `lang` (en, set in index.html).
  */
 export function textAlignClasses(value: TextAlign): string {
-  return value === 'justify' ? 'text-justify hyphens-auto' : 'text-left'
+  return value === 'justify' ? 'text-justify hyphens-auto' : 'text-start'
 }
