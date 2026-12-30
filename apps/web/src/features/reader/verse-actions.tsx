@@ -191,7 +191,8 @@ export function VerseActions({
         <p className="hidden text-xs font-semibold tracking-widest text-label uppercase lg:block">
           {picking ? `${verses.length} ${verses.length === 1 ? 'verse' : 'verses'} selected` : 'Selected verse'}
         </p>
-        <div className="flex items-baseline gap-2 lg:hidden">
+        {/* Desktop shows the reference larger below; the heading stays for screen readers, so headings run h1, h2, h3. */}
+        <div className="flex items-baseline gap-2 lg:sr-only">
           <h2 id={titleId} {...languageProps(translation.language)} className="text-[1.0625rem] font-semibold">
             {reference}
           </h2>

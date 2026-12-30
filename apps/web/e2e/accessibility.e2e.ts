@@ -60,5 +60,14 @@ for (const theme of ['light', 'dark'] as const) {
     await page.getByRole('button', { name: 'All words' }).click()
     await expect(page.getByRole('tab', { name: 'Words' })).toHaveAttribute('aria-selected', 'true')
     expect(await scan(page), 'Words tab').toEqual([])
+    await page.getByRole('tab', { name: 'Cross references' }).click()
+    await expect(page.getByRole('tab', { name: 'Cross references' })).toHaveAttribute('aria-selected', 'true')
+    expect(await scan(page), 'Cross references tab').toEqual([])
+
+    // Sharing a verse as a picture.
+    await page.getByRole('tab', { name: 'Verse' }).click()
+    await page.getByRole('button', { name: 'Share', exact: true }).click()
+    await expect(page.getByRole('dialog', { name: /^Share/ }).getByRole('img')).toBeVisible()
+    expect(await scan(page), 'Share dialog').toEqual([])
   })
 }
