@@ -83,9 +83,9 @@ describe('parseUsfx', () => {
     expect(result.problems[0]).toMatch(/outside a verse/)
   })
 
-  it('keeps a combined verse under its first number, the rest following as empty verses', () => {
+  it('keeps a combined verse under its first number, marked with its last, the rest following as empty verses', () => {
     const result = parseUsfx(wrap('<c id="1" /><p style="p"><v id="1-2" />Both.<ve /><v id="3" />Three.<ve /></p>'))
-    expect(result.books.get('PSA')![0]!.blocks[0]!.c).toEqual([{ v: 1 }, 'Both.', { v: 2 }, { v: 3 }, 'Three.'])
+    expect(result.books.get('PSA')![0]!.blocks[0]!.c).toEqual([{ v: 1, to: 2 }, 'Both.', { v: 2 }, { v: 3 }, 'Three.'])
   })
 
   it('reads embedded poetry as poetry lines that carry on their verse (Tamil TCV)', () => {
@@ -200,7 +200,7 @@ describe('parseUsfx', () => {
       wrap('<c id="1" /><p style="p"><v id="1" />One.<ve /><v id="2\u200f-4" />Two to four.<ve /></p><c id="2" /><p style="p"><v id="1" />Next.<ve /></p>'),
     )
     const [first, second] = result.books.get('PSA')!
-    expect(first!.blocks[0]!.c).toEqual([{ v: 1 }, 'One.', { v: 2 }, 'Two to four.', { v: 3 }, { v: 4 }])
+    expect(first!.blocks[0]!.c).toEqual([{ v: 1 }, 'One.', { v: 2, to: 4 }, 'Two to four.', { v: 3 }, { v: 4 }])
     expect(second!.blocks[0]!.c).toEqual([{ v: 1 }, 'Next.'])
   })
 

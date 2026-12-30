@@ -128,9 +128,11 @@ function validate(
   translationId: string,
   parsed: Map<BookId, Chapter[]>,
   allowEmptyVerses: boolean,
-): { verseTotal: number; empty: string[] } {
+): { verseTotal: number; empty: string[]; joined: number } {
   let verseTotal = 0
   const empty: string[] = []
+  // Empty because a combined verse before them ("3-5") carries their text: counted, not listed.
+  let joined = 0
   for (const book of books) {
     const chapters = parsed.get(book.id)
     if (!chapters) fail(`${translationId}: missing book ${book.id}`)
@@ -141,9 +143,18 @@ function validate(
       if (chapter.n !== index + 1) fail(`${translationId} ${book.id}: chapter ${chapter.n} out of order`)
       const verses = versesOf(chapter)
       if (verses.length === 0) fail(`${translationId} ${book.id} ${chapter.n}: no verses`)
+      const covered = new Set<number>()
+      for (const block of chapter.blocks) {
+        for (const inline of block.c) {
+          if (typeof inline === 'object' && 'v' in inline && inline.to) for (let n = inline.v + 1; n <= inline.to; n++) covered.add(n)
+        }
+      }
       verses.forEach((verse, i) => {
         if (verse.n !== i + 1) fail(`${translationId} ${book.id} ${chapter.n}: expected verse ${i + 1}, found ${verse.n}`)
-        if (!verse.text) {
+        if (!verse.text && covered.has(verse.n)) {
+          if (!allowEmptyVerses) fail(`${translationId} ${book.id} ${chapter.n}:${verse.n}: empty verse (in a combined verse)`)
+          joined++
+        } else if (!verse.text) {
           if (!allowEmptyVerses) fail(`${translationId} ${book.id} ${chapter.n}:${verse.n}: empty verse`)
           empty.push(`${book.id} ${chapter.n}:${verse.n}`)
         }
@@ -151,7 +162,7 @@ function validate(
       verseTotal += verses.length
     })
   }
-  return { verseTotal, empty }
+  return { verseTotal, empty, joined }
 }
 
 /** Book names from an eBible BookNames.xml; every one of the 66 books must have one. */
@@ -207,7 +218,7 @@ function build() {
       for (const chapters of parsed.values()) for (const chapter of chapters) chapter.blocks = verseBlocksOf(chapter.blocks)
     }
 
-    const { verseTotal: verseCount, empty } = validate(config.id, parsed, allowEmptyVerses)
+    const { verseTotal: verseCount, empty, joined } = validate(config.id, parsed, allowEmptyVerses)
     if (config.id === 'kjv' && verseCount !== KJV_VERSE_TOTAL) {
       fail(`kjv: expected ${KJV_VERSE_TOTAL} verses, found ${verseCount}`)
     }
@@ -251,6 +262,7 @@ function build() {
     }
     console.log(`✓ ${config.abbreviation}: ${verseCount} verses, ${(entry.bytes / 1e6).toFixed(1)} MB, ${Date.now() - started} ms`)
     if (empty.length > 0) console.log(`  ${empty.length} verses are intentionally empty in ${config.abbreviation}: ${empty.join(', ')}`)
+    if (joined > 0) console.log(`  ${joined} verse ${joined === 1 ? 'number is' : 'numbers are'} inside combined verses ("3–5") in ${config.abbreviation}`)
     manifest.translations.push(entry)
     verseCounts.set(config.id, perChapter)
   }

@@ -112,14 +112,22 @@
 }
 
 /*
- * Tamil, Hindi, Malayalam and Telugu letters are built from joined parts, and Arabic, Persian, Urdu
- * and Kurdish letters join up; letter spacing (the small caps labels) pulls them apart. Outside any
- * layer, so it wins over the tracking utilities.
+ * Letters of the Indian scripts are built from joined parts, and Arabic, Persian, Urdu and Kurdish
+ * letters join up; letter spacing (the small caps labels) pulls them apart. Outside any layer, so
+ * it wins over the tracking utilities.
  */
 :lang(ta),
 :lang(hi),
 :lang(ml),
 :lang(te),
+:lang(kn),
+:lang(mr),
+:lang(gu),
+:lang(bn),
+:lang(pa),
+:lang(or),
+:lang(as),
+:lang(ne),
 :lang(ar),
 :lang(fa),
 :lang(ur),

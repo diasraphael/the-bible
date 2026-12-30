@@ -5,7 +5,7 @@ without internet. v1 is an installable web app (PWA); iOS and Android come later
 
 **Status:** steps 1-11 of the
 [implementation plan](docs/5_implementation.md) are built and deployed to
-https://diasraphael.github.io/the-bible/. Left for v1: checking on real phones.
+https://diasraphael.github.io/the-bible/. Left for v1: checking on real phones ([docs/6_phone-checklist.md](docs/6_phone-checklist.md)).
 
 ## Features so far
 
@@ -164,7 +164,7 @@ Other languages:
 | **SCH1951** | Schlachter Bible 1951, German | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), © 1951 Genfer Bibelgesellschaft, from eBible.org |
 | **AVD** | Arabic Van Dyck Bible (1865) | Public domain. Three lines in Nehemiah 7–8 and Jeremiah 39 that repeat the verse before (or note a verse range) before verse 1 are left out |
 | **NAV** | Arabic New Version, Ketab El Hayat (1988–2012) | CC BY-SA 4.0, © Biblica, Inc., from eBible.org; named without the Biblica® trademark |
-| **PCB** | Persian Contemporary Bible (1995–2022) | CC BY-SA 4.0, © Biblica, Inc., from eBible.org; named without the Biblica® trademark. It often joins verses ("Genesis 5:3–5"): the text sits under the first number and the others are empty |
+| **PCB** | Persian Contemporary Bible (1995–2022) | CC BY-SA 4.0, © Biblica, Inc., from eBible.org; named without the Biblica® trademark. It often joins verses: the reader shows one range, "3–5" |
 | **UCV** | Urdu Contemporary Version (1999–2024) | CC BY-SA 4.0, © Biblica, Inc., from eBible.org; named without the Biblica® trademark |
 | **KSS** | Kurdish Sorani Standard Version (2020), Central Kurdish | CC BY-SA 4.0, © Biblica, Inc., from eBible.org; named without the Biblica® trademark |
 
@@ -177,8 +177,12 @@ allowed), the Indonesian AYT (non-commercial use only), the Chinese Union Versio
 (eBible.org lists it as public domain, but the 1988 punctuated edition is claimed by its publishers), and
 the Korean 1910 Bible (its file is missing 1 Peter 5), the Arabic Good News Bible and the Urdu Geo
 Humwatan (CC BY-NC-ND), and, until verse numbers can be mapped, the Old Persian Version (its verse
-numbers differ from the KJV's in 21 chapters). The public-domain Modern Hebrew Bible (Delitzsch) waits
-for a check of where its Old Testament text comes from and for proper book names.
+numbers differ from the KJV's in 21 chapters). The Modern Hebrew Bible is left out too: eBible.org calls
+it public domain and credits Franz Delitzsch, but he translated only the New Testament, and nothing says
+where its Old Testament text comes from.
+
+Many Bibles join some verses into one ("Genesis 5:3–5"): the reader shows the range as one number, and a
+link to a verse inside it opens at the range.
 
 Arabic, Persian, Urdu and Kurdish Bibles read right to left: the reader, compare, the verse panel, search
 results, Saved, Today and the share picture lay their text out that way, with the rest of the app left to

@@ -51,3 +51,35 @@ describe('verseBlocksOf', () => {
     ])
   })
 })
+
+describe('combined verses ("3–5")', () => {
+  const blocks: Block[] = [
+    { k: 'p', c: [{ v: 1 }, 'One.', { v: 2, to: 4 }, 'Two to four.'] },
+    { k: 'p', c: [{ v: 3 }, { v: 4 }, { v: 5 }, 'Five.'] },
+  ]
+
+  it('shows the range on its first number, with link targets for the others right after it', () => {
+    expect(versePartsOf(blocks)).toEqual([
+      [
+        { kind: 'number', verse: 1 },
+        { kind: 'text', verse: 1, items: ['One.'] },
+        { kind: 'number', verse: 2, through: 4 },
+        { kind: 'joined', verse: 3 },
+        { kind: 'joined', verse: 4 },
+        { kind: 'text', verse: 2, items: ['Two to four.'] },
+      ],
+      [
+        { kind: 'number', verse: 5 },
+        { kind: 'text', verse: 5, items: ['Five.'] },
+      ],
+    ])
+  })
+
+  it('keeps the covered numbers in the combined verse\'s paragraph, verse by verse', () => {
+    expect(verseBlocksOf(blocks)).toEqual([
+      { k: 'p', c: [{ v: 1 }, 'One.'] },
+      { k: 'p', c: [{ v: 2, to: 4 }, 'Two to four.', { v: 3 }, { v: 4 }] },
+      { k: 'p', c: [{ v: 5 }, 'Five.'] },
+    ])
+  })
+})
