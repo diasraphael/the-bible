@@ -157,7 +157,7 @@ export function drawVerseImage(canvas: HTMLCanvasElement, image: VerseImage) {
   let footerY = height - 90 - creditLines.length * creditSize * 1.4
   const nameSize = 28
   ctx.font = `600 ${nameSize}px ${sansFamily}`
-  const name = 'The Bible'
+  const name = 'The Holy Bible'
   const nameWidth = ctx.measureText(name).width
   const iconSize = 34
   const gap = 12

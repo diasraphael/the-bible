@@ -170,6 +170,8 @@ test('the reader keeps the text size, font, layout, spacing, alignment, verse li
 })
 
 test('compare is offered once a second translation is downloaded', async ({ page }) => {
+  // Three downloads.
+  test.setTimeout(180_000)
   await downloadKjv(page)
   await page.goto('./read/kjv/psa/23')
   await expect(page.getByRole('heading', { name: 'Psalm 23', level: 1 })).toBeVisible()
@@ -177,24 +179,65 @@ test('compare is offered once a second translation is downloaded', async ({ page
 
   await page.goto('./you')
   await page.getByRole('button', { name: /^Download WEB/ }).click()
-  await expect(page.getByRole('button', { name: 'Remove WEB from this device' })).toBeVisible({ timeout: 30_000 })
+  await expect(page.getByRole('button', { name: 'Remove WEB from this device' })).toBeVisible({ timeout: 60_000 })
+
+  await page.getByRole('button', { name: /^Download BSB/ }).click()
+  await expect(page.getByRole('button', { name: 'Remove BSB from this device' })).toBeVisible({ timeout: 60_000 })
 
   await page.goto('./read/kjv/psa/23')
   await page.getByRole('button', { name: 'Compare translations' }).click()
+  await expect(page.getByRole('button', { name: /Compare translations, on: KJV and / })).toBeVisible()
+
+  // The translations are named once, by menus beside the heading, on every screen size.
+  const names = page.getByRole('group', { name: 'Translations compared' })
+  // Each place opens a menu of the downloaded translations.
+  const choose = async (place: string, abbreviation: string) => {
+    await names.getByRole('button', { name: new RegExp(`^${place}:`) }).click()
+    await page.locator('[popover]:popover-open').getByRole('button', { name: new RegExp(`^${abbreviation}`) }).click()
+  }
+  await expect(names.getByRole('button', { name: /^Translation read: KJV,/ })).toBeVisible()
+  await choose('Translation 2', 'WEB')
   await expect(page.getByRole('button', { name: /Compare translations, on: KJV and WEB/ })).toBeVisible()
   await expect(page.getByText('Yahweh is my shepherd')).toBeVisible()
-  await expect(page.getByText('The LORD is my shepherd')).toBeVisible()
+  // The bar's translation menu gives way to the menus under the heading.
+  await expect(page.getByRole('button', { name: /change translation$/ })).toHaveCount(0)
+  await expect(page.getByText('The LORD is my shepherd').first()).toBeVisible()
+  await expect(page.locator('article div[data-verse]').getByText('WEB', { exact: true })).toHaveCount(0)
 
-  // Side by side the names head the two columns once; stacked, every verse names them.
-  if (!atLeast(page, 'lg')) return
-  const names = page.locator('article').getByText('KJV', { exact: true })
-  // Two columns from xl; below it, and beside the verse panel, one.
-  await expect.poll(() => names.count()).toBeGreaterThan(1)
-  await page.setViewportSize({ width: breakpointPx('xl'), height: 900 })
-  await expect(names).toHaveCount(1)
-  await page.getByText('The LORD is my shepherd').click()
-  await expect(page.getByRole('dialog', { name: 'Psalm 23:1' })).toBeVisible()
-  await expect.poll(() => names.count()).toBeGreaterThan(1)
+  // A third, then no more.
+  await names.getByRole('button', { name: 'Add translation' }).click()
+  await expect(names.getByRole('button', { name: /^Translation 3: BSB,/ })).toBeVisible()
+  const verse1 = page.locator('article div[data-verse="1"] > p')
+  await expect(verse1).toHaveCount(3)
+  await expect(names.getByRole('button', { name: 'Add translation' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /Compare translations, on: KJV, WEB and BSB/ })).toBeVisible()
+  await expect(page.getByText('Each verse shows KJV, then WEB, then BSB.')).toBeVisible()
+
+  // Choosing another in a place; choosing the one being read swaps them and opens that translation.
+  await choose('Translation read', 'WEB')
+  await expect(page).toHaveURL(/\/read\/web\/psa\/23/)
+  await expect(names.getByRole('button', { name: /^Translation read: WEB,/ })).toBeVisible()
+  await expect(names.getByRole('button', { name: /^Translation 2: KJV,/ })).toBeVisible()
+
+  // Taking one away.
+  await names.getByRole('button', { name: /^Translation 3: BSB,/ }).click()
+  await page.locator('[popover]:popover-open').getByRole('button', { name: 'Stop comparing with BSB' }).click()
+  await expect(names.getByRole('button', { name: /^Translation (read|\d):/ })).toHaveCount(2)
+  await expect(verse1).toHaveCount(2)
+
+  // A tapped verse is selected, and highlighted, in every translation shown.
+  const lines = page.locator('article div[data-verse="1"] > p > span[class*="cursor-pointer"]')
+  await expect(lines).toHaveCount(2)
+  await page.getByText('Yahweh is my shepherd').click()
+  for (const line of await lines.all()) await expect(line).toHaveClass(/underline/)
+  await page.getByRole('dialog', { name: 'Psalm 23:1' }).getByRole('button', { name: 'Yellow' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
+  for (const line of await lines.all()) await expect(line).toHaveClass(/bg-hl-yellow/)
+
+  // Compare off: one translation again, chosen from the bar.
+  await page.getByRole('button', { name: /^Compare translations/ }).click()
+  await expect(names).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /^WEB, .*change translation$/ })).toBeVisible()
 })
 
 test('tablets: the verse sheet sits beside the icon rail, its actions together', async ({ page }) => {
@@ -287,16 +330,19 @@ test('the desktop sidebar folds to icons, and stays that way', async ({ page }) 
   await downloadKjv(page)
   const sidebar = page.getByRole('navigation', { name: 'Primary' })
   const width = () => sidebar.evaluate((nav) => Math.round(nav.getBoundingClientRect().width))
-  await expect.poll(width).toBe(200)
-  await page.getByRole('button', { name: 'Collapse sidebar' }).click()
+  await expect.poll(width).toBe(206)
+  await page.getByRole('button', { name: 'Hide labels' }).click()
   await expect.poll(width).toBe(72)
   // Links keep their names for screen readers and still work.
   await sidebar.getByRole('link', { name: 'Search' }).click()
   await expect(page.getByRole('heading', { name: 'Find a passage' })).toBeVisible()
   await page.reload()
   await expect.poll(width).toBe(72)
-  await page.getByRole('button', { name: 'Expand sidebar' }).click()
-  await expect.poll(width).toBe(200)
+  await page.getByRole('button', { name: 'Show labels' }).click()
+  // The app's name leads home.
+  await page.getByRole('link', { name: 'The Holy Bible' }).click()
+  await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible()
+  await expect.poll(width).toBe(206)
 })
 
 test('wide screens: books beside their chapters, results by book, saved verses by book', async ({ page }) => {
@@ -426,7 +472,7 @@ test('cross references download once, then list under a verse and open in the re
   await expect(page).toHaveURL(/\/read\/kjv\/rom\/5#v8$/)
   await expect(page.getByRole('heading', { name: 'Romans 5', level: 1 })).toBeVisible()
 
-  // Removed from You, the panel offers the download again.
+  // Removed from Profile, the panel offers the download again.
   await page.goto('./you')
   page.once('dialog', (dialog) => void dialog.accept())
   await page.getByRole('button', { name: 'Remove cross references from this device' }).click()
@@ -437,6 +483,8 @@ test('cross references download once, then list under a verse and open in the re
 async function clickWord(page: Page, verse: number, word: string) {
   // Once the chapter is on screen (right after a navigation it may not be yet).
   await page.locator(`main span[data-verse="${verse}"]`).first().waitFor()
+  // And once nothing is sliding (the verse panel moves the text over as it opens).
+  await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== 'running'))
   const point = await page.evaluate(
     ([verse, word]) => {
       for (const span of document.querySelectorAll(`main span[data-verse="${verse}"]`)) {

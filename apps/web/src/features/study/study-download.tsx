@@ -7,7 +7,7 @@ type Offered = { textHash: string; bytes: number; license: string }
 
 /**
  * A study download (cross references, original words) on this device: download, progress,
- * update and remove. In You → Study, and (compact, without Remove) in the verse panel until it
+ * update and remove. In Profile → Study, and (compact, without Remove) in the verse panel until it
  * is downloaded.
  */
 export function StudyDownload<I extends Stored, E extends Offered>({

@@ -4,7 +4,7 @@ import { sendSignInLink, signInWithPassword, signOut, signUp, useAccount } from 
 import { pendingChanges, syncNow, useSyncStatus, type SyncStatus } from '../../sync/sync-runner'
 
 /**
- * The account, at the top of You. Signed out: what an account is for, and the sign-in form.
+ * The account, at the top of Profile. Signed out: what an account is for, and the sign-in form.
  * Signed in: who, whether everything is saved to the account, Sync now and Sign out. The account
  * is the one the user's other apps (Roots) use, and the session is shared with them.
  */

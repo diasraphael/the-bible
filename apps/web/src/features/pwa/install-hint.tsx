@@ -86,7 +86,7 @@ export function InstallHint() {
   return (
     <aside aria-labelledby="install-hint-title" className="relative rounded-lg bg-surface p-4 pe-14">
       <h2 id="install-hint-title" className="font-semibold">
-        Add The Bible to your Home Screen
+        Add The Holy Bible to your Home Screen
       </h2>
       {ios ? (
         <p className="mt-1 text-sm text-ink-muted">

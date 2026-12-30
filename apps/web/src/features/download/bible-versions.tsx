@@ -11,7 +11,7 @@ import { useManifest } from './use-manifest'
 
 /**
  * The design's "Bible versions" sheet (translation picker option B): translations on this
- * device, and the ones available to download. Used by the welcome screen and the You tab.
+ * device, and the ones available to download. Used by the welcome screen and the Profile tab.
  */
 export function BibleVersions({
   allowDelete = false,

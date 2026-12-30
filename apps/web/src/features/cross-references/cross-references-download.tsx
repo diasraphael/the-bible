@@ -6,7 +6,7 @@ import { StudyDownload } from '../study/study-download'
 
 const count = new Intl.NumberFormat('en-US')
 
-/** Cross references on this device: in You → Study, and (compact) in the verse panel until downloaded. */
+/** Cross references on this device: in Profile → Study, and (compact) in the verse panel until downloaded. */
 export function CrossReferencesDownload({ compact = false }: { compact?: boolean }) {
   const info = useLiveQuery(async () => (await getCrossReferencesInfo()) ?? null)
   return (

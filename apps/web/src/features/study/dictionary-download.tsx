@@ -6,7 +6,7 @@ import { StudyDownload } from './study-download'
 
 const count = new Intl.NumberFormat('en-US')
 
-/** Easton's Bible Dictionary on this device: in You → Study, and (compact) under "More" until downloaded. */
+/** Easton's Bible Dictionary on this device: in Profile → Study, and (compact) under "More" until downloaded. */
 export function DictionaryDownload({ compact = false }: { compact?: boolean }) {
   const info = useLiveQuery(async () => (await getDictionaryInfo()) ?? null)
   return (
