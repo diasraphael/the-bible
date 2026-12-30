@@ -258,7 +258,11 @@ function FindBox({ query, onChange }: { query: string; onChange: (query: string)
   )
 }
 
-/** All, or the translations in one language, each named in its own language (English, தமிழ்). */
+/**
+ * All, or the translations in one language, each named in its own language (English, தமிழ்).
+ * One row that scrolls sideways, so many languages do not push the list down; the chip cut off at
+ * the edge shows there are more. Phones swipe it; wide screens, used with a mouse, get a thin scrollbar.
+ */
 function LanguageChips({
   languages,
   current,
@@ -270,7 +274,7 @@ function LanguageChips({
 }) {
   const chips = [{ code: null, label: 'All' }, ...languages.map((code) => ({ code, label: languageName(code) }))]
   return (
-    <div role="group" aria-label="Language" className="flex flex-wrap gap-2 py-2">
+    <div role="group" aria-label="Language" className="-mx-1 flex gap-2 overflow-x-auto overscroll-x-contain px-1 py-2 [scrollbar-width:none] max-lg:[&::-webkit-scrollbar]:hidden lg:pb-3 lg:[scrollbar-width:thin]">
       {chips.map(({ code, label }) => (
         <button
           key={code ?? 'all'}
@@ -278,7 +282,7 @@ function LanguageChips({
           lang={code ?? undefined}
           onClick={() => onChange(code)}
           aria-pressed={current === code}
-          className="h-9 rounded-full border border-line px-4 text-sm font-semibold text-ink-muted hover:bg-surface aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-on-accent"
+          className="h-9 shrink-0 rounded-full border border-line px-4 whitespace-nowrap text-sm font-semibold text-ink-muted hover:bg-surface aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-on-accent"
         >
           {label}
         </button>

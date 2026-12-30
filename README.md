@@ -9,7 +9,8 @@ https://diasraphael.github.io/the-bible/. Left for v1: checking on real phones.
 
 ## Features so far
 
-- **First-run download:** choose one of 18 Bibles (nine public-domain English; Tamil, Hindi, Malayalam and Telugu), filtered by
+- **First-run download:** choose one of 31 Bibles (nine public-domain English; Tamil, Hindi, Malayalam, Telugu, Kannada,
+  Marathi, Gujarati, Bengali, Punjabi and Odia; Spanish, French, German and Portuguese), filtered by
   language, see a progress bar in MB, cancel or retry. The file is checked book by book before anything
   is saved.
 - **Reader:** chapters with paragraphs, indented poetry, headings and psalm
@@ -63,7 +64,7 @@ https://diasraphael.github.io/the-bible/. Left for v1: checking on real phones.
   Greek word behind each word of the selected verse: the word, how it sounds, its meaning and how the
   KJV renders it. Tap a word in the text to see its own card in the Words tab. It works in every
   translation (the words are matched through the KJV's Strong's numbers, so their English is the
-  KJV's). For a word's meaning in Tamil, Hindi, Malayalam or Telugu, press and hold it (or
+  KJV's). For a word's meaning in another language, press and hold it (or
   double-click it) and choose the device's Look Up.
 - **Compare translations:** with two translations downloaded, show each verse
   in both, one under the other on phones and side by side on wide screens (1440 px and up, while no
@@ -129,9 +130,24 @@ Other languages:
 | **MCV** | Malayalam Contemporary Version (1997–2020), modern Malayalam | CC BY-SA 4.0, © Biblica, Inc., from eBible.org; named without the Biblica® trademark |
 | **TEIRV** | Telugu Indian Revised Version (2017, 2019) | CC BY-SA 4.0, © Bridge Connectivity Solutions, from eBible.org |
 | **TECV** | Telugu Contemporary Version (1976–2024), modern Telugu | CC BY-SA 4.0, © Biblica, Inc., from eBible.org; named without the Biblica® trademark |
+| **KIRV** | Kannada Indian Revised Version (2017, 2019) | CC BY-SA 4.0, © Bridge Connectivity Solutions, from eBible.org |
+| **KCV** | Kannada Contemporary Version (1999–2022), modern Kannada | CC BY-SA 4.0, © Biblica, Inc., from eBible.org; named without the Biblica® trademark |
+| **MRIRV** | Marathi Indian Revised Version (2017, 2019) | CC BY-SA 4.0, © Bridge Connectivity Solutions, from eBible.org |
+| **MRCV** | Marathi Contemporary Version (1978–2024), modern Marathi | CC BY-SA 4.0, © Biblica, Inc., from eBible.org; named without the Biblica® trademark |
+| **GIRV** | Gujarati Indian Revised Version (2019) | CC BY-SA 4.0, © Bridge Connectivity Solutions, from eBible.org |
+| **BIRV** | Bengali Indian Revised Version (2018, 2019) | CC BY-SA 4.0, © Bridge Connectivity Solutions, from eBible.org |
+| **BCV** | Bengali Contemporary Version (2007–2019), modern Bengali | CC BY-SA 4.0, © Biblica, Inc., from eBible.org; named without the Biblica® trademark |
+| **PIRV** | Punjabi Indian Revised Version (2017, 2019) | CC BY-SA 4.0, © Bridge Connectivity Solutions, from eBible.org |
+| **OIRV** | Odia Indian Revised Version (2017–2021) | CC BY-SA 4.0, © Bridge Connectivity Solutions, from eBible.org |
+| **RV1909** | Reina-Valera 1909, Spanish | Public domain |
+| **LSG** | Louis Segond 1910, French | Public domain. Numbers psalm titles as verse 1, as French Bibles do, so its Psalms' verse numbers run one or two ahead of the KJV's |
+| **LUT** | Luther Bible 1912, German | Public domain |
+| **BPM** | Bíblia Portuguesa Mundial, Brazilian Portuguese | Public domain. A draft that eBible.org is still revising |
 
-None of eBible.org's Hindi, Malayalam or Telugu Bibles is public domain; these are the freely licensed
-ones. The Easy-to-Read Version in Hindi and Telugu is left out: it may not be redistributed.
+None of eBible.org's Bibles in these Indian languages is public domain; these are the freely licensed
+ones. The Easy-to-Read Version is left out: it may not be redistributed. The Russian Synodal Bible
+(public domain) waits for verse-number mapping: it numbers the Psalms as the Greek Bible does, so its
+Psalm 23 is the KJV's Psalm 24, and comparing or opening a reference would show the wrong psalm.
 
 A CC BY-SA Bible is free to share but must carry its credit and licence, so the reader shows them under
 every chapter. Footnotes, cross references set inside the text and book introductions are left out; the
