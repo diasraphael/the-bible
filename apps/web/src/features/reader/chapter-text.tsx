@@ -115,9 +115,19 @@ function VerseParts({
   return parts.map((part, index) => {
     if (part.kind === 'number') {
       return (
-        <VerseNumber key={index} verse={part.verse} marks={marks?.get(part.verse)} selected={selected.includes(part.verse)} picking={picking} gutter={gutter} />
+        <VerseNumber
+          key={index}
+          verse={part.verse}
+          through={part.through}
+          marks={marks?.get(part.verse)}
+          selected={selected.includes(part.verse)}
+          picking={picking}
+          gutter={gutter}
+        />
       )
     }
+    // A number inside a combined verse ("3–5") shows nothing, but a link to it lands on the range.
+    if (part.kind === 'joined') return <span key={index} id={`v${part.verse}`} className="scroll-mt-24" />
     if (part.verse === null) return <Runs key={index} items={part.items} />
     return (
       <span key={index} data-verse={part.verse} className={verseTextClasses(marks?.get(part.verse), selected.includes(part.verse), picking)}>
@@ -128,19 +138,22 @@ function VerseParts({
 }
 
 /**
- * The verse number, which is also the keyboard way to open the verse's actions. While picking
+ * The verse number, which is also the keyboard way to open the verse's actions. A combined verse
+ * shows its range ("3–5", `through`), and acts as its first verse. While picking
  * verses it is a checkbox, with a box drawn before the number (below it in the margin).
  * Inline before the verse's text, or (`gutter`) in the paragraph's left margin, with the
  * bookmark and note marks stacked under it. Sizes are in the number's own em (0.6 of the text).
  */
 export function VerseNumber({
   verse,
+  through,
   marks,
   selected,
   picking = false,
   gutter = false,
 }: {
   verse: number
+  through?: number
   marks?: VerseMarks
   selected: boolean
   picking?: boolean
@@ -152,14 +165,14 @@ export function VerseNumber({
       id={`v${verse}`}
       className={
         gutter
-          ? 'absolute -start-[min(2.667em,1.25rem)] top-[calc(1.05em+(var(--reading-leading)-1.7)*0.8333em)] flex w-[2.2em] scroll-mt-24 flex-col items-end gap-[0.35em] text-[0.6em] leading-none font-medium text-verse-number'
+          ? 'absolute -start-[min(2.667em,1.25rem)] top-[calc(1.05em+(var(--reading-leading)-1.7)*0.8333em)] flex w-[2.2em] scroll-mt-24 flex-col items-end gap-[0.35em] text-[0.6em] leading-none font-medium whitespace-nowrap text-verse-number'
           : `me-[0.3em] ms-[0.15em] scroll-mt-24 text-[0.6em] font-medium text-verse-number first:ms-0 ${picking ? 'align-[-0.35em]' : 'align-[0.45em]'}`
       }
     >
       <button
         type="button"
         data-verse={verse}
-        aria-label={`Verse ${verse}`}
+        aria-label={through ? `Verses ${verse}–${through}` : `Verse ${verse}`}
         {...(picking ? { role: 'checkbox', 'aria-checked': selected } : { 'aria-pressed': selected })}
         className={`rounded-sm aria-pressed:text-accent ${picking ? `inline-flex items-center gap-[0.35em] ${gutter ? 'flex-col-reverse' : ''}` : ''}`}
       >
@@ -171,7 +184,7 @@ export function VerseNumber({
             {selected && <Check className="size-[1.4em]" strokeWidth={3} />}
           </span>
         )}
-        {verse}
+        {through ? `${verse}–${through}` : verse}
       </button>
       {marks?.bookmarked && (
         <Bookmark className={`${iconClasses} text-accent`} fill="currentColor" strokeWidth={2} aria-label="Saved" />

@@ -199,8 +199,9 @@ export function parseUsfx(xml: string): ParseResult {
 
     switch (name) {
       case 'v': {
-        // A combined verse ("17-18", once in the Tamil IRV) keeps its text under the first number;
-        // the others follow as empty verses, like skipped ones.
+        // A combined verse ("17-18", once in the Tamil IRV) keeps its text under the first number,
+        // marked with the last one (`to`) so the reader can show "17–18"; the others follow as
+        // empty verses, like skipped ones.
         // Right-to-left Bibles (Persian, Urdu) can carry an invisible direction mark in a range ("3‏-5").
         const range = /^(\d+)(?:-(\d+))?$/.exec(attrs.id!.replace(/[\u200e\u200f\u061c]/g, ''))
         if (!range) throw new Error(`${where()}: unusual verse id "${attrs.id}" is not supported`)
@@ -218,9 +219,10 @@ export function parseUsfx(xml: string): ParseResult {
         // the number as an empty verse, as WEB does, so every translation numbers verses alike.
         for (let missing = lastVerse + 1; missing < verse; missing++) block.c.push({ v: missing })
         lastVerse = verse
-        block.c.push({ v: lastVerse })
+        const to = range[2] ? Number(range[2]) : verse
+        block.c.push(to > verse ? { v: verse, to } : { v: verse })
         // A range that ends the chapter ("9-24", Persian CV) gets its other numbers at the end.
-        if (range[2] && chapter) rangeEnds.set(chapter, Number(range[2]))
+        if (to > verse && chapter) rangeEnds.set(chapter, to)
         inVerse = true
         return
       }

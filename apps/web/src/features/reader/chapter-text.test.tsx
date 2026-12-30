@@ -64,3 +64,15 @@ describe('ChapterText', () => {
     expect(html).toContain('<em><span data-hard="">raiment</span></em>')
   })
 })
+
+describe('a combined verse', () => {
+  it('shows its range once, with a link target for each number it covers', () => {
+    const html = renderToStaticMarkup(<ChapterText blocks={[{ k: 'p', c: [{ v: 3, to: 5 }, 'Seth lived.', { v: 4 }, { v: 5 }, { v: 6 }, 'Enosh.'] }]} />)
+    expect(html).toContain('aria-label="Verses 3–5"')
+    expect(html).toContain('>3–5</button>')
+    expect(html).toContain('id="v4"')
+    expect(html).toContain('id="v5"')
+    expect(html).not.toContain('aria-label="Verse 4"')
+    expect(html).toContain('aria-label="Verse 6"')
+  })
+})

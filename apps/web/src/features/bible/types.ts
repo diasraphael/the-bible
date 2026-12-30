@@ -16,8 +16,12 @@ export type BlockKind = 'p' | 'q1' | 'q2' | 'q3' | 'li' | 'd' | 's' | 'sp' | 'b'
 /** Styled text. `i` italic (words added by the translators), `wj` words of Jesus. */
 export type TextRun = { t: string; i?: 1; wj?: 1 }
 
-/** Start of verse `v`. */
-export type VerseMark = { v: number }
+/**
+ * Start of verse `v`. `to`: the last number of a combined verse ("3-5" in the source), whose text
+ * is under its first number; the numbers it covers follow as empty verses, so every translation
+ * numbers its verses alike.
+ */
+export type VerseMark = { v: number; to?: number }
 
 /** Plain strings are unstyled text. */
 export type Inline = string | TextRun | VerseMark
