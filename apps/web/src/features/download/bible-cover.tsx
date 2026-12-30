@@ -37,7 +37,7 @@ export function BibleCover({
         {cover?.title ?? name}
       </span>
       <span className="mt-auto text-[0.75rem] leading-none font-semibold tracking-wide">{abbreviation}</span>
-      {cover && <span className="mt-0.5 text-[0.5rem] leading-none opacity-85 tabular-nums">{cover.year}</span>}
+      {cover && <span className="mt-0.5 text-[0.5rem] leading-none tabular-nums">{cover.year}</span>}
     </span>
   )
 }
