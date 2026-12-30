@@ -29,7 +29,7 @@ export function YouPage() {
           <h2 id="you-bibles" className="mb-4 text-xl font-semibold">
             Bibles
           </h2>
-          <BibleVersions allowDelete />
+          <BibleVersions allowDelete scrollAvailable />
           <h3 className="mt-8 mb-1 text-xs font-semibold tracking-widest text-ink-muted uppercase">Study</h3>
           <CrossReferencesDownload />
           <WordStudyDownload />

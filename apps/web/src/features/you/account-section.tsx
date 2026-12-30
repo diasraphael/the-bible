@@ -52,7 +52,7 @@ function SignedIn({ email }: { email: string }) {
         Signed in as <span className="font-semibold text-ink">{email}</span>
       </p>
       <p className="mt-1 text-sm text-ink-muted">
-        Your highlights, bookmarks, notes and reading place are kept in your account, on every device you sign in on. The same account works in Roots.
+        Your highlights, bookmarks, notes and reading place are kept in your account, on every device you sign in on.
       </p>
       <SyncLine status={status} />
       <div className="mt-4 flex flex-wrap gap-2">
@@ -152,7 +152,7 @@ function SignInForm() {
   return (
     <div className="mt-3 max-w-md">
       <p className="text-sm text-ink-muted">
-        Sign in to keep your highlights, bookmarks, notes and reading place on all your devices. Use the same account as Roots. Without one, everything stays on this device.
+        Sign in to keep your highlights, bookmarks, notes and reading place on all your devices. Without signing in, everything stays on this device.
       </p>
       <form onSubmit={(event) => void submit(event)} className="mt-4 flex flex-col gap-3">
         <div>

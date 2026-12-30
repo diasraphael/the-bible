@@ -15,10 +15,16 @@ import { useManifest } from './use-manifest'
  */
 export function BibleVersions({
   allowDelete = false,
+  scrollAvailable = false,
   onDownloaded,
 }: {
   /** Show Remove on translations already on the device. */
   allowDelete?: boolean
+  /**
+   * Keep the available Bibles in a box of fixed height that scrolls (under the search and
+   * language chips), instead of one long list down the page.
+   */
+  scrollAvailable?: boolean
   onDownloaded?: (id: string) => void
 }) {
   const installed = useLiveQuery(listTranslations)
@@ -138,7 +144,12 @@ export function BibleVersions({
           </div>
         )}
         {available.length > 0 && (
-          <ul>
+          <ul
+            // Scrollable, so it takes focus for keyboard users (arrow keys scroll it).
+            {...(scrollAvailable
+              ? { tabIndex: 0, 'aria-label': 'Available Bibles', className: 'mt-2 max-h-[min(30rem,60dvh)] overflow-y-auto overscroll-contain rounded-md border border-line px-4 outline-accent focus-visible:outline-2 [&>li:last-child]:border-b-0' }
+              : {})}
+          >
             {available.map((entry) => (
               <Row
                 key={entry.id}
