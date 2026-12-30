@@ -27,7 +27,7 @@ export function ReaderToolbar({
   installed: TranslationRecord[]
   onOpenPicker: () => void
   /** Offered only when another translation is downloaded. `partner` is set while comparing. */
-  compare?: { partner: TranslationRecord | undefined; onToggle: () => void }
+  compare?: { partners: readonly TranslationRecord[]; onToggle: () => void }
   /** Called just before the layout setting changes, to keep the reader on the same verse. */
   onBeforeLayoutChange?: () => void
 }) {
@@ -51,13 +51,18 @@ export function ReaderToolbar({
           {chapterTitle(current, translation.bookNames)}
           <ChevronDown className="size-4 flex-none" strokeWidth={2.25} aria-hidden="true" />
         </button>
-        <TranslationMenu current={current} translation={translation} installed={installed} />
+        {/* Comparing, the translations have their own menus under the heading. */}
+        {!compare?.partners.length && <TranslationMenu current={current} translation={translation} installed={installed} />}
         {compare && (
           <button
             type="button"
             onClick={compare.onToggle}
-            aria-pressed={Boolean(compare.partner)}
-            aria-label={compare.partner ? `Compare translations, on: ${translation.abbreviation} and ${compare.partner.abbreviation}` : 'Compare translations'}
+            aria-pressed={compare.partners.length > 0}
+            aria-label={
+              compare.partners.length
+                ? `Compare translations, on: ${[translation, ...compare.partners].map((t) => t.abbreviation).join(', ').replace(/, ([^,]+)$/, ' and $1')}`
+                : 'Compare translations'
+            }
             className="flex size-11 flex-none items-center justify-center rounded-full text-ink-muted hover:bg-surface hover:text-ink aria-pressed:bg-accent-tint aria-pressed:text-accent"
           >
             <Columns2 className="size-4.5" strokeWidth={1.75} aria-hidden="true" />

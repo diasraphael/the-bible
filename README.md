@@ -19,7 +19,7 @@ https://diasraphael.github.io/the-bible/. Left for v1: checking on real phones.
   the margins and the ← / → keys turn the chapter; from 1440 px a chapter list sits beside the text and
   folds to its toggle; the sidebar folds to icons. Both folds animate and are remembered.
 - **Themes:** light (cream) and dark (midnight), or follow the device.
-- **Manage Bibles:** the You tab lists downloaded translations, their size,
+- **Manage Bibles:** the Profile tab lists downloaded translations, their size,
   and lets you remove one or download another. Credit lines and book names stay up to date by
   themselves; when a Bible's text is corrected, You and Today offer an Update. Each Bible has a small
   cover drawn by the app (its title in its own script, abbreviation and year), and a search box finds
@@ -55,7 +55,7 @@ https://diasraphael.github.io/the-bible/. Left for v1: checking on real phones.
 - **Words:** the tapped word first (its simple meaning, then its Hebrew or Greek), the verse's other
   hard words, then all its words in the original.
 - **Bible dictionary:** a one-time 3 MB download of Easton's Bible Dictionary (1897, public domain,
-  3,960 articles), offered under "More" and in You → Study.
+  3,960 articles), offered under "More" and in Profile → Study.
 - **Cross references:** a one-time 4 MB download (OpenBible.info, CC BY 4.0) lists related verses
   for the selected verse, strongest first, with their text in the Bible being read; each opens in
   the reader. In the panel's Cross references tab.

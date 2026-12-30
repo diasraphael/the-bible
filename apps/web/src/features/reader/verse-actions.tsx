@@ -47,6 +47,7 @@ export function VerseActions({
   chapterRef,
   verses,
   picking,
+  shown,
   onPick,
   word,
   tab,
@@ -60,6 +61,8 @@ export function VerseActions({
   verses: readonly number[]
   /** Ticking several verses, from Select verses. */
   picking: boolean
+  /** On screen; false while sliding in (the first frame) and out, when it cannot be used. */
+  shown: boolean
   onPick: () => void
   /** The word tapped in the verse, if any: the Words tab shows it first. */
   word?: string
@@ -178,7 +181,8 @@ export function VerseActions({
       tabIndex={-1}
       role="dialog"
       aria-labelledby={titleId}
-      className="fixed inset-x-0 bottom-0 z-20 max-h-[62dvh] overflow-y-auto rounded-t-[1.625rem] bg-sheet px-5 pt-2.5 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-ink shadow-[0_-10px_32px_rgb(30_26_20/0.2)] outline-none md:start-[4.5rem] md:px-[max(1.25rem,calc((100%-4.5rem-36rem)/2))] lg:start-auto lg:top-0 lg:w-[21.25rem] lg:max-h-none lg:rounded-none lg:border-s lg:border-line lg:bg-canvas lg:px-6 lg:pt-6 lg:shadow-none"
+      inert={!shown}
+      className={`transition-transform duration-300 ease-out motion-reduce:transition-none ${shown ? '' : 'translate-y-full lg:translate-y-0 lg:translate-x-full rtl:lg:-translate-x-full'} fixed inset-x-0 bottom-0 z-20 max-h-[62dvh] overflow-y-auto rounded-t-[1.625rem] bg-sheet px-5 pt-2.5 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-ink shadow-[0_-10px_32px_rgb(30_26_20/0.2)] outline-none md:start-[4.5rem] md:px-[max(1.25rem,calc((100%-4.5rem-36rem)/2))] lg:start-auto lg:top-0 lg:w-[21.25rem] lg:max-h-none lg:rounded-none lg:border-s lg:border-line lg:bg-canvas lg:px-6 lg:pt-6 lg:shadow-none`}
     >
       <div className="mx-auto mb-1.5 h-1 w-10 rounded-full bg-line lg:hidden" aria-hidden="true" />
 

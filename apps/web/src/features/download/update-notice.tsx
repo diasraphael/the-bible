@@ -10,7 +10,7 @@ const dismissedKey = 'dismissedUpdates'
 /**
  * On Today: a downloaded Bible has a corrected text. Update downloads it again (highlights,
  * bookmarks and notes are not tied to a translation, so they stay). Dismissing hides it until
- * the text changes again; the Update button in You → Bibles stays.
+ * the text changes again; the Update button in Profile → Bibles stays.
  */
 export function UpdateNotice() {
   const manifest = useLatestManifest()

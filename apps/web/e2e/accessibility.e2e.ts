@@ -10,7 +10,7 @@ const screens = [
   ['Search reference', './search?q=John%203:16'],
   ['Search books', './search'],
   ['Saved', './saved'],
-  ['You', './you'],
+  ['Profile', './you'],
 ] as const
 
 async function scan(page: Page) {

@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import type { TranslationRecord, VerseRecord } from '../../db/database'
-import { comparePartner, compareRows } from './compare'
+import { chooseInSlot, compareOrderNote, comparePartners, compareRows } from './compare'
 import { CompareText } from './compare-text'
 
 const translation = (id: string): TranslationRecord => ({
@@ -25,57 +25,70 @@ const verse = (translationId: string, n: number, text: string): VerseRecord => (
   text,
 })
 
-describe('comparePartner', () => {
+describe('comparePartners', () => {
   it('is off without a choice or a second translation', () => {
-    expect(comparePartner(null, kjv, [kjv, web])).toBeUndefined()
-    expect(comparePartner('web', kjv, [kjv])).toBeUndefined()
+    expect(comparePartners('', kjv, [kjv, web])).toEqual([])
+    expect(comparePartners('web', kjv, [kjv])).toEqual([])
   })
 
-  it('uses the chosen translation, or another one when the choice is the one being read', () => {
-    expect(comparePartner('bsb', kjv, [kjv, web, bsb])).toBe(bsb)
-    expect(comparePartner('web', web, [kjv, web])).toBe(kjv)
-    expect(comparePartner('gone', kjv, [kjv, web])).toBe(web)
+  it('uses the chosen translations (two at most), or another one when none of them is left', () => {
+    expect(comparePartners('bsb', kjv, [kjv, web, bsb])).toEqual([bsb])
+    expect(comparePartners('bsb,web', kjv, [kjv, web, bsb])).toEqual([bsb, web])
+    expect(comparePartners('kjv,web', web, [kjv, web, bsb])).toEqual([kjv])
+    expect(comparePartners('web,bsb,kjv', translation('asv'), [kjv, web, bsb])).toEqual([web, bsb])
+    expect(comparePartners('gone', kjv, [kjv, web])).toEqual([web])
+  })
+})
+
+describe('chooseInSlot', () => {
+  it('puts a translation in a place, swapping when it was shown elsewhere', () => {
+    expect(chooseInSlot(['kjv', 'web'], 1, 'bsb')).toEqual(['kjv', 'bsb'])
+    expect(chooseInSlot(['kjv', 'web', 'bsb'], 0, 'bsb')).toEqual(['bsb', 'web', 'kjv'])
+    expect(chooseInSlot(['kjv', 'web'], 0, 'kjv')).toEqual(['kjv', 'web'])
   })
 })
 
 describe('compareRows', () => {
-  it('pairs verses by number and keeps verses only one translation has', () => {
-    const rows = compareRows(
+  it('lines up verses by number and keeps verses only some translations have', () => {
+    const rows = compareRows([
       [verse('kjv', 24, 'Grace'), verse('kjv', 25, 'Now to him'), verse('kjv', 26, 'But now')],
       [verse('web', 24, 'The grace'), verse('web', 23, 'Gaius')],
-    )
+      [verse('bsb', 24, 'May the grace')],
+    ])
     expect(rows).toEqual([
-      { verse: 23, other: 'Gaius' },
-      { verse: 24, main: 'Grace', other: 'The grace' },
-      { verse: 25, main: 'Now to him' },
-      { verse: 26, main: 'But now' },
+      { verse: 23, texts: [undefined, 'Gaius', undefined] },
+      { verse: 24, texts: ['Grace', 'The grace', 'May the grace'] },
+      { verse: 25, texts: ['Now to him', undefined, undefined] },
+      { verse: 26, texts: ['But now', undefined, undefined] },
     ])
   })
 })
 
 describe('CompareText', () => {
-  it('stacks both translations per verse, with the verse anchor and highlight on the first', () => {
+  it('stacks the translations per verse without naming them, with the verse anchor on the first and the highlight on each', () => {
     const html = renderToStaticMarkup(
       <CompareText
-        rows={[{ verse: 1, main: 'The LORD is my shepherd', other: 'Yahweh is my shepherd' }, { verse: 2, main: 'He maketh me' }]}
-        mainLabel="KJV"
-        otherLabel="WEB"
-        sideBySide={false}
+        rows={[
+          { verse: 1, texts: ['The LORD is my shepherd', 'Yahweh is my shepherd', 'The LORD is my shepherd; I lack nothing'] },
+          { verse: 2, texts: ['He maketh me', undefined, 'He makes me'] },
+        ]}
+        labels={['KJV', 'WEB', 'BSB']}
         marks={new Map([[1, { highlight: 'yellow' }]])}
       />,
     )
     expect(html).toContain('<sup id="v1"')
     expect(html).toMatch(/class="[^"]*bg-hl-yellow[^"]*">The LORD is my shepherd</)
+    expect(html).toMatch(/class="[^"]*bg-hl-yellow[^"]*">Yahweh is my shepherd</)
+    expect(html).not.toMatch(/bg-hl-yellow[^"]*">He makes me</)
     expect(html).toContain('Yahweh is my shepherd')
+    expect(html).toContain('I lack nothing')
     expect(html).toContain('Not in WEB at this verse number')
-    expect(html.match(/>KJV</g)).toHaveLength(2)
+    expect(html).not.toMatch(/>KJV</)
   })
+})
 
-  it('names the translations once, above two columns, when side by side', () => {
-    const html = renderToStaticMarkup(
-      <CompareText rows={[{ verse: 1, main: 'In the beginning', other: 'In the beginning' }, { verse: 2, main: 'And the earth' }]} mainLabel="KJV" otherLabel="WEB" sideBySide />,
-    )
-    expect(html.match(/>KJV</g)).toHaveLength(1)
-    expect(html).toContain('grid-cols-2')
+describe('compareOrderNote', () => {
+  it('says the order of each verse’s lines', () => {
+    expect(compareOrderNote([kjv, web, bsb])).toBe('Each verse shows KJV, then WEB, then BSB.')
   })
 })

@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { Link, Navigate, useLocation, useParams } from 'react-router'
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router'
 import { getChapter, getChapterVerses, listTranslations } from '../../db/bible-store'
 import type { TranslationRecord } from '../../db/database'
 import {
@@ -14,7 +14,8 @@ import { bookName, chapterTitle, parseChapterRef, readerPath, type ChapterRef } 
 import { BookPicker } from './book-picker'
 import { ChapterPager } from './chapter-pager'
 import { ChapterText } from './chapter-text'
-import { comparePartner, compareRows, setCompareWith, useCompareWith } from './compare'
+import { chooseInSlot, compareOrderNote, comparePartners, compareRows, setCompareWith, useCompareWith } from './compare'
+import { CompareBar } from './compare-bar'
 import { CompareText } from './compare-text'
 import { scrollToVerse, useReadingPosition, verseAtReadingLine } from './reading-position'
 import { ReaderToolbar } from './reader-toolbar'
@@ -32,13 +33,15 @@ import { HardWordsContext, type HardWordsMarker } from '../study/hard-words-cont
 import { useHardWords } from '../study/use-hard-words'
 import { WordPopup } from '../study/word-popup'
 import { useChapterKeys } from './chapter-keys'
-import { useBreakpoint } from '../../lib/use-media-query'
 import { ChapterPanel, MarginArrows } from './wide-reading'
+import { usePresence } from '../../lib/use-presence'
 import type { VerseMarks, WordBox } from './verse-select'
 
 const genesis1: ChapterRef = { bookId: 'GEN', chapter: 1 }
 /** No verse selected (one array, so it stays the same between renders). */
 const noVerses: number[] = []
+/** How long the verse panel takes to slide in or out (its transition, in VerseActions). */
+const panelSlideMs = 300
 
 /** `/read`: reopen where the user last was, else Genesis 1 in a downloaded translation. */
 export function ReadRedirect() {
@@ -78,16 +81,18 @@ export function ReaderPage() {
 
   const translation = installed?.find((t) => t.id === translationId)
   const compareChoice = useCompareWith()
-  const partner = translation && installed ? comparePartner(compareChoice, translation, installed) : undefined
-  const partnerId = partner?.id
-  // Compare mode: both translations' verses of this chapter, side by side by verse number.
+  const partners = useMemo(
+    () => (translation && installed ? comparePartners(compareChoice, translation, installed) : []),
+    [compareChoice, translation, installed],
+  )
+  // The compared translations, joined: one value for effects and keys ('' when compare is off).
+  const partnerId = partners.map((t) => t.id).join(',')
+  // Compare mode: the translations' verses of this chapter, lined up by verse number.
   const rows = useLiveQuery(async () => {
     if (!partnerId || !bookId || !chapterNumber) return null
-    const [main, other] = await Promise.all([
-      getChapterVerses(translationId, bookId, chapterNumber),
-      getChapterVerses(partnerId, bookId, chapterNumber),
-    ])
-    return { key: `${translationId}/${partnerId}/${bookId}/${chapterNumber}`, rows: compareRows(main, other) }
+    const ids = [translationId, ...partnerId.split(',')]
+    const verses = await Promise.all(ids.map((id) => getChapterVerses(id, bookId, chapterNumber)))
+    return { key: `${translationId}/${partnerId}/${bookId}/${chapterNumber}`, rows: compareRows(verses) }
   }, [translationId, partnerId, bookId, chapterNumber])
   const compareKey = partnerId ? `${translationId}/${partnerId}/${bookId}/${chapterNumber}` : null
   const compareRowsReady = compareKey && rows?.key === compareKey ? rows.rows : null
@@ -105,7 +110,7 @@ export function ReaderPage() {
   // Set once the chapter's text is on screen, so positioning runs once per chapter (and per #vN).
   const shown =
     chapter && translation && (!partnerId || compareRowsReady) ? `${translationId}/${bookId}/${chapterNumber}` : null
-  const layout = `${partnerId ?? 'single'}/${verseLayout}`
+  const layout = `${partnerId || 'single'}/${verseLayout}`
   // The verse being read when compare mode or the layout is switched, to stay on it in the new layout.
   const keepVerse = useRef<number | null>(null)
 
@@ -126,7 +131,28 @@ export function ReaderPage() {
   }
   const toggleCompare = () => {
     noteVerse()
-    setCompareWith(partner ? null : (others[0]?.id ?? null))
+    setCompareWith(partners.length ? [] : others.slice(0, 1).map((t) => t.id))
+  }
+  const navigate = useNavigate()
+  // From the dropdowns over the chapter: another translation in a place (the first is the one
+  // read, so changing it opens the chapter in that translation, at the same verse).
+  const chooseTranslation = (slot: number, id: string) => {
+    if (!ref) return
+    const order = chooseInSlot([translationId, ...partners.map((t) => t.id)], slot, id)
+    const verse = textRef.current ? verseAtReadingLine(textRef.current) : null
+    noteVerse()
+    setCompareWith(order.slice(1))
+    if (order[0] !== translationId) void navigate(`${readerPath(order[0]!, ref)}${verse ? `#v${verse}` : ''}`)
+  }
+  const removeTranslation = (slot: number) => {
+    noteVerse()
+    setCompareWith(partners.filter((_, i) => i !== slot - 1).map((t) => t.id))
+  }
+  const addTranslation = () => {
+    const next = others.find((t) => !partners.includes(t))
+    if (!next) return
+    noteVerse()
+    setCompareWith([...partners, next].map((t) => t.id))
   }
 
   // Highlights, bookmarks and notes of this chapter, by verse.
@@ -152,6 +178,15 @@ export function ReaderPage() {
   const selectedVerses = current ? current.verses : noVerses
   const picking = Boolean(current?.picking)
   const panelOpen = selectedVerses.length > 0 || picking
+  // The verse panel slides in (from the right on desktop, up on phones) and out again; while it
+  // slides out it keeps showing what it showed.
+  const panel = usePresence(panelOpen, panelSlideMs)
+  const panelWord = current?.word
+  const panelTab = current?.tab ?? 'verse'
+  const [leaving, setLeaving] = useState<{ verses: number[]; picking: boolean; word?: string; tab: VerseTab }>({ verses: [], picking: false, tab: 'verse' })
+  if (panelOpen && (leaving.verses !== selectedVerses || leaving.picking !== picking || leaving.word !== panelWord || leaving.tab !== panelTab)) {
+    setLeaving({ verses: selectedVerses, picking, word: panelWord, tab: panelTab })
+  }
   // A dotted word's meaning, in a popup beside it.
   const [popup, setPopup] = useState<{ chapter: string; verse: number; word: string; hard: HardWord; at: WordBox } | null>(null)
   const shownPopup = shown && popup?.chapter === shown ? popup : null
@@ -197,16 +232,14 @@ export function ReaderPage() {
 
   // Wide screens: ← / → turn the chapter while nothing else wants the keys.
   useChapterKeys(ref, translationId, Boolean(translation) && !pickerOpen && !panelOpen && !shownPopup)
-  // Compare's two columns need xl; the verse panel takes their room, as it takes the chapter panel's.
-  const roomForTwoColumns = useBreakpoint('xl') && !panelOpen
 
   // Then follow the verse at the top of the screen as the user scrolls.
   useReadingPosition(textRef, translationId, shown && bookId ? bookId : null, chapterNumber ?? 0)
 
   useEffect(() => {
-    if (title && translation) document.title = `${title} (${translation.abbreviation}) · The Bible`
+    if (title && translation) document.title = `${title} (${translation.abbreviation}) · The Holy Bible`
     return () => {
-      document.title = 'The Bible'
+      document.title = 'The Holy Bible'
     }
   }, [title, translation])
 
@@ -222,7 +255,7 @@ export function ReaderPage() {
     const other = installed[0]
     return (
       <Problem title={`${translationId.toUpperCase()} is not on this device`}>
-        Download it from <Link to="/you">You</Link>
+        Download it from <Link to="/you">Profile</Link>
         {other && (
           <>
             , or read <Link to={readerPath(other.id, ref)}>{chapterTitle(ref)} in {other.abbreviation}</Link>
@@ -234,51 +267,54 @@ export function ReaderPage() {
   }
 
   // About 62 characters a line at any text size (both fonts average ~0.53em a character),
-  // plus the translation labels in compare mode, plus the article's side padding (md:px-10).
-  // With room, compare shows two columns of about 30em. From lg the arrows (2.5rem each side,
-  // like the tab pages' padding) take the place of the side padding, unless the verse panel has hidden them.
-  const measure = (partner ? 36 : 33) * textSize
-  const sideBySide = Boolean(partner) && roomForTwoColumns
-  const wideMeasure = sideBySide ? 62 * textSize : measure
-  // The chapter panel needs the room that compare's second column and the verse panel take.
-  const showPanel = !partner && !panelOpen
+  // plus the article's side padding (md:px-10). From lg the arrows (2.5rem each side, like the
+  // tab pages' padding) take the place of the side padding, unless the verse panel has hidden them.
+  const measure = 33 * textSize
+  const compared = partners.length ? [translation, ...partners] : []
+  // The chapter panel needs the room the verse panel takes.
+  const showPanel = !panelOpen
   return (
     // On desktop the verse actions panel takes the right side, so the page makes room for it.
-    <div className={panelOpen ? 'lg:pe-[21.25rem]' : undefined}>
+    <div className={`lg:transition-[padding] lg:duration-300 lg:ease-out motion-reduce:transition-none ${panel.shown ? 'lg:pe-[21.25rem]' : ''}`}>
       <ReaderToolbar
         current={ref}
         translation={translation}
         installed={installed}
         onOpenPicker={() => setPickerOpen(true)}
-        compare={others.length ? { partner, onToggle: toggleCompare } : undefined}
+        compare={others.length ? { partners, onToggle: toggleCompare } : undefined}
         onBeforeLayoutChange={noteVerse}
       />
       {/* Wide screens: the text, its arrows and the chapter panel keep to the tab pages' 64rem frame. */}
       <div className="mx-auto flex w-full lg:max-w-5xl">
         <div className="relative min-w-0 flex-1">
-          <MarginArrows current={ref} translationId={translationId} names={translation.bookNames} besidePanel={panelOpen} />
+          <MarginArrows current={ref} translationId={translationId} names={translation.bookNames} besidePanel={panel.shown} />
           <article
-            style={{ '--measure': `${measure}px`, '--wide-measure': `${wideMeasure}px` } as CSSProperties}
-            className={`mx-auto w-full max-w-[calc(var(--measure)+5rem)] px-7 pt-10 md:px-10 md:pt-12 ${panelOpen ? 'lg:max-w-[calc(var(--wide-measure)+5rem)]' : 'lg:max-w-[min(var(--wide-measure),calc(100%-5rem))] lg:px-0'} ${panelOpen ? 'pb-[calc(62dvh+1rem)] lg:pb-12' : 'pb-12'}`}
+            style={{ '--measure': `${measure}px`, '--wide-measure': `${measure}px` } as CSSProperties}
+            className={`mx-auto w-full max-w-[calc(var(--measure)+5rem)] px-7 pt-10 md:px-10 md:pt-12 lg:max-w-[min(var(--wide-measure),calc(100%-5rem))] lg:px-0 ${panelOpen ? 'pb-[calc(62dvh+1rem)] lg:pb-12' : 'pb-12'}`}
             aria-labelledby="chapter-title"
           >
-            <p lang={translation.language} className="text-[0.8125rem] font-semibold tracking-widest text-label uppercase">
-              {bookName(ref.bookId, translation.bookNames)}
-            </p>
-            <h1 id="chapter-title" lang={translation.language} className="mt-1.5 mb-7 text-[2.375rem] leading-[1.1] font-medium tracking-tight">
+            {/* Comparing, the translations' menus sit on the book's line, at the end. */}
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+              <p lang={translation.language} className="text-[0.8125rem] font-semibold tracking-widest text-label uppercase">
+                {bookName(ref.bookId, translation.bookNames)}
+              </p>
+              {compared.length > 0 && (
+                <CompareBar shown={compared} installed={installed} onChoose={chooseTranslation} onRemove={removeTranslation} onAdd={addTranslation} />
+              )}
+            </div>
+            <h1 id="chapter-title" lang={translation.language} className={`mt-1.5 text-[2.375rem] leading-[1.1] font-medium tracking-tight ${compared.length ? 'mb-2' : 'mb-7'}`}>
               {title}
             </h1>
+            {compared.length > 0 && <p className="mb-6 text-sm text-ink-muted">{compareOrderNote(compared)}</p>}
             <div ref={textRef} lang={translation.language} className={`text-reading ${fontClass} ${textAlignClasses(textAlign)} ${redLetterClass(redLetter)} ${wordMarksClass(wordMarks)}`} style={{ fontSize: `${textSize}px`, '--reading-leading': lineHeights[lineSpacing] } as CSSProperties}>
               {chapter === undefined ? null : chapter === null ? (
-                <p className="text-ink-muted">This chapter could not be loaded. Try removing and downloading the translation again from You.</p>
+                <p className="text-ink-muted">This chapter could not be loaded. Try removing and downloading the translation again from Profile.</p>
               ) : (
-                partner ? (
+                compared.length ? (
                   compareRowsReady && (
                     <CompareText
                       rows={compareRowsReady}
-                      mainLabel={translation.abbreviation}
-                      otherLabel={partner.abbreviation}
-                      sideBySide={sideBySide}
+                      labels={compared.map((t) => t.abbreviation)}
                       marks={marks}
                       selected={selectedVerses}
                       picking={picking}
@@ -300,7 +336,7 @@ export function ReaderPage() {
                 )
               )}
             </div>
-            {chapter && <Credits translations={partner ? [translation, partner] : [translation]} />}
+            {chapter && <Credits translations={compared.length ? compared : [translation]} />}
             <ChapterPager current={ref} translationId={translationId} onOpenPicker={() => setPickerOpen(true)} />
           </article>
         </div>
@@ -308,15 +344,16 @@ export function ReaderPage() {
           <ChapterPanel current={ref} translationId={translationId} names={translation.bookNames} language={translation.language} marks={marks} />
         )}
       </div>
-      {panelOpen && (
+      {panel.mounted && (
         <VerseActions
           translation={translation}
           chapterRef={ref}
-          verses={selectedVerses}
-          picking={picking}
+          verses={panelOpen ? selectedVerses : leaving.verses}
+          picking={panelOpen ? picking : leaving.picking}
+          shown={panel.shown}
           onPick={startPicking}
-          word={selection?.word}
-          tab={selection?.tab ?? 'verse'}
+          word={panelOpen ? panelWord : leaving.word}
+          tab={panelOpen ? panelTab : leaving.tab}
           onTab={setTab}
           marker={marker}
           onClose={closeActions}

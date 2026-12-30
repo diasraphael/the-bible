@@ -17,7 +17,7 @@ export function YouPage() {
   return (
     // Wide screens: the Bibles and study downloads beside the reading settings.
     <Page>
-      <PageTitle>You</PageTitle>
+      <PageTitle>Profile</PageTitle>
       <div className="mt-8 flex flex-col gap-12 lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start lg:gap-x-12 lg:gap-y-10">
         <div className="empty:hidden lg:col-span-2">
           <InstallHint />

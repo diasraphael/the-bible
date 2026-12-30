@@ -4,52 +4,37 @@ import { verseTapHandler, verseTextClasses, type VerseSelection } from './verse-
 
 type Props = VerseSelection & {
   rows: CompareRow[]
-  mainLabel: string
-  otherLabel: string
-  /** The two translations side by side, when the text has room for two columns. */
-  sideBySide: boolean
+  /** The compared translations' short names, the one being read first. */
+  labels: string[]
 }
 
 /**
- * Compare mode, as in the design: each verse in the translation being read, with the other
- * translation under it. With room for two columns (`xl`, and the verse panel closed) the
- * two stand side by side, like a parallel Bible, with their names above the columns. Tapping either selects the verse; highlights show
- * on the first.
+ * Compare mode: each verse in the translation being read, with the others (up to two) under it,
+ * on every screen size. The translations are named once, by the menus above the chapter, whose
+ * order is the order of each verse's lines (a note under the heading says so). Tapping a verse selects it; selection and
+ * highlights show on every translation's line.
  */
-export function CompareText({ rows, mainLabel, otherLabel, sideBySide, marks, selected = [], picking = false, onSelectVerse }: Props) {
+export function CompareText({ rows, labels, marks, selected = [], picking = false, onSelectVerse }: Props) {
   return (
-    <>
-      {/* Side by side, the translations' names head the two columns (each row names them otherwise). */}
-      {sideBySide && (
-        <div className="mb-[0.4em] grid grid-cols-2 gap-x-[2em] border-b border-line pb-[0.3em]">
-          <Label className="text-accent">{mainLabel}</Label>
-          <Label className="text-ink-muted">{otherLabel}</Label>
-        </div>
-      )}
-      {/* Keyboard users select a verse with its number, which is a button; this adds tapping the text. */}
-      <div className="leading-[calc(var(--reading-leading)-0.15)]" onClick={verseTapHandler(onSelectVerse)}>
-        {rows.map(({ verse, main, other }) => (
-          <div
-            key={verse}
-            data-verse={verse}
-            className={`grid cursor-pointer gap-y-[0.4em] border-t border-line py-[0.65em] first:border-t-0 ${sideBySide ? 'grid-cols-2 gap-x-[2em]' : 'grid-cols-[2.6em_minmax(0,1fr)] gap-x-[0.5em]'}`}
-          >
-            {!sideBySide && <Label className="text-accent">{mainLabel}</Label>}
-            <p>
-              <VerseNumber verse={verse} marks={marks?.get(verse)} selected={selected.includes(verse)} picking={picking} />
-              {main ? <span className={verseTextClasses(marks?.get(verse), selected.includes(verse), picking)}>{main}</span> : <Missing label={mainLabel} />}
+    // Keyboard users select a verse with its number, which is a button; this adds tapping the text.
+    <div className="leading-[calc(var(--reading-leading)-0.15)]" onClick={verseTapHandler(onSelectVerse)}>
+      {rows.map(({ verse, texts }) => (
+        <div key={verse} data-verse={verse} className="flex cursor-pointer flex-col gap-y-[0.45em] border-t border-line py-[0.65em] first:border-t-0">
+          {texts.map((text, index) => (
+            <p key={index} className={index > 0 ? 'text-ink-muted' : undefined}>
+              {index === 0 && <VerseNumber verse={verse} marks={marks?.get(verse)} selected={selected.includes(verse)} picking={picking} />}
+              {text ? (
+                // Selected or highlighted, the verse shows so in every translation.
+                <span className={verseTextClasses(marks?.get(verse), selected.includes(verse), picking)}>{text}</span>
+              ) : (
+                <Missing label={labels[index] ?? ''} />
+              )}
             </p>
-            {!sideBySide && <Label className="text-ink-muted">{otherLabel}</Label>}
-            <p>{other ?? <Missing label={otherLabel} />}</p>
-          </div>
-        ))}
-      </div>
-    </>
+          ))}
+        </div>
+      ))}
+    </div>
   )
-}
-
-function Label({ className, children }: { className: string; children: string }) {
-  return <span className={`pt-[0.45em] text-[0.65em] font-bold tracking-wide ${className}`}>{children}</span>
 }
 
 function Missing({ label }: { label: string }) {

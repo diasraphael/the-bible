@@ -1,7 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <rect width="512" height="512" fill="#832732"/>
-  <g transform="translate(96 100) scale(13.333)" fill="none" stroke="#FAF7F0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M12 7v14"/>
-    <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>
+  <!-- The app's mark (a closed book with a cross, as in the sidebar), cream on burgundy, inside the maskable safe zone. -->
+  <g transform="translate(96 96) scale(13.333)" fill="none" stroke="#FAF7F0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" fill="#FAF7F0" fill-opacity="0.12"/>
+    <path d="M12 6v8M9.25 8.75h5.5"/>
   </g>
 </svg>

@@ -9,9 +9,10 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useEffect } from 'react'
-import { NavLink, Outlet } from 'react-router'
+import { Link, NavLink, Outlet } from 'react-router'
 import { loadManifest } from '../features/download/use-manifest'
 import { setSidebarMode, useSidebarMode } from './sidebar'
+import { BibleMark } from '../components/bible-mark'
 import { OfflineBadge } from '../features/pwa/offline-badge'
 
 type NavItem = {
@@ -27,7 +28,7 @@ const navItems: NavItem[] = [
   { to: '/read', label: 'Read', icon: BookOpen },
   { to: '/search', label: 'Search', icon: Search },
   { to: '/saved', label: 'Saved', icon: Bookmark },
-  { to: '/you', label: 'You', icon: User, atEnd: true },
+  { to: '/you', label: 'Profile', icon: User, atEnd: true },
 ]
 
 /*
@@ -48,10 +49,11 @@ export function AppShell() {
     collapsed ? 'lg:opacity-0' : ''
   }`
 
+  // From lg the sidebar is 12.875rem: wide enough that The Holy Bible has the same room on both sides.
   return (
     <div
       className={`grid min-h-dvh grid-cols-[minmax(0,1fr)] grid-rows-[1fr_auto] md:grid-cols-[4.5rem_minmax(0,1fr)] md:grid-rows-1 lg:transition-[grid-template-columns] lg:duration-300 lg:ease-out motion-reduce:transition-none ${
-        collapsed ? '' : 'lg:grid-cols-[12.5rem_minmax(0,1fr)]'
+        collapsed ? '' : 'lg:grid-cols-[12.875rem_minmax(0,1fr)]'
       }`}
     >
       <a
@@ -65,10 +67,15 @@ export function AppShell() {
         aria-label="Primary"
         className="sticky bottom-0 z-10 row-start-2 border-t border-line bg-canvas px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:top-0 md:bottom-auto md:col-start-1 md:row-start-1 md:flex md:h-dvh md:flex-col md:items-center md:gap-6 md:border-t-0 md:border-e md:py-6 lg:items-stretch lg:overflow-hidden lg:px-3"
       >
-        <div className="hidden items-center gap-2 text-lg font-semibold text-accent md:flex lg:px-3">
-          <BookOpen className="size-6 flex-none" strokeWidth={1.75} aria-hidden="true" />
-          <span className={labelClass}>The Bible</span>
-        </div>
+        {/* The app's name leads home, to Today. */}
+        <Link
+          to="/"
+          title="The Holy Bible: Today"
+          className="hidden items-center gap-2 rounded-md text-lg font-semibold text-accent hover:opacity-80 md:flex lg:px-3"
+        >
+          <BibleMark className="size-6.5 flex-none" />
+          <span className={labelClass}>The Holy Bible</span>
+        </Link>
 
         <ul className="grid grid-cols-5 gap-1 md:flex md:w-full md:flex-1 md:flex-col md:gap-2">
           {navItems.map(({ to, label, icon: Icon, atEnd }) => (
@@ -89,7 +96,7 @@ export function AppShell() {
               type="button"
               onClick={() => setSidebarMode(collapsed ? 'full' : 'icons')}
               aria-expanded={!collapsed}
-              title={collapsed ? 'Expand sidebar' : undefined}
+              title={collapsed ? 'Show labels' : undefined}
               className="flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-base font-medium text-ink-muted hover:bg-surface hover:text-ink"
             >
               {collapsed ? (
@@ -97,7 +104,7 @@ export function AppShell() {
               ) : (
                 <PanelLeftClose className="size-6 flex-none" strokeWidth={1.75} aria-hidden="true" />
               )}
-              <span className={labelClass}>{collapsed ? 'Expand sidebar' : 'Collapse sidebar'}</span>
+              <span className={labelClass}>{collapsed ? 'Show labels' : 'Hide labels'}</span>
             </button>
           </li>
         </ul>

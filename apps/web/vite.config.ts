@@ -19,8 +19,8 @@ export default defineConfig({
       // A new version waits until the user chooses to reload (see update-prompt.tsx).
       registerType: 'prompt',
       manifest: {
-        name: 'The Bible',
-        short_name: 'Bible',
+        name: 'The Holy Bible',
+        short_name: 'Holy Bible',
         description: 'Read the Bible offline. Download a translation once, then read without internet.',
         lang: 'en',
         theme_color: '#faf7f0',

@@ -6,7 +6,7 @@ import { StudyDownload } from './study-download'
 
 const count = new Intl.NumberFormat('en-US')
 
-/** The original words on this device: in You → Study, and (compact) in the verse panel until downloaded. */
+/** The original words on this device: in Profile → Study, and (compact) in the verse panel until downloaded. */
 export function WordStudyDownload({ compact = false }: { compact?: boolean }) {
   const info = useLiveQuery(async () => (await getWordStudyInfo()) ?? null)
   return (
