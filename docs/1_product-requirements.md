@@ -3,7 +3,7 @@
 > **Purpose:** 
 > Check this file to see what we are building, what is done, what decisions remain, and what comes next.
 
-> **v1 scope (built):** v1 is an installable, offline-first **web app (PWA)**, live at https://diasraphael.github.io/the-bible/. It reads 49 Bibles in 27 languages offline (nine public-domain English translations; twenty-one in twelve Indian and Nepali languages under CC BY-SA 4.0; and Bibles in Chinese, Vietnamese, Tagalog, Spanish, French, German, Portuguese, Italian, Dutch, Ukrainian, Swahili, Yoruba, Igbo and Hausa, public domain or under CC BY / CC BY-SA), searches, keeps highlights, bookmarks and notes on the device, and compares translations. Accounts, sync across devices, reading plans, audio and the iOS/Android apps come **after v1**. See `5_implementation.md` → Key Decisions for v1.
+> **v1 scope (built):** v1 is an installable, offline-first **web app (PWA)**, live at https://diasraphael.github.io/the-bible/. It reads 54 Bibles in 31 languages offline (nine public-domain English translations; twenty-one in twelve Indian and Nepali languages under CC BY-SA 4.0; Bibles in Chinese, Vietnamese, Tagalog, Spanish, French, German, Portuguese, Italian, Dutch, Ukrainian, Swahili, Yoruba, Igbo and Hausa, public domain or under CC BY / CC BY-SA; and, laid out right to left, Arabic, Persian, Urdu and Kurdish), searches, keeps highlights, bookmarks and notes on the device, and compares translations. Accounts, sync across devices, reading plans, audio and the iOS/Android apps come **after v1**. See `5_implementation.md` → Key Decisions for v1.
 
 ---
 

@@ -112,14 +112,39 @@
 }
 
 /*
- * Tamil, Hindi, Malayalam and Telugu letters are built from joined parts; letter spacing (the small
- * caps labels) pulls them apart. Outside any layer, so it wins over the tracking utilities.
+ * Tamil, Hindi, Malayalam and Telugu letters are built from joined parts, and Arabic, Persian, Urdu
+ * and Kurdish letters join up; letter spacing (the small caps labels) pulls them apart. Outside any
+ * layer, so it wins over the tracking utilities.
  */
 :lang(ta),
 :lang(hi),
 :lang(ml),
-:lang(te) {
+:lang(te),
+:lang(ar),
+:lang(fa),
+:lang(ur),
+:lang(ckb) {
   letter-spacing: normal;
+}
+
+/*
+ * Arabic-script letters are small for their size next to Latin ones (the reading fonts have none,
+ * so a system font stands in), so the reader sets these languages a size up (`--script-scale`).
+ * Compared lines in the other script are scaled back.
+ */
+.text-reading:is(:lang(ar), :lang(fa), :lang(ur), :lang(ckb)) {
+  --script-scale: 1.15;
+}
+.text-reading:is(:lang(ar), :lang(fa), :lang(ur), :lang(ckb)) p:not(:lang(ar), :lang(fa), :lang(ur), :lang(ckb)) {
+  font-size: calc(1em / 1.15);
+}
+.text-reading:not(:lang(ar), :lang(fa), :lang(ur), :lang(ckb)) p:is(:lang(ar), :lang(fa), :lang(ur), :lang(ckb)) {
+  font-size: 1.15em;
+}
+
+/* Arabic script has no italics: a slanted copy only looks broken. Psalm titles stay upright. */
+:is(:lang(ar), :lang(fa), :lang(ur), :lang(ckb)):is(.italic, em) {
+  font-style: normal;
 }
 
 /*

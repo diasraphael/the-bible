@@ -16,8 +16,9 @@ const canon = new Set<string>(books.map((book) => book.id))
 /** Elements whose whole content is ignored. */
 /** Elements left out with their contents. `bdit` holds only bracketed cross references in the
  *  Hindi IRV ("(इब्रा. 1:10)"), set inline in bold italic; they are left out like `x`. `fm` is the
- *  comma Biblica's Hausa sets between two footnote callers, so it goes with the footnotes. */
-const skipTags = new Set(['id', 'ide', 'h', 'toc', 'rem', 'cl', 'f', 'x', 'fig', 'bdit', 'fm'])
+ *  comma Biblica's Hausa sets between two footnote callers, so it goes with the footnotes. `rq` is an
+ *  inline cross reference ("(Matt 5:3)"), left out like `x`. */
+const skipTags = new Set(['id', 'ide', 'h', 'toc', 'rem', 'cl', 'f', 'x', 'fig', 'bdit', 'fm', 'rq'])
 /** Paragraph styles that are metadata, not scripture: book titles and similar, `r` / `mr`, the
  *  parallel-passage references under a heading (cross references, like `x`), book
  *  introductions (`ip`, `is`, `io`, `iot`, ...), which the reader does not show, and editors'
@@ -88,6 +89,8 @@ export function parseUsfx(xml: string): ParseResult {
   let wj = 0
   let inVerse = false
   let lastVerse = 0
+  /** The last number of each chapter's latest combined verse. */
+  const rangeEnds = new Map<Chapter, number>()
 
   const where = () => `${bookId} ${chapter?.n ?? '?'}:${lastVerse}`
 
@@ -198,7 +201,8 @@ export function parseUsfx(xml: string): ParseResult {
       case 'v': {
         // A combined verse ("17-18", once in the Tamil IRV) keeps its text under the first number;
         // the others follow as empty verses, like skipped ones.
-        const range = /^(\d+)(?:-(\d+))?$/.exec(attrs.id!)
+        // Right-to-left Bibles (Persian, Urdu) can carry an invisible direction mark in a range ("3‏-5").
+        const range = /^(\d+)(?:-(\d+))?$/.exec(attrs.id!.replace(/[\u200e\u200f\u061c]/g, ''))
         if (!range) throw new Error(`${where()}: unusual verse id "${attrs.id}" is not supported`)
         if (!block) throw new Error(`${where()}: verse ${attrs.id} outside a block`)
         // A verse that starts on a speaker-label line ends the label: the verse is a new paragraph.
@@ -215,6 +219,8 @@ export function parseUsfx(xml: string): ParseResult {
         for (let missing = lastVerse + 1; missing < verse; missing++) block.c.push({ v: missing })
         lastVerse = verse
         block.c.push({ v: lastVerse })
+        // A range that ends the chapter ("9-24", Persian CV) gets its other numbers at the end.
+        if (range[2] && chapter) rangeEnds.set(chapter, Number(range[2]))
         inVerse = true
         return
       }
@@ -270,5 +276,13 @@ export function parseUsfx(xml: string): ParseResult {
   }
 
   parser.write(xml).close()
+
+  // Number the rest of a combined verse that ends its chapter, as empty verses after it.
+  for (const [ch, end] of rangeEnds) {
+    const markers = ch.blocks.flatMap((b) => b.c.filter((part) => typeof part === 'object' && 'v' in part))
+    const last = Math.max(0, ...markers.map((part) => (part as { v: number }).v))
+    const home = ch.blocks.findLast((b) => b.c.some((part) => typeof part === 'object' && 'v' in part))
+    for (let missing = last + 1; missing <= end && home; missing++) home.c.push({ v: missing })
+  }
   return result
 }

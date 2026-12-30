@@ -1,3 +1,4 @@
+import { languageProps, textDirection } from '../bible/text-direction'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router'
@@ -294,19 +295,20 @@ export function ReaderPage() {
             aria-labelledby="chapter-title"
           >
             {/* Comparing, the translations' menus sit on the book's line, at the end. */}
-            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-              <p lang={translation.language} className="text-[0.8125rem] font-semibold tracking-widest text-label uppercase">
+            {/* In the translation's direction, so a right-to-left Bible's book name starts on the right, above its title. */}
+            <div dir={textDirection(translation.language)} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+              <p {...languageProps(translation.language)} className="text-[0.8125rem] font-semibold tracking-widest text-label uppercase">
                 {bookName(ref.bookId, translation.bookNames)}
               </p>
               {compared.length > 0 && (
                 <CompareBar shown={compared} installed={installed} onChoose={chooseTranslation} onRemove={removeTranslation} onAdd={addTranslation} />
               )}
             </div>
-            <h1 id="chapter-title" lang={translation.language} className={`mt-1.5 text-[2.375rem] leading-[1.1] font-medium tracking-tight ${compared.length ? 'mb-2' : 'mb-7'}`}>
+            <h1 id="chapter-title" {...languageProps(translation.language)} className={`mt-1.5 text-[2.375rem] leading-[1.1] font-medium tracking-tight ${compared.length ? 'mb-2' : 'mb-7'}`}>
               {title}
             </h1>
             {compared.length > 0 && <p className="mb-6 text-sm text-ink-muted">{compareOrderNote(compared)}</p>}
-            <div ref={textRef} lang={translation.language} className={`text-reading ${fontClass} ${textAlignClasses(textAlign)} ${redLetterClass(redLetter)} ${wordMarksClass(wordMarks)}`} style={{ fontSize: `${textSize}px`, '--reading-leading': lineHeights[lineSpacing] } as CSSProperties}>
+            <div ref={textRef} {...languageProps(translation.language)} className={`text-reading ${fontClass} ${textAlignClasses(textAlign)} ${redLetterClass(redLetter)} ${wordMarksClass(wordMarks)}`} style={{ fontSize: `calc(${textSize}px * var(--script-scale, 1))`, '--reading-leading': lineHeights[lineSpacing] } as CSSProperties}>
               {chapter === undefined ? null : chapter === null ? (
                 <p className="text-ink-muted">This chapter could not be loaded. Try removing and downloading the translation again from Profile.</p>
               ) : (
@@ -315,6 +317,7 @@ export function ReaderPage() {
                     <CompareText
                       rows={compareRowsReady}
                       labels={compared.map((t) => t.abbreviation)}
+                      languages={compared.map((t) => t.language)}
                       marks={marks}
                       selected={selectedVerses}
                       picking={picking}
@@ -391,7 +394,8 @@ function Credits({ translations }: { translations: TranslationRecord[] }) {
   return (
     <div className="mt-10 flex flex-col gap-2 text-xs leading-relaxed text-ink-muted">
       {credited.map((t) => (
-        <p key={t.id} lang={t.language}>
+        // The credit is mostly English, with the translation's own title in it: left to right.
+        <p key={t.id} lang={t.language} dir="ltr">
           {t.attribution}
           {[
             { href: t.sourceUrl, label: 'Source' },

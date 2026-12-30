@@ -73,6 +73,7 @@ describe('CompareText', () => {
           { verse: 2, texts: ['He maketh me', undefined, 'He makes me'] },
         ]}
         labels={['KJV', 'WEB', 'BSB']}
+        languages={['en', 'en', 'en']}
         marks={new Map([[1, { highlight: 'yellow' }]])}
       />,
     )

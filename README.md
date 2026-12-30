@@ -9,10 +9,10 @@ https://diasraphael.github.io/the-bible/. Left for v1: checking on real phones.
 
 ## Features so far
 
-- **First-run download:** choose one of 49 Bibles in 27 languages (nine public-domain English; Tamil, Hindi, Malayalam,
+- **First-run download:** choose one of 54 Bibles in 31 languages (nine public-domain English; Tamil, Hindi, Malayalam,
   Telugu, Kannada, Marathi, Gujarati, Bengali, Punjabi, Odia, Assamese and Nepali; Chinese, Vietnamese
   and Tagalog; Spanish, French, German, Portuguese, Italian, Dutch and Ukrainian; Swahili, Yoruba, Igbo
-  and Hausa), filtered by
+  and Hausa; and, right to left, Arabic, Persian, Urdu and Kurdish), filtered by
   language, see a progress bar in MB, cancel or retry. The file is checked book by book before anything
   is saved.
 - **Reader:** chapters with paragraphs, indented poetry, headings and psalm
@@ -162,6 +162,11 @@ Other languages:
 | **HACV** | Hausa Contemporary Bible (2009, 2020) | CC BY-SA 4.0, © Biblica, Inc., from eBible.org; named without the Biblica® trademark |
 | **BES** | Biblia en Español Sencillo (2026), simple Spanish | Public domain (AudioBiblia.org) |
 | **SCH1951** | Schlachter Bible 1951, German | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), © 1951 Genfer Bibelgesellschaft, from eBible.org |
+| **AVD** | Arabic Van Dyck Bible (1865) | Public domain. Three lines in Nehemiah 7–8 and Jeremiah 39 that repeat the verse before (or note a verse range) before verse 1 are left out |
+| **NAV** | Arabic New Version, Ketab El Hayat (1988–2012) | CC BY-SA 4.0, © Biblica, Inc., from eBible.org; named without the Biblica® trademark |
+| **PCB** | Persian Contemporary Bible (1995–2022) | CC BY-SA 4.0, © Biblica, Inc., from eBible.org; named without the Biblica® trademark. It often joins verses ("Genesis 5:3–5"): the text sits under the first number and the others are empty |
+| **UCV** | Urdu Contemporary Version (1999–2024) | CC BY-SA 4.0, © Biblica, Inc., from eBible.org; named without the Biblica® trademark |
+| **KSS** | Kurdish Sorani Standard Version (2020), Central Kurdish | CC BY-SA 4.0, © Biblica, Inc., from eBible.org; named without the Biblica® trademark |
 
 None of eBible.org's Bibles in these Indian languages is public domain; these are the freely licensed
 ones. The Easy-to-Read Version is left out: it may not be redistributed. The Russian Synodal Bible
@@ -170,7 +175,15 @@ Psalm 23 is the KJV's Psalm 24, and comparing or opening a reference would show 
 Also left out: the Polish Updated Gdańsk Bible and the Contemporary Zulu Bible (CC BY-ND: no changes
 allowed), the Indonesian AYT (non-commercial use only), the Chinese Union Version with New Punctuation
 (eBible.org lists it as public domain, but the 1988 punctuated edition is claimed by its publishers), and
-the Korean 1910 Bible (its file is missing 1 Peter 5).
+the Korean 1910 Bible (its file is missing 1 Peter 5), the Arabic Good News Bible and the Urdu Geo
+Humwatan (CC BY-NC-ND), and, until verse numbers can be mapped, the Old Persian Version (its verse
+numbers differ from the KJV's in 21 chapters). The public-domain Modern Hebrew Bible (Delitzsch) waits
+for a check of where its Old Testament text comes from and for proper book names.
+
+Arabic, Persian, Urdu and Kurdish Bibles read right to left: the reader, compare, the verse panel, search
+results, Saved, Today and the share picture lay their text out that way, with the rest of the app left to
+right. Their text is a size larger, since the system font that shows it is small next to Literata, and
+search ignores vowel marks and alef forms, so "محبت" finds "مَحَبّت" and "الله" finds "ٱللهُ".
 
 A CC BY-SA Bible is free to share but must carry its credit and licence, so the reader shows them under
 every chapter. Footnotes, cross references set inside the text and book introductions are left out; the

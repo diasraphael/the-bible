@@ -32,6 +32,8 @@ export type VerseImage = {
   shape: ImageShape
   /** The reader's font choice: Literata or DM Sans. */
   font: 'serif' | 'sans'
+  /** The translation's writing direction: Arabic, Persian or Urdu verses read right to left. */
+  direction?: 'ltr' | 'rtl'
 }
 
 /** Measures a line of text at the font set on the canvas; injected so layout can be tested. */
@@ -141,6 +143,8 @@ export function drawVerseImage(canvas: HTMLCanvasElement, image: VerseImage) {
   ctx.fillRect(width / 2 - 36, y - 6, 72, 4)
   y += 34
 
+  // The verse and its reference in the translation's direction, so punctuation ends the line on its side.
+  ctx.direction = image.direction ?? 'ltr'
   ctx.fillStyle = colors.text
   ctx.font = `400 ${size}px ${textFamily}`
   for (const line of lines) {
@@ -152,6 +156,7 @@ export function drawVerseImage(canvas: HTMLCanvasElement, image: VerseImage) {
   ctx.font = `600 ${referenceSize}px ${sansFamily}`
   ctx.fillStyle = colors.accent
   ctx.fillText(`${image.reference} · ${image.abbreviation}`, width / 2, y)
+  ctx.direction = 'ltr'
 
   // Footer: the logo and app name, then the credit the license asks for.
   let footerY = height - 90 - creditLines.length * creditSize * 1.4

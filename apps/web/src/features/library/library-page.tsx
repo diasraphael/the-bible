@@ -12,6 +12,7 @@ import { getReadingTranslation } from '../bible/reading-translation'
 import { highlightStyles } from '../reader/highlight-colors'
 import { useReadingFontClass } from '../reader/reading-font'
 import { groupByBook, joinNeighbours } from './group-by-book'
+import { languageProps } from '../bible/text-direction'
 
 const tabs = [
   { id: 'bookmarks', label: 'Bookmarks', icon: Bookmark, empty: 'Tap a verse while reading and choose Save to keep it here.' },
@@ -85,7 +86,7 @@ export function LibraryPage() {
                   <li key={group.bookId}>
                     <details open className="group/book">
                       <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 border-b border-line py-2 select-none hover:text-accent [::-webkit-details-marker]:hidden">
-                        <span lang={data.translation?.language} className="text-lg font-semibold">
+                        <span {...languageProps(data.translation?.language)} className="text-lg font-semibold">
                           {name}
                         </span>
                         <span className="rounded-full bg-surface px-2 py-0.5 text-xs font-medium text-ink-muted tabular-nums">
@@ -127,7 +128,7 @@ function SavedPassage({ items, translation, kind }: { items: (Item & { text?: st
   const content = (
     <>
       <span className="flex items-baseline justify-between gap-3">
-        <span lang={translation?.language} className="font-semibold">
+        <span {...languageProps(translation?.language)} className="font-semibold">
           {verseTitle({ ...item, through: items.at(-1)!.verse }, translation?.bookNames)}
         </span>
         <span className="text-sm text-ink-muted">{dateFormat.format(changed)}</span>
@@ -135,7 +136,7 @@ function SavedPassage({ items, translation, kind }: { items: (Item & { text?: st
       {items.map(
         (line) =>
           line.text && (
-            <span key={line.id} lang={translation?.language} className={`mt-1.5 line-clamp-3 leading-relaxed text-ink-muted ${fontClass}`}>
+            <span key={line.id} {...languageProps(translation?.language)} className={`mt-1.5 line-clamp-3 leading-relaxed text-ink-muted ${fontClass}`}>
               {several && <sup className="me-1 font-sans text-[0.7em] font-medium text-verse-number">{line.verse}</sup>}
               {kind === 'highlights' && line.color ? (
                 <span className={`rounded-[0.25em] py-[0.15em] text-ink box-decoration-clone ${highlightStyles[line.color].text}`}>

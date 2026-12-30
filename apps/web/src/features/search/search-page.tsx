@@ -1,3 +1,4 @@
+import { languageProps } from '../bible/text-direction'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { ArrowRight, Search } from 'lucide-react'
 import { useDeferredValue, useEffect, useMemo, useState } from 'react'
@@ -253,7 +254,7 @@ function BookFilter({
     ...counts.map(({ bookId, count }) => ({ id: bookId, label: bookName(bookId, names), count })),
   ]
   return (
-    <nav aria-label="Books with results" lang={language} className="sticky top-6 max-h-[calc(100dvh-3rem)] overflow-y-auto overscroll-contain">
+    <nav aria-label="Books with results" {...languageProps(language)} className="sticky top-6 max-h-[calc(100dvh-3rem)] overflow-y-auto overscroll-contain">
       <ul className="flex flex-col gap-0.5">
         {rows.map((row) => (
           <li key={row.id ?? 'all'}>
@@ -276,7 +277,7 @@ function BookFilter({
 function ResultRow({ verse, terms, translation }: { verse: SearchableVerse; terms: string[]; translation: TranslationRecord }) {
   return (
     <li className="border-b border-line">
-      <Link to={`${readerPath(translation.id, verse)}#v${verse.verse}`} lang={translation.language} className="block py-3 hover:bg-surface">
+      <Link to={`${readerPath(translation.id, verse)}#v${verse.verse}`} {...languageProps(translation.language)} className="block py-3 hover:bg-surface">
         <span className="block text-sm font-semibold text-accent">{verseTitle(verse, translation.bookNames)}</span>
         <span className="mt-0.5 block leading-relaxed">
           {highlightParts(verse.text, terms).map((part, index) =>
@@ -320,7 +321,7 @@ function ReferenceCard({ reference, translation }: { reference: Reference; trans
   const to = `${readerPath(translation.id, ref)}${reference.kind === 'verse' ? `#v${reference.verse}` : ''}`
 
   return (
-    <Link to={to} lang={translation.language} className="group block rounded-[1.375rem] bg-accent p-5 text-on-accent lg:p-7">
+    <Link to={to} {...languageProps(translation.language)} className="group block rounded-[1.375rem] bg-accent p-5 text-on-accent lg:p-7">
       <span className="flex items-center justify-between gap-3">
         <span className="text-2xl font-medium lg:text-3xl">{title}</span>
         <ArrowRight className="size-6 flex-none transition-transform group-hover:translate-x-0.5" strokeWidth={2} aria-hidden="true" />

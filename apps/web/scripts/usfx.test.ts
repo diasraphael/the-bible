@@ -194,4 +194,17 @@ describe('parseUsfx', () => {
       ['p', ['Then all the people shall say, “Amen!”']],
     ])
   })
+
+  it('numbers every verse of a combined verse that ends the chapter, and reads ranges with direction marks (Persian and Urdu CVs)', () => {
+    const result = parseUsfx(
+      wrap('<c id="1" /><p style="p"><v id="1" />One.<ve /><v id="2\u200f-4" />Two to four.<ve /></p><c id="2" /><p style="p"><v id="1" />Next.<ve /></p>'),
+    )
+    const [first, second] = result.books.get('PSA')!
+    expect(first!.blocks[0]!.c).toEqual([{ v: 1 }, 'One.', { v: 2 }, 'Two to four.', { v: 3 }, { v: 4 }])
+    expect(second!.blocks[0]!.c).toEqual([{ v: 1 }, 'Next.'])
+  })
+
+  it('drops inline cross references (Arabic NAV)', () => {
+    expect(blocksOf('<q style="q1"><v id="1" />Blessed is the one <rq>(Jer 17:8)</rq>who delights.<ve /></q>')[0]!.c).toEqual([{ v: 1 }, 'Blessed is the one who delights.'])
+  })
 })
