@@ -97,7 +97,7 @@ https://diasraphael.github.io/the-bible/. Left for v1: checking on real phones.
 | **vite-plugin-pwa (Workbox)** | Service worker that precaches the app shell (not the Bible files) and the web app manifest; icons generated from one SVG with `@vite-pwa/assets-generator` |
 | **Vitest + fake-indexeddb** | Unit tests, including the database in Node |
 | **Playwright + axe-core** | End-to-end tests against the built app and its service worker, at phone (390 px) and desktop (1280 px) sizes: download, go offline, read, search, highlight, note, cross references, original words, word meanings and the dictionary, the verse panel's tabs, reload, folding panels; plus WCAG 2.2 AA scans of every screen in both themes |
-| **GitHub Actions** | Lint, build, unit and e2e tests on every pull request |
+| **GitHub Actions** | Lint, build, unit and e2e tests on every pull request, in Playwright's Docker image |
 | **oxlint** | Linting |
 
 Translations, all public domain worldwide (each source's copyright page is in `data/sources/<id>/copr.htm`):

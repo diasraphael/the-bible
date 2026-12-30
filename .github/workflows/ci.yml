@@ -12,6 +12,15 @@ defaults:
 jobs:
   check:
     runs-on: ubuntu-latest
+    # A stuck step (a slow package mirror, say) fails the run instead of holding it for hours.
+    timeout-minutes: 20
+    # Playwright's own image has Firefox and every library it needs, so nothing is downloaded with
+    # apt on each run (that once took over 30 minutes on a slow mirror). Its version must match
+    # @playwright/test in package-lock.json; scripts/ci.test.ts checks that. The image's own user
+    # (1001), as Playwright's docs advise, because Firefox will not start as root here.
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
+      options: --user 1001
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,7 +33,6 @@ jobs:
       # Builds the Bible files from data/sources, type-checks and bundles the app.
       - run: npm run build
       - run: npm test
-      - run: npx playwright install --with-deps firefox
       - run: npx playwright test
       - uses: actions/upload-artifact@v4
         if: failure()
