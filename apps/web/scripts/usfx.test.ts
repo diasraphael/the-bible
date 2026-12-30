@@ -179,4 +179,19 @@ describe('parseUsfx', () => {
       ['d', ['For the director of music.']],
     ])
   })
+
+  it('keeps proper names and table line-break hints, and drops footnote separators and editors\' notes; a response line stays in its verse (Biblica CVs)', () => {
+    const blocks = blocksOf(
+      '<p style="p"><v id="1" />God planted a garden in <pn>Eden</pn>.<ve /></p>' +
+        '<p style="p"><v id="2" />Joseph, <optionalLineBreak /> his sons<f caller="+"><ft>a</ft></f><fm>,</fm><f caller="+"><ft>b</ft></f>.<ve /></p>' +
+        '<p sfm="iex" style="iex">[Some early manuscripts do not have verse 3.]</p>' +
+        '<p style="pm"><v id="3" />Cursed is anyone who moves a boundary stone.<ve /></p><p style="pmr">Then all the people shall say, “Amen!”</p>',
+    )
+    expect(blocks.map((block) => [block.k, block.c])).toEqual([
+      ['p', [{ v: 1 }, 'God planted a garden in Eden.']],
+      ['p', [{ v: 2 }, 'Joseph, his sons.']],
+      ['p', [{ v: 3 }, 'Cursed is anyone who moves a boundary stone.']],
+      ['p', ['Then all the people shall say, “Amen!”']],
+    ])
+  })
 })

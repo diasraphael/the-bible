@@ -940,5 +940,668 @@
       "url": "https://ebible.org/Scriptures/porbrbsl_usfx.zip",
       "date": "2026-12-30"
     }
+  },
+  {
+    "id": "asmirv",
+    "abbreviation": "AIRV",
+    "name": "Assamese Indian Revised Version",
+    "description": "Assamese, traditional wording, revised in 2017",
+    "cover": {
+      "title": "ইণ্ডিয়ান ৰিভাইচ ভাৰচন",
+      "year": 2017
+    },
+    "language": "as",
+    "file": "asmirv/asmfb_usfx.xml.gz",
+    "bookNamesFile": "asmirv/BookNames.xml",
+    "bookNameFixes": {
+      "MAT": "মথি",
+      "MRK": "মাৰ্ক",
+      "LUK": "লূক",
+      "JHN": "যোহন",
+      "ROM": "ৰোমীয়া",
+      "GAL": "গালাতীয়া",
+      "EPH": "ইফিচীয়া",
+      "PHP": "ফিলিপীয়া",
+      "COL": "কলচীয়া",
+      "TIT": "তীত",
+      "PHM": "ফিলীমন",
+      "HEB": "ইব্ৰী",
+      "JAS": "যাকোব",
+      "JUD": "যিহূদা",
+      "REV": "প্ৰকাশিত বাক্য"
+    },
+    "allowEmptyVerses": true,
+    "license": "CC BY-SA 4.0",
+    "licenseNote": "Copyright © 2017, 2018 Bridge Connectivity Solutions. Licensed under the Creative Commons Attribution-ShareAlike 4.0 International License (https://creativecommons.org/licenses/by-sa/4.0/). Changes by this app: footnotes, cross references and book introductions are left out; the wording is unchanged. Bridge Connectivity Solutions does not necessarily endorse these changes. The changed text is shared under the same license. See asmirv/copr.htm.",
+    "attribution": "ইণ্ডিয়ান ৰিভাইচ ভাৰচন (IRV) আচামিচ - 2019. © 2017, 2018 Bridge Connectivity Solutions, CC BY-SA 4.0, from eBible.org. Footnotes and book introductions left out; wording unchanged; not endorsed by Bridge Connectivity Solutions.",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://ebible.org/asmfb/",
+    "source": {
+      "name": "eBible.org (asmfb)",
+      "url": "https://ebible.org/Scriptures/asmfb_usfx.zip",
+      "date": "2026-12-30"
+    }
+  },
+  {
+    "id": "npicv",
+    "abbreviation": "NPCV",
+    "name": "Nepali Contemporary Version",
+    "description": "Nepali, modern everyday language",
+    "cover": {
+      "title": "नेपाली समकालीन संस्करण",
+      "year": 2024
+    },
+    "language": "ne",
+    "file": "npicv/npioncb_usfx.xml.gz",
+    "bookNamesFile": "npicv/BookNames.xml",
+    "bookNameField": "short",
+    "bookNameFixes": {
+      "1KI": "1 राजाहरू"
+    },
+    "allowEmptyVerses": true,
+    "license": "CC BY-SA 4.0",
+    "licenseNote": "Copyright © 1998, 2006, 2021, 2024 Biblica, Inc. Licensed under the Creative Commons Attribution-ShareAlike 4.0 International License (https://creativecommons.org/licenses/by-sa/4.0/). The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible. Changes by this app: footnotes, cross references and book introductions are left out; the wording is unchanged. As the license requires for a changed copy, the Biblica® trademark is not used in the name, and Biblica, Inc. does not necessarily endorse these changes. The changed text is shared under the same license. See npicv/copr.htm.",
+    "attribution": "नेपाली समकालीन सर्वसुलभ संस्करण (Nepali Contemporary Version). © 1998, 2006, 2021, 2024 Biblica, Inc., CC BY-SA 4.0. The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible. Footnotes and book introductions left out; wording unchanged; not endorsed by Biblica, Inc.",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://ebible.org/npioncb/",
+    "source": {
+      "name": "eBible.org (npioncb)",
+      "url": "https://ebible.org/Scriptures/npioncb_usfx.zip",
+      "date": "2026-12-30"
+    }
+  },
+  {
+    "id": "npiulb",
+    "abbreviation": "NULB",
+    "name": "Nepali Unlocked Literal Bible",
+    "description": "Nepali, close to the original wording (2019)",
+    "cover": {
+      "title": "पवित्र बाइबल",
+      "year": 2019
+    },
+    "language": "ne",
+    "file": "npiulb/npiulb_usfx.xml.gz",
+    "bookNamesFile": "npiulb/BookNames.xml",
+    "bookNameField": "short",
+    "bookNameFixes": {
+      "1SA": "1 शमूएल",
+      "2SA": "2 शमूएल",
+      "1KI": "1 राजाहरू",
+      "2KI": "2 राजाहरू",
+      "1CH": "1 इतिहास",
+      "2CH": "2 इतिहास",
+      "1CO": "1 कोरिन्थी",
+      "2CO": "2 कोरिन्थी",
+      "1TH": "1 थेसलोनिकी",
+      "2TH": "2 थेसलोनिकी",
+      "1TI": "1 तिमोथी",
+      "2TI": "2 तिमोथी",
+      "1PE": "1 पत्रुस",
+      "2PE": "2 पत्रुस",
+      "1JN": "1 यूहन्‍ना",
+      "2JN": "2 यूहन्‍ना",
+      "3JN": "3 यूहन्‍ना"
+    },
+    "allowEmptyVerses": true,
+    "license": "CC BY-SA 4.0",
+    "licenseNote": "Copyright © 2019 Door43 World Missions Community. Licensed under the Creative Commons Attribution-ShareAlike 4.0 International License (https://creativecommons.org/licenses/by-sa/4.0/). Changes by this app: footnotes, cross references and book introductions are left out; the wording is unchanged. Door43 World Missions Community does not necessarily endorse these changes. The changed text is shared under the same license. See npiulb/copr.htm.",
+    "attribution": "पवित्र बाइबल (Nepali Unlocked Literal Bible). © 2019 Door43 World Missions Community, CC BY-SA 4.0, from eBible.org. Footnotes left out; wording unchanged; not endorsed by Door43 World Missions Community.",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://ebible.org/npiulb/",
+    "source": {
+      "name": "eBible.org (npiulb)",
+      "url": "https://ebible.org/Scriptures/npiulb_usfx.zip",
+      "date": "2026-12-30"
+    }
+  },
+  {
+    "id": "ccbs",
+    "abbreviation": "CCBS",
+    "name": "Chinese Contemporary Bible (Simplified)",
+    "description": "Mandarin Chinese in simplified characters, modern everyday language",
+    "cover": {
+      "title": "当代译本",
+      "year": 2022
+    },
+    "language": "zh-Hans",
+    "file": "ccbs/cmncbs_usfx.xml.gz",
+    "bookNamesFile": "ccbs/BookNames.xml",
+    "allowEmptyVerses": true,
+    "license": "CC BY-SA 4.0",
+    "licenseNote": "Copyright © 1979, 2005, 2007, 2011, 2022 Biblica, Inc. Licensed under the Creative Commons Attribution-ShareAlike 4.0 International License (https://creativecommons.org/licenses/by-sa/4.0/). The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible. Changes by this app: footnotes, cross references and book introductions are left out; the wording is unchanged. Isaiah 38:21–22, which this translation sets between verses 6 and 7, are shown at the end of the chapter, where the Hebrew text has them. As the license requires for a changed copy, the Biblica® trademark is not used in the name, and Biblica, Inc. does not necessarily endorse these changes. The changed text is shared under the same license. See ccbs/copr.htm.",
+    "attribution": "圣经当代译本开放资源 (Chinese Contemporary Bible (Simplified)). © 1979, 2005, 2007, 2011, 2022 Biblica, Inc., CC BY-SA 4.0. The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible. Footnotes and book introductions left out; wording unchanged; not endorsed by Biblica, Inc.",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://ebible.org/cmncbs/",
+    "source": {
+      "name": "eBible.org (cmncbs)",
+      "url": "https://ebible.org/Scriptures/cmncbs_usfx.zip",
+      "date": "2026-12-30"
+    },
+    "sourceFixes": [
+      {
+        "why": "Isaiah 38: verses 21–22 are set between verses 6 and 7 (the translators think they fit there, as in 2 Kings 20); put them back at the end of the chapter, where the Hebrew text has them, so every verse is in order",
+        "find": "<v id=\"21\" bcv=\"ISA.38.21\" /><pn>以赛亚</pn>说：“拿一块无花果饼贴在王的疮上，他就会痊愈。”\n<ve />\n<v id=\"22\" bcv=\"ISA.38.22\" /><pn>希西迦</pn>问：“有什么兆头证明我会上耶和华的殿呢？”<f caller=\"+\"><fr>38:22\n</fr><ft>这两节在原文抄本是放在本章末尾，不过这可能是在誊抄过程中放错位置。其实这两节经文放在6节和7节之间最为自然，就如在列王纪下一样，参见</ft><xt>列王纪下20:7‑8</xt><ft>。</ft></f>\n<ve />\n",
+        "replace": ""
+      },
+      {
+        "why": "Isaiah 38: verses 21–22 again, at the end of the chapter",
+        "find": " bcv=\"ISA.38.19\" />只有活着的人会像我今天这样称谢你，\n</q>\n<q style=\"q1\">父亲会把你的信实告诉子女。\n<ve />\n</q>\n<b style=\"b\" />\n<q style=\"q1\"><v id=\"20\" bcv=\"ISA.38.20\" />“耶和华必救我，\n</q>\n<q style=\"q1\">我们要一生一世在祂殿中弹琴歌唱。”\n<ve />\n</q>\n\n",
+        "replace": " bcv=\"ISA.38.19\" />只有活着的人会像我今天这样称谢你，\n</q>\n<q style=\"q1\">父亲会把你的信实告诉子女。\n<ve />\n</q>\n<b style=\"b\" />\n<q style=\"q1\"><v id=\"20\" bcv=\"ISA.38.20\" />“耶和华必救我，\n</q>\n<q style=\"q1\">我们要一生一世在祂殿中弹琴歌唱。”\n<ve />\n</q>\n<p style=\"p\"><v id=\"21\" bcv=\"ISA.38.21\" /><pn>以赛亚</pn>说：“拿一块无花果饼贴在王的疮上，他就会痊愈。”\n<ve />\n<v id=\"22\" bcv=\"ISA.38.22\" /><pn>希西迦</pn>问：“有什么兆头证明我会上耶和华的殿呢？”<f caller=\"+\"><fr>38:22\n</fr><ft>这两节在原文抄本是放在本章末尾，不过这可能是在誊抄过程中放错位置。其实这两节经文放在6节和7节之间最为自然，就如在列王纪下一样，参见</ft><xt>列王纪下20:7‑8</xt><ft>。</ft></f>\n<ve />\n</p>\n"
+      }
+    ]
+  },
+  {
+    "id": "ccbt",
+    "abbreviation": "CCBT",
+    "name": "Chinese Contemporary Bible (Traditional)",
+    "description": "Mandarin Chinese in traditional characters, modern everyday language",
+    "cover": {
+      "title": "當代譯本",
+      "year": 2023
+    },
+    "language": "zh-Hant",
+    "file": "ccbt/cmncbt_usfx.xml.gz",
+    "bookNamesFile": "ccbt/BookNames.xml",
+    "allowEmptyVerses": true,
+    "license": "CC BY-SA 4.0",
+    "licenseNote": "Copyright © 1979, 2005, 2007, 2012, 2023 Biblica, Inc. Licensed under the Creative Commons Attribution-ShareAlike 4.0 International License (https://creativecommons.org/licenses/by-sa/4.0/). The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible. Changes by this app: footnotes, cross references and book introductions are left out; the wording is unchanged. Isaiah 38:21–22, which this translation sets between verses 6 and 7, are shown at the end of the chapter, where the Hebrew text has them. As the license requires for a changed copy, the Biblica® trademark is not used in the name, and Biblica, Inc. does not necessarily endorse these changes. The changed text is shared under the same license. See ccbt/copr.htm.",
+    "attribution": "聖經，當代譯本開放資源 (Chinese Contemporary Bible (Traditional)). © 1979, 2005, 2007, 2012, 2023 Biblica, Inc., CC BY-SA 4.0. The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible. Footnotes and book introductions left out; wording unchanged; not endorsed by Biblica, Inc.",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://ebible.org/cmncbt/",
+    "source": {
+      "name": "eBible.org (cmncbt)",
+      "url": "https://ebible.org/Scriptures/cmncbt_usfx.zip",
+      "date": "2026-12-30"
+    },
+    "sourceFixes": [
+      {
+        "why": "Isaiah 38: verses 21–22 are set between verses 6 and 7 (the translators think they fit there, as in 2 Kings 20); put them back at the end of the chapter, where the Hebrew text has them, so every verse is in order",
+        "find": "<v id=\"21\" bcv=\"ISA.38.21\" /><pn>以賽亞</pn>說：「拿一塊無花果餅貼在王的瘡上，他就會痊癒。」\n<ve />\n<v id=\"22\" bcv=\"ISA.38.22\" /><pn>希西迦</pn>問：「有什麼兆頭證明我會上耶和華的殿呢？」<f caller=\"+\"><fr>38:22\n</fr><ft>這兩節在原文抄本是放在本章末尾，不過這可能是在謄抄過程中放錯位置。其實這兩節經文放在6節和7節之間最為自然，就如在列王紀下一樣，參見</ft><xt>列王紀下20·7‑8</xt><ft>。</ft></f>\n<ve />\n",
+        "replace": ""
+      },
+      {
+        "why": "Isaiah 38: verses 21–22 again, at the end of the chapter",
+        "find": " bcv=\"ISA.38.19\" />只有活著的人會像我今天這樣稱謝你，\n</q>\n<q style=\"q1\">父親會把你的信實告訴子女。\n<ve />\n</q>\n<b style=\"b\" />\n<q style=\"q1\"><v id=\"20\" bcv=\"ISA.38.20\" />「耶和華必救我，\n</q>\n<q style=\"q1\">我們要一生一世在祂殿中彈琴歌唱。」\n<ve />\n</q>\n\n",
+        "replace": " bcv=\"ISA.38.19\" />只有活著的人會像我今天這樣稱謝你，\n</q>\n<q style=\"q1\">父親會把你的信實告訴子女。\n<ve />\n</q>\n<b style=\"b\" />\n<q style=\"q1\"><v id=\"20\" bcv=\"ISA.38.20\" />「耶和華必救我，\n</q>\n<q style=\"q1\">我們要一生一世在祂殿中彈琴歌唱。」\n<ve />\n</q>\n<p style=\"p\"><v id=\"21\" bcv=\"ISA.38.21\" /><pn>以賽亞</pn>說：「拿一塊無花果餅貼在王的瘡上，他就會痊癒。」\n<ve />\n<v id=\"22\" bcv=\"ISA.38.22\" /><pn>希西迦</pn>問：「有什麼兆頭證明我會上耶和華的殿呢？」<f caller=\"+\"><fr>38:22\n</fr><ft>這兩節在原文抄本是放在本章末尾，不過這可能是在謄抄過程中放錯位置。其實這兩節經文放在6節和7節之間最為自然，就如在列王紀下一樣，參見</ft><xt>列王紀下20·7‑8</xt><ft>。</ft></f>\n<ve />\n</p>\n"
+      }
+    ]
+  },
+  {
+    "id": "vie1925",
+    "abbreviation": "VIE1925",
+    "name": "Vietnamese Bible 1925",
+    "description": "Vietnamese, the classic translation (New Testament 1923, Old Testament 1925)",
+    "cover": {
+      "title": "Kinh Thánh",
+      "year": 1925
+    },
+    "language": "vi",
+    "file": "vie1925/vie1934_usfx.xml.gz",
+    "bookNamesFile": "vie1925/BookNames.xml",
+    "bookNameFixes": {
+      "1SA": "1 Sa-mu-ên",
+      "2SA": "2 Sa-mu-ên",
+      "1KI": "1 Các Vua",
+      "2KI": "2 Các Vua",
+      "1CH": "1 Lịch sử",
+      "2CH": "2 Lịch sử",
+      "1CO": "1 Cô-rinh",
+      "2CO": "2 Cô-rinh",
+      "1TH": "1 Tê-sa-lô-ni-ca",
+      "2TH": "2 Tê-sa-lô-ni-ca",
+      "1TI": "1 Ti-mô-thê",
+      "2TI": "2 Ti-mô-thê",
+      "1PE": "1 Phia-rơ",
+      "2PE": "2 Phia-rơ",
+      "1JN": "1 Giăng",
+      "2JN": "2 Giăng",
+      "3JN": "3 Giăng"
+    },
+    "allowEmptyVerses": true,
+    "license": "Public Domain",
+    "licenseNote": "Public domain. Translated by William Cadman and others for the Christian and Missionary Alliance; New Testament first published 1923, Old Testament 1925. Footnotes and cross references are left out; the wording is unchanged. See vie1925/copr.htm.",
+    "source": {
+      "name": "eBible.org (vie1934)",
+      "url": "https://ebible.org/Scriptures/vie1934_usfx.zip",
+      "date": "2026-12-30"
+    }
+  },
+  {
+    "id": "viecv",
+    "abbreviation": "VCB",
+    "name": "Vietnamese Contemporary Bible",
+    "description": "Vietnamese, modern everyday language",
+    "cover": {
+      "title": "Kinh Thánh Hiện Đại",
+      "year": 2015
+    },
+    "language": "vi",
+    "file": "viecv/vieovcb_usfx.xml.gz",
+    "bookNamesFile": "viecv/BookNames.xml",
+    "bookNameField": "short",
+    "allowEmptyVerses": true,
+    "license": "CC BY-SA 4.0",
+    "licenseNote": "Copyright © 1982, 1987, 1994, 2005, 2015 Biblica, Inc. Licensed under the Creative Commons Attribution-ShareAlike 4.0 International License (https://creativecommons.org/licenses/by-sa/4.0/). The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible. Changes by this app: footnotes, cross references and book introductions are left out; the wording is unchanged. As the license requires for a changed copy, the Biblica® trademark is not used in the name, and Biblica, Inc. does not necessarily endorse these changes. The changed text is shared under the same license. See viecv/copr.htm.",
+    "attribution": "Thiên Ban Kinh Thánh Hiện Đại (Vietnamese Contemporary Bible). © 1982, 1987, 1994, 2005, 2015 Biblica, Inc., CC BY-SA 4.0. The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible. Footnotes and book introductions left out; wording unchanged; not endorsed by Biblica, Inc.",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://ebible.org/vieovcb/",
+    "source": {
+      "name": "eBible.org (vieovcb)",
+      "url": "https://ebible.org/Scriptures/vieovcb_usfx.zip",
+      "date": "2026-12-30"
+    }
+  },
+  {
+    "id": "tglulb",
+    "abbreviation": "TULB",
+    "name": "Tagalog Unlocked Literal Bible",
+    "description": "Tagalog, close to the original wording (2018)",
+    "cover": {
+      "title": "Banal na Bibliya",
+      "year": 2018
+    },
+    "language": "tl",
+    "file": "tglulb/tglulb_usfx.xml.gz",
+    "bookNamesFile": "tglulb/BookNames.xml",
+    "bookNameFixes": {
+      "EZR": "Ezra",
+      "JHN": "Juan",
+      "1CO": "1 Mga Taga-Corinto",
+      "EPH": "Mga Taga-Efeso",
+      "1TH": "1 Mga Taga-Tesalonica"
+    },
+    "allowEmptyVerses": true,
+    "license": "CC BY-SA 4.0",
+    "licenseNote": "Copyright © 2018 Door43 World Missions Community. Licensed under the Creative Commons Attribution-ShareAlike 4.0 International License (https://creativecommons.org/licenses/by-sa/4.0/). Changes by this app: footnotes, cross references and book introductions are left out; the wording is unchanged. Door43 World Missions Community does not necessarily endorse these changes. The changed text is shared under the same license. See tglulb/copr.htm.",
+    "attribution": "Banal na Bibliya (Tagalog Unlocked Literal Bible). © 2018 Door43 World Missions Community, CC BY-SA 4.0, from eBible.org. Footnotes left out; wording unchanged; not endorsed by Door43 World Missions Community.",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://ebible.org/tglulb/",
+    "source": {
+      "name": "eBible.org (tglulb)",
+      "url": "https://ebible.org/Scriptures/tglulb_usfx.zip",
+      "date": "2026-12-30"
+    }
+  },
+  {
+    "id": "swhcv",
+    "abbreviation": "NENO",
+    "name": "Swahili Contemporary Version (Neno)",
+    "description": "Swahili, modern everyday language",
+    "cover": {
+      "title": "Neno: Bibilia Takatifu",
+      "year": 2015
+    },
+    "language": "sw",
+    "file": "swhcv/swhonen_usfx.xml.gz",
+    "bookNamesFile": "swhcv/BookNames.xml",
+    "allowEmptyVerses": true,
+    "license": "CC BY-SA 4.0",
+    "licenseNote": "Copyright © 1984, 1989, 2009, 2015 Biblica, Inc. Licensed under the Creative Commons Attribution-ShareAlike 4.0 International License (https://creativecommons.org/licenses/by-sa/4.0/). The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible. Changes by this app: footnotes, cross references and book introductions are left out; the wording is unchanged. As the license requires for a changed copy, the Biblica® trademark is not used in the name, and Biblica, Inc. does not necessarily endorse these changes. The changed text is shared under the same license. See swhcv/copr.htm.",
+    "attribution": "Toleo Wazi Neno: Bibilia Takatifu (Swahili Contemporary Version (Neno)). © 1984, 1989, 2009, 2015 Biblica, Inc., CC BY-SA 4.0. The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible. Footnotes and book introductions left out; wording unchanged; not endorsed by Biblica, Inc.",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://ebible.org/swhonen/",
+    "source": {
+      "name": "eBible.org (swhonen)",
+      "url": "https://ebible.org/Scriptures/swhonen_usfx.zip",
+      "date": "2026-12-30"
+    }
+  },
+  {
+    "id": "riveduta",
+    "abbreviation": "RIV",
+    "name": "Riveduta 1927",
+    "description": "Italian, Giovanni Luzzi's revision of the Diodati Bible",
+    "cover": {
+      "title": "Riveduta",
+      "year": 1927
+    },
+    "language": "it",
+    "file": "riveduta/ita1927_usfx.xml.gz",
+    "bookNamesFile": "riveduta/BookNames.xml",
+    "bookNameField": "short",
+    "bookNameFixes": {
+      "GEN": "Genesi",
+      "EXO": "Esodo",
+      "LEV": "Levitico",
+      "NUM": "Numeri",
+      "DEU": "Deuteronomio",
+      "JOS": "Giosuè",
+      "JDG": "Giudici",
+      "RUT": "Rut",
+      "1SA": "1 Samuele",
+      "2SA": "2 Samuele",
+      "1KI": "1 Re",
+      "2KI": "2 Re",
+      "1CH": "1 Croniche",
+      "2CH": "2 Croniche",
+      "EZR": "Esdra",
+      "NEH": "Neemia",
+      "EST": "Ester",
+      "JOB": "Giobbe",
+      "PSA": "Salmi",
+      "PRO": "Proverbi",
+      "ECC": "Ecclesiaste",
+      "SNG": "Cantico dei Cantici",
+      "ISA": "Isaia",
+      "JER": "Geremia",
+      "LAM": "Lamentazioni",
+      "EZK": "Ezechiele",
+      "DAN": "Daniele",
+      "HOS": "Osea",
+      "JOL": "Gioele",
+      "AMO": "Amos",
+      "OBA": "Abdia",
+      "JON": "Giona",
+      "MIC": "Michea",
+      "NAM": "Nahum",
+      "HAB": "Abacuc",
+      "ZEP": "Sofonia",
+      "HAG": "Aggeo",
+      "ZEC": "Zaccaria",
+      "MAL": "Malachia",
+      "MAT": "Matteo",
+      "MRK": "Marco",
+      "LUK": "Luca",
+      "JHN": "Giovanni",
+      "ACT": "Fatti degli Apostoli",
+      "ROM": "Romani",
+      "1CO": "1 Corinti",
+      "2CO": "2 Corinti",
+      "GAL": "Galati",
+      "EPH": "Efesi",
+      "PHP": "Filippesi",
+      "COL": "Colossesi",
+      "1TH": "1 Tessalonicesi",
+      "2TH": "2 Tessalonicesi",
+      "1TI": "1 Timoteo",
+      "2TI": "2 Timoteo",
+      "TIT": "Tito",
+      "PHM": "Filemone",
+      "HEB": "Ebrei",
+      "JAS": "Giacomo",
+      "1PE": "1 Pietro",
+      "2PE": "2 Pietro",
+      "1JN": "1 Giovanni",
+      "2JN": "2 Giovanni",
+      "3JN": "3 Giovanni",
+      "JUD": "Giuda",
+      "REV": "Apocalisse"
+    },
+    "allowEmptyVerses": true,
+    "license": "Public Domain",
+    "licenseNote": "Public domain. La Sacra Bibbia, Riveduta 1927 (Giovanni Luzzi). Footnotes and cross references are left out; the wording is unchanged. See riveduta/copr.htm.",
+    "source": {
+      "name": "eBible.org (ita1927)",
+      "url": "https://ebible.org/Scriptures/ita1927_usfx.zip",
+      "date": "2026-12-30"
+    }
+  },
+  {
+    "id": "diodati",
+    "abbreviation": "DIO",
+    "name": "Diodati 1885",
+    "description": "Italian, Giovanni Diodati's classic translation in its 1885 edition",
+    "cover": {
+      "title": "Diodati",
+      "year": 1885
+    },
+    "language": "it",
+    "file": "diodati/ita1885_usfx.xml.gz",
+    "bookNamesFile": "diodati/BookNames.xml",
+    "bookNameField": "short",
+    "bookNameFixes": {
+      "GEN": "Genesi",
+      "EXO": "Esodo",
+      "LEV": "Levitico",
+      "NUM": "Numeri",
+      "DEU": "Deuteronomio",
+      "JOS": "Giosuè",
+      "JDG": "Giudici",
+      "RUT": "Rut",
+      "1SA": "1 Samuele",
+      "2SA": "2 Samuele",
+      "1KI": "1 Re",
+      "2KI": "2 Re",
+      "1CH": "1 Croniche",
+      "2CH": "2 Croniche",
+      "EZR": "Esdra",
+      "NEH": "Neemia",
+      "EST": "Ester",
+      "JOB": "Giobbe",
+      "PSA": "Salmi",
+      "PRO": "Proverbi",
+      "ECC": "Ecclesiaste",
+      "SNG": "Cantico dei Cantici",
+      "ISA": "Isaia",
+      "JER": "Geremia",
+      "LAM": "Lamentazioni",
+      "EZK": "Ezechiele",
+      "DAN": "Daniele",
+      "HOS": "Osea",
+      "JOL": "Gioele",
+      "AMO": "Amos",
+      "OBA": "Abdia",
+      "JON": "Giona",
+      "MIC": "Michea",
+      "NAM": "Nahum",
+      "HAB": "Abacuc",
+      "ZEP": "Sofonia",
+      "HAG": "Aggeo",
+      "ZEC": "Zaccaria",
+      "MAL": "Malachia",
+      "MAT": "Matteo",
+      "MRK": "Marco",
+      "LUK": "Luca",
+      "JHN": "Giovanni",
+      "ACT": "Fatti degli Apostoli",
+      "ROM": "Romani",
+      "1CO": "1 Corinti",
+      "2CO": "2 Corinti",
+      "GAL": "Galati",
+      "EPH": "Efesi",
+      "PHP": "Filippesi",
+      "COL": "Colossesi",
+      "1TH": "1 Tessalonicesi",
+      "2TH": "2 Tessalonicesi",
+      "1TI": "1 Timoteo",
+      "2TI": "2 Timoteo",
+      "TIT": "Tito",
+      "PHM": "Filemone",
+      "HEB": "Ebrei",
+      "JAS": "Giacomo",
+      "1PE": "1 Pietro",
+      "2PE": "2 Pietro",
+      "1JN": "1 Giovanni",
+      "2JN": "2 Giovanni",
+      "3JN": "3 Giovanni",
+      "JUD": "Giuda",
+      "REV": "Apocalisse"
+    },
+    "allowEmptyVerses": true,
+    "license": "Public Domain",
+    "licenseNote": "Public domain. Giovanni Diodati's translation of 1641, revised in 1821, in the 1885 edition. Footnotes and cross references are left out; the wording is unchanged. See diodati/copr.htm.",
+    "source": {
+      "name": "eBible.org (ita1885)",
+      "url": "https://ebible.org/Scriptures/ita1885_usfx.zip",
+      "date": "2026-12-30"
+    },
+    "sourceFixes": [
+      {
+        "find": "<p style=\"p\">Il carico di Damasco<x caller=\"*\"><xo>17:0\n</xo><xk /><xt>Damasco\n</xt><xt>Ger. 49.23-27. Am. 1.3-5. Zac. 9.1 ecc.</xt></x>\n</p>",
+        "replace": "<d style=\"d\">Il carico di Damasco<x caller=\"*\"><xo>17:0\n</xo><xk /><xt>Damasco\n</xt><xt>Ger. 49.23-27. Am. 1.3-5. Zac. 9.1 ecc.</xt></x>\n</d>",
+        "why": "Isaiah 17: the oracle's title is set as a paragraph before verse 1; set it as a title"
+      },
+      {
+        "find": "<p style=\"p\">Il carico della Valle<x caller=\"*\"><xo>22:0\n</xo><xk /><xt>Valle\n</xt><xt>Ger. 21.13 ecc.</xt></x> della visione.\n</p>",
+        "replace": "<d style=\"d\">Il carico della Valle<x caller=\"*\"><xo>22:0\n</xo><xk /><xt>Valle\n</xt><xt>Ger. 21.13 ecc.</xt></x> della visione.\n</d>",
+        "why": "Isaiah 22: the oracle's title is set as a paragraph before verse 1; set it as a title"
+      }
+    ]
+  },
+  {
+    "id": "nld1917",
+    "abbreviation": "NLD1917",
+    "name": "Dutch Bible 1917",
+    "description": "Dutch, De Heilige Schrift in its 1917 edition",
+    "cover": {
+      "title": "De Heilige Schrift",
+      "year": 1917
+    },
+    "language": "nl",
+    "file": "nld1917/nld_usfx.xml.gz",
+    "bookNamesFile": "nld1917/BookNames.xml",
+    "allowEmptyVerses": true,
+    "license": "Public Domain",
+    "licenseNote": "Public domain. De Heilige Schrift, 1917. Footnotes and cross references are left out; the wording is unchanged. See nld1917/copr.htm.",
+    "source": {
+      "name": "eBible.org (nld)",
+      "url": "https://ebible.org/Scriptures/nld_usfx.zip",
+      "date": "2026-12-30"
+    }
+  },
+  {
+    "id": "kulish",
+    "abbreviation": "UKRK",
+    "name": "Kulish Bible",
+    "description": "Ukrainian, translated by Panteleimon Kulish and Ivan Puluj (1905)",
+    "cover": {
+      "title": "Біблія",
+      "year": 1905
+    },
+    "language": "uk",
+    "file": "kulish/ukr1871_usfx.xml.gz",
+    "bookNamesFile": "kulish/BookNames.xml",
+    "bookNameField": "short",
+    "allowEmptyVerses": true,
+    "license": "Public Domain",
+    "licenseNote": "Public domain. The Bible translated by Panteleimon Kulish, Ivan Nechui-Levytsky and Ivan Puluj, 1905. Footnotes and cross references are left out; the wording is unchanged. See kulish/copr.htm.",
+    "source": {
+      "name": "eBible.org (ukr1871)",
+      "url": "https://ebible.org/Scriptures/ukr1871_usfx.zip",
+      "date": "2026-12-30"
+    }
+  },
+  {
+    "id": "yorcv",
+    "abbreviation": "YOCV",
+    "name": "Yoruba Contemporary Bible",
+    "description": "Yoruba, modern everyday language",
+    "cover": {
+      "title": "Bíbélì Mímọ́ Òde-Òní",
+      "year": 2017
+    },
+    "language": "yo",
+    "file": "yorcv/yor_usfx.xml.gz",
+    "bookNamesFile": "yorcv/BookNames.xml",
+    "bookNameField": "short",
+    "allowEmptyVerses": true,
+    "license": "CC BY-SA 4.0",
+    "licenseNote": "Copyright © 2009, 2017 Biblica, Inc. Licensed under the Creative Commons Attribution-ShareAlike 4.0 International License (https://creativecommons.org/licenses/by-sa/4.0/). The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible. Changes by this app: footnotes, cross references and book introductions are left out; the wording is unchanged. As the license requires for a changed copy, the Biblica® trademark is not used in the name, and Biblica, Inc. does not necessarily endorse these changes. The changed text is shared under the same license. See yorcv/copr.htm.",
+    "attribution": "Bíbélì Mímọ́ ní Èdè Yorùbá Òde-Òní (Yoruba Contemporary Bible). © 2009, 2017 Biblica, Inc., CC BY-SA 4.0. The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible. Footnotes and book introductions left out; wording unchanged; not endorsed by Biblica, Inc.",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://ebible.org/yor/",
+    "source": {
+      "name": "eBible.org (yor)",
+      "url": "https://ebible.org/Scriptures/yor_usfx.zip",
+      "date": "2026-12-30"
+    }
+  },
+  {
+    "id": "igbocv",
+    "abbreviation": "IGCV",
+    "name": "Igbo Contemporary Bible",
+    "description": "Igbo, modern everyday language",
+    "cover": {
+      "title": "Baịbụlụ Nsọ",
+      "year": 2020
+    },
+    "language": "ig",
+    "file": "igbocv/ibo_usfx.xml.gz",
+    "bookNamesFile": "igbocv/BookNames.xml",
+    "bookNameField": "short",
+    "allowEmptyVerses": true,
+    "license": "CC BY-SA 4.0",
+    "licenseNote": "Copyright © 1980, 1988, 2019, 2020 Biblica, Inc. Licensed under the Creative Commons Attribution-ShareAlike 4.0 International License (https://creativecommons.org/licenses/by-sa/4.0/). The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible. Changes by this app: footnotes, cross references and book introductions are left out; the wording is unchanged. As the license requires for a changed copy, the Biblica® trademark is not used in the name, and Biblica, Inc. does not necessarily endorse these changes. The changed text is shared under the same license. See igbocv/copr.htm.",
+    "attribution": "Baịbụlụ Nsọ nʼIgbo Ndị Ugbu a nke dịrị onye ọbụla ịgụ (Igbo Contemporary Bible). © 1980, 1988, 2019, 2020 Biblica, Inc., CC BY-SA 4.0. The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible. Footnotes and book introductions left out; wording unchanged; not endorsed by Biblica, Inc.",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://ebible.org/ibo/",
+    "source": {
+      "name": "eBible.org (ibo)",
+      "url": "https://ebible.org/Scriptures/ibo_usfx.zip",
+      "date": "2026-12-30"
+    }
+  },
+  {
+    "id": "hausacv",
+    "abbreviation": "HACV",
+    "name": "Hausa Contemporary Bible",
+    "description": "Hausa, modern everyday language",
+    "cover": {
+      "title": "Sabon Rai Don Kowa",
+      "year": 2020
+    },
+    "language": "ha",
+    "file": "hausacv/hausa_usfx.xml.gz",
+    "bookNamesFile": "hausacv/BookNames.xml",
+    "allowEmptyVerses": true,
+    "license": "CC BY-SA 4.0",
+    "licenseNote": "Copyright © 2009, 2020 Biblica, Inc. Licensed under the Creative Commons Attribution-ShareAlike 4.0 International License (https://creativecommons.org/licenses/by-sa/4.0/). The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible. Changes by this app: footnotes, cross references and book introductions are left out; the wording is unchanged. As the license requires for a changed copy, the Biblica® trademark is not used in the name, and Biblica, Inc. does not necessarily endorse these changes. The changed text is shared under the same license. See hausacv/copr.htm.",
+    "attribution": "Buɗaɗɗen Littafi Mai Tsarki, Sabon Rai Don Kowa (Hausa Contemporary Bible). © 2009, 2020 Biblica, Inc., CC BY-SA 4.0. The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible. Footnotes and book introductions left out; wording unchanged; not endorsed by Biblica, Inc.",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://ebible.org/hausa/",
+    "source": {
+      "name": "eBible.org (hausa)",
+      "url": "https://ebible.org/Scriptures/hausa_usfx.zip",
+      "date": "2026-12-30"
+    }
+  },
+  {
+    "id": "bes",
+    "abbreviation": "BES",
+    "name": "Biblia en Español Sencillo",
+    "description": "Spanish, simple modern wording (2026)",
+    "cover": {
+      "title": "Español Sencillo",
+      "year": 2026
+    },
+    "language": "es",
+    "file": "bes/spabes_usfx.xml.gz",
+    "bookNamesFile": "bes/BookNames.xml",
+    "allowEmptyVerses": true,
+    "license": "Public Domain",
+    "licenseNote": "Public domain. Translated and edited by Irma Flores, AudioBiblia.org. Footnotes and cross references are left out; the wording is unchanged. See bes/copr.htm.",
+    "source": {
+      "name": "eBible.org (spabes)",
+      "url": "https://ebible.org/Scriptures/spabes_usfx.zip",
+      "date": "2026-12-30"
+    }
+  },
+  {
+    "id": "schlachter",
+    "abbreviation": "SCH1951",
+    "name": "Schlachter Bible 1951",
+    "description": "German, Franz Eugen Schlachter's translation, revised in 1951",
+    "cover": {
+      "title": "Schlachter",
+      "year": 1951
+    },
+    "language": "de",
+    "file": "schlachter/deu1951_usfx.xml.gz",
+    "bookNamesFile": "schlachter/BookNames.xml",
+    "bookNameField": "short",
+    "bookNameFixes": {
+      "1CH": "1. Chronik"
+    },
+    "allowEmptyVerses": true,
+    "license": "CC BY 4.0",
+    "licenseNote": "Copyright © 1951 Genfer Bibelgesellschaft (Geneva Bible Society). Licensed under the Creative Commons Attribution 4.0 International License (https://creativecommons.org/licenses/by/4.0/). Changes by this app: footnotes, cross references and book introductions are left out; the wording is unchanged. The Genfer Bibelgesellschaft does not necessarily endorse these changes. See schlachter/copr.htm.",
+    "attribution": "Die Heilige Schrift, übersetzt von Franz Eugen Schlachter, Überarbeitung 1951. © 1951 Genfer Bibelgesellschaft, CC BY 4.0, from eBible.org. Footnotes left out; wording unchanged; not endorsed by the Genfer Bibelgesellschaft.",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "sourceUrl": "https://ebible.org/deu1951/",
+    "source": {
+      "name": "eBible.org (deu1951)",
+      "url": "https://ebible.org/Scriptures/deu1951_usfx.zip",
+      "date": "2026-12-30"
+    }
   }
 ]
