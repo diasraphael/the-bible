@@ -440,5 +440,505 @@
       "url": "https://ebible.org/Scriptures/telotsa_usfx.zip",
       "date": "2026-12-25"
     }
+  },
+  {
+    "id": "kanirv",
+    "abbreviation": "KIRV",
+    "name": "Kannada Indian Revised Version",
+    "description": "Kannada, traditional wording, revised in 2017",
+    "cover": {
+      "title": "ಇಂಡಿಯನ್ ರಿವೈಜ್ಡ್ ವರ್ಸನ್",
+      "year": 2017
+    },
+    "language": "kn",
+    "file": "kanirv/kan2017_usfx.xml.gz",
+    "bookNamesFile": "kanirv/BookNames.xml",
+    "allowEmptyVerses": true,
+    "license": "CC BY-SA 4.0",
+    "licenseNote": "Copyright © 2017, 2019 Bridge Connectivity Solutions. Licensed under the Creative Commons Attribution-ShareAlike 4.0 International License (https://creativecommons.org/licenses/by-sa/4.0/). Changes by this app: footnotes, cross references and book introductions are left out; the wording is unchanged. Bridge Connectivity Solutions does not necessarily endorse these changes. The changed text is shared under the same license. See kanirv/copr.htm.",
+    "attribution": "ಇಂಡಿಯನ್ ರಿವೈಜ್ಡ್ ವರ್ಸನ್ (IRV) - ಕನ್ನಡ. © 2017, 2019 Bridge Connectivity Solutions, CC BY-SA 4.0, from eBible.org. Footnotes and book introductions left out; wording unchanged; not endorsed by Bridge Connectivity Solutions.",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://ebible.org/kan2017/",
+    "source": {
+      "name": "eBible.org (kan2017)",
+      "url": "https://ebible.org/Scriptures/kan2017_usfx.zip",
+      "date": "2026-12-30"
+    }
+  },
+  {
+    "id": "kancv",
+    "abbreviation": "KCV",
+    "name": "Kannada Contemporary Version",
+    "description": "Kannada, modern everyday language",
+    "cover": {
+      "title": "ಕನ್ನಡ ಸಮಕಾಲಿಕ ಭಾಷಾಂತರ",
+      "year": 2022
+    },
+    "language": "kn",
+    "file": "kancv/kanokcv_usfx.xml.gz",
+    "bookNamesFile": "kancv/BookNames.xml",
+    "bookNameField": "short",
+    "allowEmptyVerses": true,
+    "license": "CC BY-SA 4.0",
+    "licenseNote": "Copyright © 1999, 2020, 2022 Biblica, Inc. Licensed under the Creative Commons Attribution-ShareAlike 4.0 International License (https://creativecommons.org/licenses/by-sa/4.0/). The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible. Changes by this app: footnotes, cross references and book introductions are left out; the wording is unchanged. As the license requires for a changed copy, the Biblica® trademark is not used in the name, and Biblica, Inc. does not necessarily endorse these changes. The changed text is shared under the same license. See kancv/copr.htm.",
+    "attribution": "ಉಚಿತ ಕನ್ನಡ ಸಮಕಾಲಿಕ ಭಾಷಾಂತರ (Kannada Contemporary Version). © 1999, 2020, 2022 Biblica, Inc., CC BY-SA 4.0. The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible. Footnotes and book introductions left out; wording unchanged; not endorsed by Biblica, Inc.",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://ebible.org/kanokcv/",
+    "source": {
+      "name": "eBible.org (kanokcv)",
+      "url": "https://ebible.org/Scriptures/kanokcv_usfx.zip",
+      "date": "2026-12-30"
+    }
+  },
+  {
+    "id": "marirv",
+    "abbreviation": "MRIRV",
+    "name": "Marathi Indian Revised Version",
+    "description": "Marathi, traditional wording, revised in 2017",
+    "cover": {
+      "title": "इंडियन रीवाइज्ड वर्जन",
+      "year": 2017
+    },
+    "language": "mr",
+    "file": "marirv/mar_usfx.xml.gz",
+    "bookNamesFile": "marirv/BookNames.xml",
+    "bookNameFixes": {
+      "LUK": "लूक",
+      "ROM": "रोमकरांस",
+      "1CO": "1 करिंथकरांस",
+      "2CO": "2 करिंथकरांस",
+      "GAL": "गलतीकरांस",
+      "EPH": "इफिसकरांस",
+      "PHP": "फिलिप्पैकरांस",
+      "COL": "कलस्सैकरांस",
+      "1TH": "1 थेस्सलनीकाकरांस",
+      "2TH": "2 थेस्सलनीकाकरांस",
+      "1TI": "1 तीमथ्य",
+      "2TI": "2 तीमथ्य",
+      "TIT": "तीत",
+      "PHM": "फिलेमान",
+      "HEB": "इब्री लोकांस",
+      "JAS": "याकोब",
+      "1PE": "1 पेत्र",
+      "2PE": "2 पेत्र",
+      "1JN": "1 योहान",
+      "2JN": "2 योहान",
+      "3JN": "3 योहान",
+      "JUD": "यहूदा"
+    },
+    "allowEmptyVerses": true,
+    "license": "CC BY-SA 4.0",
+    "licenseNote": "Copyright © 2017, 2019 Bridge Connectivity Solutions. Licensed under the Creative Commons Attribution-ShareAlike 4.0 International License (https://creativecommons.org/licenses/by-sa/4.0/). Changes by this app: footnotes, cross references and book introductions are left out; the wording is unchanged. Bridge Connectivity Solutions does not necessarily endorse these changes. The changed text is shared under the same license. See marirv/copr.htm.",
+    "attribution": "इंडियन रीवाइज्ड वर्जन (IRV) - मराठी. © 2017, 2019 Bridge Connectivity Solutions, CC BY-SA 4.0, from eBible.org. Footnotes and book introductions left out; wording unchanged; not endorsed by Bridge Connectivity Solutions.",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://ebible.org/mar/",
+    "source": {
+      "name": "eBible.org (mar)",
+      "url": "https://ebible.org/Scriptures/mar_usfx.zip",
+      "date": "2026-12-30"
+    }
+  },
+  {
+    "id": "marcv",
+    "abbreviation": "MRCV",
+    "name": "Marathi Contemporary Version",
+    "description": "Marathi, modern everyday language",
+    "cover": {
+      "title": "मराठी समकालीन संस्करण",
+      "year": 2024
+    },
+    "language": "mr",
+    "file": "marcv/marc_usfx.xml.gz",
+    "bookNamesFile": "marcv/BookNames.xml",
+    "bookNameField": "short",
+    "allowEmptyVerses": true,
+    "license": "CC BY-SA 4.0",
+    "licenseNote": "Copyright © 1978, 1982, 2008, 2022, 2024 Biblica, Inc. Licensed under the Creative Commons Attribution-ShareAlike 4.0 International License (https://creativecommons.org/licenses/by-sa/4.0/). The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible. Changes by this app: footnotes, cross references and book introductions are left out; the wording is unchanged. As the license requires for a changed copy, the Biblica® trademark is not used in the name, and Biblica, Inc. does not necessarily endorse these changes. The changed text is shared under the same license. See marcv/copr.htm.",
+    "attribution": "मराठी समकालीन स्वतंत्र संस्करण (Marathi Contemporary Version). © 1978, 1982, 2008, 2022, 2024 Biblica, Inc., CC BY-SA 4.0. The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible. Footnotes and book introductions left out; wording unchanged; not endorsed by Biblica, Inc.",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://ebible.org/marc/",
+    "source": {
+      "name": "eBible.org (marc)",
+      "url": "https://ebible.org/Scriptures/marc_usfx.zip",
+      "date": "2026-12-30"
+    }
+  },
+  {
+    "id": "gujirv",
+    "abbreviation": "GIRV",
+    "name": "Gujarati Indian Revised Version",
+    "description": "Gujarati, traditional wording, revised in 2017",
+    "cover": {
+      "title": "ઇન્ડિયન રીવાઇઝ્ડ વર્ઝન",
+      "year": 2017
+    },
+    "language": "gu",
+    "file": "gujirv/guj2017_usfx.xml.gz",
+    "bookNamesFile": "gujirv/BookNames.xml",
+    "bookNameFixes": {
+      "MAT": "માથ્થી",
+      "MRK": "માર્ક",
+      "LUK": "લૂક",
+      "JHN": "યોહાન",
+      "ROM": "રોમનો",
+      "1CO": "1 કરિંથીઓ",
+      "2CO": "2 કરિંથીઓ",
+      "GAL": "ગલાતીઓ",
+      "EPH": "એફેસીઓ",
+      "PHP": "ફિલિપ્પીઓ",
+      "COL": "કલોસ્સીઓ",
+      "1TH": "1 થેસ્સાલોનિકીઓ",
+      "2TH": "2 થેસ્સાલોનિકીઓ",
+      "1TI": "1 તિમોથી",
+      "2TI": "2 તિમોથી",
+      "TIT": "તિતસ",
+      "PHM": "ફિલેમોન",
+      "HEB": "હિબ્રૂઓ",
+      "JAS": "યાકૂબ",
+      "1PE": "1 પિતર",
+      "2PE": "2 પિતર",
+      "1JN": "1 યોહાન",
+      "2JN": "2 યોહાન",
+      "3JN": "3 યોહાન",
+      "JUD": "યહૂદા"
+    },
+    "allowEmptyVerses": true,
+    "license": "CC BY-SA 4.0",
+    "licenseNote": "Copyright © 2019 Bridge Connectivity Solutions. Licensed under the Creative Commons Attribution-ShareAlike 4.0 International License (https://creativecommons.org/licenses/by-sa/4.0/). Changes by this app: footnotes, cross references and book introductions are left out; the wording is unchanged. Bridge Connectivity Solutions does not necessarily endorse these changes. The changed text is shared under the same license. See gujirv/copr.htm.",
+    "attribution": "ઇન્ડિયન રીવાઇઝ્ડ વર્ઝન ગુજરાતી - 2019. © 2019 Bridge Connectivity Solutions, CC BY-SA 4.0, from eBible.org. Footnotes and book introductions left out; wording unchanged; not endorsed by Bridge Connectivity Solutions.",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://ebible.org/guj2017/",
+    "source": {
+      "name": "eBible.org (guj2017)",
+      "url": "https://ebible.org/Scriptures/guj2017_usfx.zip",
+      "date": "2026-12-30"
+    }
+  },
+  {
+    "id": "benirv",
+    "abbreviation": "BIRV",
+    "name": "Bengali Indian Revised Version",
+    "description": "Bengali, traditional wording, revised in 2017",
+    "cover": {
+      "title": "ইন্ডিয়ান রিভাইজড ভার্সন",
+      "year": 2017
+    },
+    "language": "bn",
+    "file": "benirv/benirv_usfx.xml.gz",
+    "bookNamesFile": "benirv/BookNames.xml",
+    "allowEmptyVerses": true,
+    "license": "CC BY-SA 4.0",
+    "licenseNote": "Copyright © 2018, 2019 Bridge Connectivity Solutions. Licensed under the Creative Commons Attribution-ShareAlike 4.0 International License (https://creativecommons.org/licenses/by-sa/4.0/). Changes by this app: footnotes, cross references and book introductions are left out; the wording is unchanged. Bridge Connectivity Solutions does not necessarily endorse these changes. The changed text is shared under the same license. See benirv/copr.htm.",
+    "attribution": "ইন্ডিয়ান রিভাইজড ভার্সন (IRV) - বেঙ্গলী. © 2018, 2019 Bridge Connectivity Solutions, CC BY-SA 4.0, from eBible.org. Footnotes and book introductions left out; wording unchanged; not endorsed by Bridge Connectivity Solutions.",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://ebible.org/benirv/",
+    "source": {
+      "name": "eBible.org (benirv)",
+      "url": "https://ebible.org/Scriptures/benirv_usfx.zip",
+      "date": "2026-12-30"
+    },
+    "sourceFixes": [
+      {
+        "find": "<q style=\"q1\">প্রভাতের হরিণী। দায়ূদের একটি গীত।\n</q>",
+        "replace": "<d style=\"d\">প্রভাতের হরিণী। দায়ূদের একটি গীত।\n</d>",
+        "why": "Psalm 22: the second line of the title is tagged as poetry"
+      },
+      {
+        "find": "<q style=\"q1\">মন্দির প্রতিষ্ঠার একটি গান। দায়ূদের একটি গীত।\n</q>",
+        "replace": "<d style=\"d\">মন্দির প্রতিষ্ঠার একটি গান। দায়ূদের একটি গীত।\n</d>",
+        "why": "Psalm 30: the second line of the title is tagged as poetry"
+      },
+      {
+        "find": "<q style=\"q1\">যিদূথুনের জন্য। দায়ূদের একটি গীত।\n</q>",
+        "replace": "<d style=\"d\">যিদূথুনের জন্য। দায়ূদের একটি গীত।\n</d>",
+        "why": "Psalm 39: the second line of the title is tagged as poetry"
+      },
+      {
+        "find": "<q style=\"q1\">এবং নির্বুদ্ধিতার নিমন্ত্রণ।\n</q>",
+        "replace": "<s style=\"s1\">এবং নির্বুদ্ধিতার নিমন্ত্রণ।\n</s>",
+        "why": "Proverbs 9: the second line of the heading is tagged as poetry"
+      },
+      {
+        "find": "<c id=\"5\" />\n<s style=\"s1\">প্রেমিকা,\n</s>\n<q style=\"q1\">বন্ধুরা।\n</q>",
+        "replace": "<c id=\"5\" />\n<s style=\"s1\">প্রেমিকা,\n</s>\n<s style=\"s1\">বন্ধুরা।\n</s>",
+        "why": "Song of Songs 5: the second line of the speaker heading is tagged as poetry"
+      }
+    ]
+  },
+  {
+    "id": "bencv",
+    "abbreviation": "BCV",
+    "name": "Bengali Contemporary Version",
+    "description": "Bengali, modern everyday language",
+    "cover": {
+      "title": "বাংলা সমকালীন সংস্করণ",
+      "year": 2019
+    },
+    "language": "bn",
+    "file": "bencv/benobcv_usfx.xml.gz",
+    "bookNamesFile": "bencv/BookNames.xml",
+    "bookNameField": "short",
+    "bookNamesFromLong": [
+      "PSA"
+    ],
+    "allowEmptyVerses": true,
+    "license": "CC BY-SA 4.0",
+    "licenseNote": "Copyright © 2007, 2017, 2019 Biblica, Inc. Licensed under the Creative Commons Attribution-ShareAlike 4.0 International License (https://creativecommons.org/licenses/by-sa/4.0/). The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible. Changes by this app: footnotes, cross references and book introductions are left out; the wording is unchanged. As the license requires for a changed copy, the Biblica® trademark is not used in the name, and Biblica, Inc. does not necessarily endorse these changes. The changed text is shared under the same license. See bencv/copr.htm.",
+    "attribution": "মুক্তভাবে বাংলা সমকালীন সংস্করণের (Bengali Contemporary Version). © 2007, 2017, 2019 Biblica, Inc., CC BY-SA 4.0. The original work by Biblica, Inc. is available for free at www.biblica.com and open.bible. Footnotes and book introductions left out; wording unchanged; not endorsed by Biblica, Inc.",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://ebible.org/benobcv/",
+    "source": {
+      "name": "eBible.org (benobcv)",
+      "url": "https://ebible.org/Scriptures/benobcv_usfx.zip",
+      "date": "2026-12-30"
+    }
+  },
+  {
+    "id": "panirv",
+    "abbreviation": "PIRV",
+    "name": "Punjabi Indian Revised Version",
+    "description": "Punjabi, traditional wording, revised in 2017",
+    "cover": {
+      "title": "ਇੰਡਿਅਨ ਰਿਵਾਇਜ਼ਡ ਵਰਜ਼ਨ",
+      "year": 2017
+    },
+    "language": "pa",
+    "file": "panirv/pan_usfx.xml.gz",
+    "bookNamesFile": "panirv/BookNames.xml",
+    "bookNameField": "short",
+    "bookNamesFromLong": [
+      "GEN",
+      "JOS",
+      "1SA",
+      "2SA",
+      "1KI",
+      "2KI",
+      "1CH",
+      "2CH",
+      "ISA",
+      "HOS",
+      "JON",
+      "MIC",
+      "ZEC"
+    ],
+    "bookNameFixes": {
+      "GAL": "ਗਲਤੀਆਂ",
+      "1TH": "1 ਥੱਸਲੁਨੀਕੀਆਂ",
+      "2TH": "2 ਥੱਸਲੁਨੀਕੀਆਂ",
+      "1TI": "1 ਤਿਮੋਥਿਉਸ",
+      "2TI": "2 ਤਿਮੋਥਿਉਸ",
+      "1PE": "1 ਪਤਰਸ",
+      "2PE": "2 ਪਤਰਸ"
+    },
+    "allowEmptyVerses": true,
+    "license": "CC BY-SA 4.0",
+    "licenseNote": "Copyright © 2017, 2019 Bridge Connectivity Solutions. Licensed under the Creative Commons Attribution-ShareAlike 4.0 International License (https://creativecommons.org/licenses/by-sa/4.0/). Changes by this app: footnotes, cross references and book introductions are left out; the wording is unchanged. Bridge Connectivity Solutions does not necessarily endorse these changes. The changed text is shared under the same license. See panirv/copr.htm.",
+    "attribution": "ਇੰਡਿਅਨ ਰਿਵਾਇਜ਼ਡ ਵਰਜ਼ਨ (IRV) - ਪੰਜਾਬੀ. © 2017, 2019 Bridge Connectivity Solutions, CC BY-SA 4.0, from eBible.org. Footnotes and book introductions left out; wording unchanged; not endorsed by Bridge Connectivity Solutions.",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://ebible.org/pan/",
+    "source": {
+      "name": "eBible.org (pan)",
+      "url": "https://ebible.org/Scriptures/pan_usfx.zip",
+      "date": "2026-12-30"
+    }
+  },
+  {
+    "id": "oriirv",
+    "abbreviation": "OIRV",
+    "name": "Odia Indian Revised Version",
+    "description": "Odia, traditional wording, revised in 2017",
+    "cover": {
+      "title": "ଇଣ୍ଡିୟାନ ରିୱାଇସ୍ଡ୍ ୱରସନ୍",
+      "year": 2017
+    },
+    "language": "or",
+    "file": "oriirv/ory_usfx.xml.gz",
+    "bookNamesFile": "oriirv/BookNames.xml",
+    "bookNameField": "short",
+    "bookNameFixes": {
+      "1CO": "1 କରିନ୍ଥୀୟ",
+      "2CO": "2 କରିନ୍ଥୀୟ",
+      "1TH": "1 ଥେସଲନୀକୀୟ",
+      "2TH": "2 ଥେସଲନୀକୀୟ",
+      "1TI": "1 ତୀମଥି",
+      "2TI": "2 ତୀମଥି",
+      "1PE": "1 ପିତର",
+      "2PE": "2 ପିତର",
+      "1JN": "1 ଯୋହନ",
+      "2JN": "2 ଯୋହନ",
+      "3JN": "3 ଯୋହନ",
+      "REV": "ପ୍ରକାଶିତ ବାକ୍ୟ"
+    },
+    "allowEmptyVerses": true,
+    "license": "CC BY-SA 4.0",
+    "licenseNote": "Copyright © 2017, 2019, 2021 Bridge Connectivity Solutions. Licensed under the Creative Commons Attribution-ShareAlike 4.0 International License (https://creativecommons.org/licenses/by-sa/4.0/). Changes by this app: footnotes, cross references and book introductions are left out; the wording is unchanged. Bridge Connectivity Solutions does not necessarily endorse these changes. The changed text is shared under the same license. See oriirv/copr.htm.",
+    "attribution": "ଇଣ୍ଡିୟାନ ରିୱାଇସ୍ଡ୍ ୱରସନ୍ ଓଡିଆ. © 2017, 2019, 2021 Bridge Connectivity Solutions, CC BY-SA 4.0, from eBible.org. Footnotes and book introductions left out; wording unchanged; not endorsed by Bridge Connectivity Solutions.",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sourceUrl": "https://ebible.org/ory/",
+    "source": {
+      "name": "eBible.org (ory)",
+      "url": "https://ebible.org/Scriptures/ory_usfx.zip",
+      "date": "2026-12-30"
+    }
+  },
+  {
+    "id": "rv1909",
+    "abbreviation": "RV1909",
+    "name": "Reina-Valera 1909",
+    "description": "Spanish, the classic Reina-Valera in its 1909 revision",
+    "cover": {
+      "title": "Reina-Valera",
+      "year": 1909
+    },
+    "language": "es",
+    "file": "rv1909/spaRV1909_usfx.xml.gz",
+    "bookNamesFile": "rv1909/BookNames.xml",
+    "bookNameField": "short",
+    "bookNameFixes": {
+      "MAT": "Mateo",
+      "LUK": "Lucas"
+    },
+    "allowEmptyVerses": true,
+    "license": "Public Domain",
+    "licenseNote": "Public domain. Santa Biblia, Reina-Valera revision of 1909. Footnotes and cross references are left out; the wording is unchanged. See rv1909/copr.htm.",
+    "source": {
+      "name": "eBible.org (spaRV1909)",
+      "url": "https://ebible.org/Scriptures/spaRV1909_usfx.zip",
+      "date": "2026-12-30"
+    },
+    "sourceFixes": [
+      {
+        "why": "Psalms: the title is inside verse 1 and closes the paragraph, leaving the psalm outside one; set the title as the psalm title and the psalm as one paragraph",
+        "pattern": "<c id=\"(\\d+)\" /><p>\\n<v id=\"1\" />\\n((?:(?!</p>|<ve />).)*)</p> ((?:(?!<c id=|</book>|</?p>).)*)(?=<c id=|</book>)",
+        "replace": "<c id=\"$1\" /><d style=\"d\">$2</d><p>\n<v id=\"1\" />\n$3</p>\n",
+        "count": 124
+      },
+      {
+        "find": "</p>\n<ve /><v id=\"16\" />\n<c id=\"13\" />",
+        "replace": "</p>\n<c id=\"13\" />",
+        "why": "Numbers 12: empty marker for verse 16, whose words this edition numbers differently"
+      },
+      {
+        "find": "</p>\n<ve /><v id=\"40\" />\n<c id=\"30\" />",
+        "replace": "</p>\n<c id=\"30\" />",
+        "why": "Numbers 29: empty marker for verse 40, whose words this edition numbers differently"
+      },
+      {
+        "find": "</p>\n<ve /><v id=\"29\" />\n<c id=\"24\" />",
+        "replace": "</p>\n<c id=\"24\" />",
+        "why": "1 Samuel 23: empty marker for verse 29, whose words this edition numbers differently"
+      },
+      {
+        "find": "</p>\n<ve /><v id=\"26\" />\n<c id=\"21\" />",
+        "replace": "</p>\n<c id=\"21\" />",
+        "why": "2 Samuel 20: empty marker for verse 26, whose words this edition numbers differently"
+      },
+      {
+        "find": "</p>\n<ve /><v id=\"25\" />\n<c id=\"34\" />",
+        "replace": "</p>\n<c id=\"34\" />",
+        "why": "2 Chronicles 33: empty marker for verse 25, whose words this edition numbers differently"
+      },
+      {
+        "find": "</p>\n<ve /><v id=\"16\" />\n<c id=\"36\" />",
+        "replace": "</p>\n<c id=\"36\" />",
+        "why": "Job 35: empty marker for verse 16, whose words this edition numbers differently"
+      },
+      {
+        "find": "</p>\n<ve /><v id=\"39\" />\n<ve /><v id=\"40\" />\n<ve /><v id=\"41\" />\n<c id=\"39\" />",
+        "replace": "</p>\n<c id=\"39\" />",
+        "why": "Job 38: empty markers for verses 39–41, whose words this edition numbers differently"
+      },
+      {
+        "find": "</p>\n<ve /><v id=\"20\" />\n<ve /><v id=\"21\" />\n<ve /><v id=\"22\" />\n<ve /><v id=\"23\" />\n<ve /><v id=\"24\" />\n<c id=\"41\" />",
+        "replace": "</p>\n<c id=\"41\" />",
+        "why": "Job 40: empty markers for verses 20–24, whose words this edition numbers differently"
+      },
+      {
+        "find": "</p>\n<ve /><v id=\"12\" />\n<c id=\"12\" />",
+        "replace": "</p>\n<c id=\"12\" />",
+        "why": "Hosea 11: empty marker for verse 12, whose words this edition numbers differently"
+      },
+      {
+        "find": "</p>\n<ve /><v id=\"17\" />\n<c id=\"2\" />",
+        "replace": "</p>\n<c id=\"2\" />",
+        "why": "Jonah 1: empty marker for verse 17, whose words this edition numbers differently"
+      },
+      {
+        "find": "</p>\n<ve /><v id=\"41\" />\n<c id=\"20\" />",
+        "replace": "</p>\n<c id=\"20\" />",
+        "why": "Acts 19: empty marker for verse 41, whose words this edition numbers differently"
+      },
+      {
+        "find": "</p>\n<ve /><v id=\"14\" />\n</book>",
+        "replace": "</p>\n</book>",
+        "why": "2 Corinthians 13: empty marker for verse 14, whose words this edition numbers differently"
+      }
+    ]
+  },
+  {
+    "id": "lsg",
+    "abbreviation": "LSG",
+    "name": "Louis Segond 1910",
+    "description": "French, the classic translation by Louis Segond",
+    "cover": {
+      "title": "Louis Segond",
+      "year": 1910
+    },
+    "language": "fr",
+    "file": "lsg/fraLSG_usfx.xml.gz",
+    "bookNamesFile": "lsg/BookNames.xml",
+    "bookNameField": "short",
+    "allowEmptyVerses": true,
+    "license": "Public Domain",
+    "licenseNote": "Public domain. Louis Segond's translation, 1910 edition. Footnotes and cross references are left out; the wording is unchanged. See lsg/copr.htm.",
+    "source": {
+      "name": "eBible.org (fraLSG)",
+      "url": "https://ebible.org/Scriptures/fraLSG_usfx.zip",
+      "date": "2026-12-30"
+    }
+  },
+  {
+    "id": "luther1912",
+    "abbreviation": "LUT",
+    "name": "Luther Bible 1912",
+    "description": "German, Martin Luther's translation in its 1912 revision",
+    "cover": {
+      "title": "Lutherbibel",
+      "year": 1912
+    },
+    "language": "de",
+    "file": "luther1912/deu1912_usfx.xml.gz",
+    "bookNamesFile": "luther1912/BookNames.xml",
+    "bookNameField": "short",
+    "allowEmptyVerses": true,
+    "license": "Public Domain",
+    "licenseNote": "Public domain. Luther's translation in the 1912 revision. Footnotes and cross references are left out; the wording is unchanged. See luther1912/copr.htm.",
+    "source": {
+      "name": "eBible.org (deu1912)",
+      "url": "https://ebible.org/Scriptures/deu1912_usfx.zip",
+      "date": "2026-12-30"
+    }
+  },
+  {
+    "id": "bpm",
+    "abbreviation": "BPM",
+    "name": "Bíblia Portuguesa Mundial",
+    "description": "Brazilian Portuguese, modern wording, a draft still being revised",
+    "cover": {
+      "title": "Bíblia Portuguesa Mundial",
+      "year": 2026
+    },
+    "language": "pt",
+    "file": "bpm/porbrbsl_usfx.xml.gz",
+    "bookNamesFile": "bpm/BookNames.xml",
+    "bookNameField": "short",
+    "allowEmptyVerses": true,
+    "license": "Public Domain",
+    "licenseNote": "Public domain. A draft translation into Brazilian Portuguese that eBible.org is still revising; first called \"Bíblia Sagrada livre para o mundo\". Footnotes and cross references are left out; the wording is unchanged. See bpm/copr.htm.",
+    "source": {
+      "name": "eBible.org (porbrbsl)",
+      "url": "https://ebible.org/Scriptures/porbrbsl_usfx.zip",
+      "date": "2026-12-30"
+    }
   }
 ]

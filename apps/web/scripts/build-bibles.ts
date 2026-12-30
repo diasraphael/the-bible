@@ -33,6 +33,7 @@ import { parseCrossReferences, type Row } from './cross-references.ts'
 import { readZld, toDictionaryEntry } from './easton.ts'
 import { checkHardWords } from './hard-words.ts'
 import { parseUsfx } from './usfx.ts'
+import { applySourceFixes, type SourceFix } from './source-fixes.ts'
 import { parseKjvTags, parseStrongsScript, toEntry, unrendered } from './word-study.ts'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
@@ -60,6 +61,8 @@ type SourceConfig = Omit<TranslationManifest, 'file' | 'bytes' | 'textHash' | 'v
   bookNamesFromLong?: string[]
   /** Names the source has only clipped or inside a heading, spelled as the translation does. */
   bookNameFixes?: Record<string, string>
+  /** Markup errors in the source, corrected before parsing (see source-fixes.ts). */
+  sourceFixes?: SourceFix[]
 }
 
 const sources: SourceConfig[] = JSON.parse(readFileSync(resolve(sourcesDir, 'translations.json'), 'utf8'))
@@ -190,9 +193,14 @@ function build() {
   const englishWords = new Map<string, Set<string>>()
 
   for (const source of sources) {
-    const { file: sourceFile, allowEmptyVerses = false, versePerParagraph = false, bookNamesFile, bookNameField: _field, bookNamesFromLong: _fromLong, bookNameFixes: _fixes, ...config } = source
+    const { file: sourceFile, allowEmptyVerses = false, versePerParagraph = false, bookNamesFile, bookNameField: _field, bookNamesFromLong: _fromLong, bookNameFixes: _fixes, sourceFixes = [], ...config } = source
     const started = Date.now()
-    const xml = gunzipSync(readFileSync(resolve(sourcesDir, sourceFile))).toString('utf8')
+    let xml = gunzipSync(readFileSync(resolve(sourcesDir, sourceFile))).toString('utf8')
+    try {
+      xml = applySourceFixes(xml, sourceFixes)
+    } catch (error) {
+      fail(`${config.id}: ${(error as Error).message}`)
+    }
     const { books: parsed, problems } = parseUsfx(xml)
     if (problems.length > 0) fail(`${config.id}: ${problems.length} problems, first: ${problems[0]}`)
     if (versePerParagraph) {

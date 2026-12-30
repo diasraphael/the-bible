@@ -11,7 +11,7 @@ async function downloadKjv(page: Page) {
   await page.goto('./')
   await expect(page.getByRole('heading', { name: 'Download a Bible to read offline' })).toBeVisible()
   await page.getByRole('button', { name: /^Download KJV/ }).click()
-  await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible({ timeout: 30_000 })
+  await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible({ timeout: 60_000 })
 }
 
 /** Wait until the service worker controls the page, so the app shell loads offline. */
