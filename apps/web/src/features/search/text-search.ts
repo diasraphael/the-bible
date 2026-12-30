@@ -6,7 +6,7 @@ import type { BookId } from '../bible/books.ts'
  */
 
 export type SearchableVerse = { bookId: BookId; chapter: number; verse: number; text: string }
-type Prepared = SearchableVerse & { words: string[] }
+type Prepared = SearchableVerse & { words: string[]; lower: string }
 
 export type PreparedTranslation = readonly Prepared[]
 
@@ -20,7 +20,19 @@ export function wordsOf(text: string): string[] {
 
 /** Split once per translation, so each search only compares words. Verses stay in Bible order. */
 export function prepare(verses: readonly SearchableVerse[]): PreparedTranslation {
-  return verses.map((verse) => ({ ...verse, words: wordsOf(verse.text) }))
+  return verses.map((verse) => ({ ...verse, words: wordsOf(verse.text), lower: verse.text.toLowerCase() }))
+}
+
+/**
+ * Chinese puts no spaces between words, so a "word" above is a whole clause. A term in Chinese
+ * characters is found anywhere in the verse instead of at the start of a word ("耶和华" in
+ * "因为耶和华爱你").
+ */
+const unspaced = /\p{Script=Han}/u
+const isUnspaced = (term: string) => unspaced.test(term)
+
+function hasTerm(verse: Prepared, term: string): boolean {
+  return isUnspaced(term) ? verse.lower.includes(term) : verse.words.some((word) => word.startsWith(term))
 }
 
 /** The search terms of a query, in lower case, without duplicates. */
@@ -35,23 +47,34 @@ export function termsOf(query: string): string[] {
 export function searchVerses(verses: PreparedTranslation, query: string): SearchableVerse[] {
   const terms = termsOf(query)
   if (terms.length === 0) return []
-  return verses.filter((verse) => terms.every((term) => verse.words.some((word) => word.startsWith(term))))
+  return verses.filter((verse) => terms.every((term) => hasTerm(verse, term)))
 }
 
 /**
  * Split a verse into plain and matching parts, for highlighting. Matching parts are whole
- * words that start with a term.
+ * words that start with a term, or, for a term in Chinese characters, the term itself.
  */
 export function highlightParts(text: string, terms: readonly string[]): { text: string; match: boolean }[] {
   if (terms.length === 0) return [{ text, match: false }]
-  const parts: { text: string; match: boolean }[] = []
-  let last = 0
+  const ranges: [number, number][] = []
   for (const found of text.matchAll(/[\p{L}\p{M}\p{N}]+(?:['’][\p{L}\p{M}]+)*/gu)) {
     const word = found[0].toLowerCase()
-    if (!terms.some((term) => word.startsWith(term))) continue
-    if (found.index > last) parts.push({ text: text.slice(last, found.index), match: false })
-    parts.push({ text: found[0], match: true })
-    last = found.index + found[0].length
+    if (terms.some((term) => !isUnspaced(term) && word.startsWith(term))) ranges.push([found.index, found.index + found[0].length])
+  }
+  const lower = text.toLowerCase()
+  for (const term of terms.filter(isUnspaced)) {
+    for (let at = lower.indexOf(term); at !== -1; at = lower.indexOf(term, at + term.length)) ranges.push([at, at + term.length])
+  }
+  ranges.sort((a, b) => a[0] - b[0])
+  const parts: { text: string; match: boolean }[] = []
+  let last = 0
+  for (const [start, end] of ranges) {
+    if (end <= last) continue
+    const from = Math.max(start, last)
+    if (from > last) parts.push({ text: text.slice(last, from), match: false })
+    if (parts.at(-1)?.match) parts.at(-1)!.text += text.slice(from, end)
+    else parts.push({ text: text.slice(from, end), match: true })
+    last = end
   }
   if (last < text.length) parts.push({ text: text.slice(last), match: false })
   return parts

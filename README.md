@@ -9,8 +9,10 @@ https://diasraphael.github.io/the-bible/. Left for v1: checking on real phones.
 
 ## Features so far
 
-- **First-run download:** choose one of 31 Bibles (nine public-domain English; Tamil, Hindi, Malayalam, Telugu, Kannada,
-  Marathi, Gujarati, Bengali, Punjabi and Odia; Spanish, French, German and Portuguese), filtered by
+- **First-run download:** choose one of 49 Bibles in 27 languages (nine public-domain English; Tamil, Hindi, Malayalam,
+  Telugu, Kannada, Marathi, Gujarati, Bengali, Punjabi, Odia, Assamese and Nepali; Chinese, Vietnamese
+  and Tagalog; Spanish, French, German, Portuguese, Italian, Dutch and Ukrainian; Swahili, Yoruba, Igbo
+  and Hausa), filtered by
   language, see a progress bar in MB, cancel or retry. The file is checked book by book before anything
   is saved.
 - **Reader:** chapters with paragraphs, indented poetry, headings and psalm
@@ -143,11 +145,32 @@ Other languages:
 | **LSG** | Louis Segond 1910, French | Public domain. Numbers psalm titles as verse 1, as French Bibles do, so its Psalms' verse numbers run one or two ahead of the KJV's |
 | **LUT** | Luther Bible 1912, German | Public domain |
 | **BPM** | Bíblia Portuguesa Mundial, Brazilian Portuguese | Public domain. A draft that eBible.org is still revising |
+| **AIRV** | Assamese Indian Revised Version (2017, 2018) | CC BY-SA 4.0, © Bridge Connectivity Solutions, from eBible.org |
+| **NPCV** | Nepali Contemporary Version (1998–2024), modern Nepali | CC BY-SA 4.0, © Biblica, Inc., from eBible.org; named without the Biblica® trademark |
+| **NULB** | Nepali Unlocked Literal Bible (2019) | CC BY-SA 4.0, © Door43 World Missions Community, from eBible.org |
+| **CCBS** / **CCBT** | Chinese Contemporary Bible, simplified and traditional characters (1979–2023) | CC BY-SA 4.0, © Biblica, Inc., from eBible.org; named without the Biblica® trademark. Isaiah 38:21–22, which it sets between verses 6 and 7, are shown at the end of the chapter |
+| **VIE1925** | Vietnamese Bible 1925 (Cadman) | Public domain |
+| **VCB** | Vietnamese Contemporary Bible (1982–2015) | CC BY-SA 4.0, © Biblica, Inc., from eBible.org; named without the Biblica® trademark |
+| **TULB** | Tagalog Unlocked Literal Bible (2018) | CC BY-SA 4.0, © Door43 World Missions Community, from eBible.org |
+| **NENO** | Swahili Contemporary Version, Neno (1984–2015) | CC BY-SA 4.0, © Biblica, Inc., from eBible.org; named without the Biblica® trademark |
+| **RIV** | Riveduta 1927, Italian (Luzzi) | Public domain |
+| **DIO** | Diodati 1885, Italian | Public domain |
+| **NLD1917** | De Heilige Schrift 1917, Dutch | Public domain |
+| **UKRK** | Kulish Bible (1905), Ukrainian | Public domain |
+| **YOCV** | Yoruba Contemporary Bible (2009, 2017) | CC BY-SA 4.0, © Biblica, Inc., from eBible.org; named without the Biblica® trademark |
+| **IGCV** | Igbo Contemporary Bible (1980–2020) | CC BY-SA 4.0, © Biblica, Inc., from eBible.org; named without the Biblica® trademark |
+| **HACV** | Hausa Contemporary Bible (2009, 2020) | CC BY-SA 4.0, © Biblica, Inc., from eBible.org; named without the Biblica® trademark |
+| **BES** | Biblia en Español Sencillo (2026), simple Spanish | Public domain (AudioBiblia.org) |
+| **SCH1951** | Schlachter Bible 1951, German | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), © 1951 Genfer Bibelgesellschaft, from eBible.org |
 
 None of eBible.org's Bibles in these Indian languages is public domain; these are the freely licensed
 ones. The Easy-to-Read Version is left out: it may not be redistributed. The Russian Synodal Bible
 (public domain) waits for verse-number mapping: it numbers the Psalms as the Greek Bible does, so its
 Psalm 23 is the KJV's Psalm 24, and comparing or opening a reference would show the wrong psalm.
+Also left out: the Polish Updated Gdańsk Bible and the Contemporary Zulu Bible (CC BY-ND: no changes
+allowed), the Indonesian AYT (non-commercial use only), the Chinese Union Version with New Punctuation
+(eBible.org lists it as public domain, but the 1988 punctuated edition is claimed by its publishers), and
+the Korean 1910 Bible (its file is missing 1 Peter 5).
 
 A CC BY-SA Bible is free to share but must carry its credit and licence, so the reader shows them under
 every chapter. Footnotes, cross references set inside the text and book introductions are left out; the

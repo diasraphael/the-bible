@@ -15,15 +15,18 @@ const canon = new Set<string>(books.map((book) => book.id))
 
 /** Elements whose whole content is ignored. */
 /** Elements left out with their contents. `bdit` holds only bracketed cross references in the
- *  Hindi IRV ("(इब्रा. 1:10)"), set inline in bold italic; they are left out like `x`. */
-const skipTags = new Set(['id', 'ide', 'h', 'toc', 'rem', 'cl', 'f', 'x', 'fig', 'bdit'])
+ *  Hindi IRV ("(इब्रा. 1:10)"), set inline in bold italic; they are left out like `x`. `fm` is the
+ *  comma Biblica's Hausa sets between two footnote callers, so it goes with the footnotes. */
+const skipTags = new Set(['id', 'ide', 'h', 'toc', 'rem', 'cl', 'f', 'x', 'fig', 'bdit', 'fm'])
 /** Paragraph styles that are metadata, not scripture: book titles and similar, `r` / `mr`, the
- *  parallel-passage references under a heading (cross references, like `x`), and book
- *  introductions (`ip`, `is`, `io`, `iot`, ...), which the reader does not show. */
-const skipStyle = /^(mt|imt|mte|h|toc|r|mr|ip|ipi|ipr|is|io|iot|iq|ib|ili|im|imi|ie)\d?$/
+ *  parallel-passage references under a heading (cross references, like `x`), book
+ *  introductions (`ip`, `is`, `io`, `iot`, ...), which the reader does not show, and editors'
+ *  notes between verses (`iex`: "[Many early manuscripts lack 16:9–20]"), left out like footnotes. */
+const skipStyle = /^(mt|imt|mte|h|toc|r|mr|ip|ipi|ipr|is|io|iot|iq|ib|ili|im|imi|ie|iex)\d?$/
 
-/** Inline elements that keep their text without styling. */
-const transparentTags = new Set(['w', 'nd', 'qs', 'bk', 'wh', 'bd', 'sc', 'char', 'table'])
+/** Inline elements that keep their text without styling. `pn` marks a proper name (Biblica's
+ *  Chinese); `optionalLineBreak` is an empty hint for where a long table cell may wrap. */
+const transparentTags = new Set(['w', 'nd', 'qs', 'bk', 'wh', 'bd', 'sc', 'char', 'table', 'pn', 'optionalLineBreak'])
 
 export type ParseResult = {
   books: Map<BookId, Chapter[]>
@@ -186,7 +189,8 @@ export function parseUsfx(xml: string): ParseResult {
       // the later lines carry on that verse, so they are not text outside a verse.
       // So do a list's opening and closing lines (`lh`, `lf`) and a letter's opening lines (`po`)
       // in the Telugu CV: in USFM, text belongs to the last verse until the next one starts.
-      if (/^(qm\d?|lf|lh|po)$/.test(attrs.style ?? '') && lastVerse > 0) inVerse = true
+      // So does the people's answer after each curse in Deuteronomy 27 (`pmr`, Swahili CV).
+      if (/^(qm\d?|lf|lh|po|pmr)$/.test(attrs.style ?? '') && lastVerse > 0) inVerse = true
       return
     }
 

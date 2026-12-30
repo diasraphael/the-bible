@@ -64,3 +64,27 @@ describe('Tamil words', () => {
     expect(searchVerses(verses, 'அன்பு')).toHaveLength(1)
   })
 })
+
+describe('Chinese, written without spaces', () => {
+  const verses = prepare([
+    { bookId: 'JHN', chapter: 3, verse: 16, text: '“上帝那么爱世人，甚至将祂独一的儿子赐给他们，' },
+    { bookId: 'PSA', chapter: 23, verse: 1, text: '耶和华是我的牧者，我必不致缺乏。' },
+    { bookId: 'GEN', chapter: 1, verse: 1, text: '太初，上帝创造了天地。' },
+  ])
+
+  it('finds a term anywhere in the verse, not only at the start of a clause', () => {
+    expect(searchVerses(verses, '上帝').map((v) => v.bookId)).toEqual(['JHN', 'GEN'])
+    expect(searchVerses(verses, '牧者').map((v) => v.bookId)).toEqual(['PSA'])
+    expect(searchVerses(verses, '上帝 天地').map((v) => v.bookId)).toEqual(['GEN'])
+  })
+
+  it('highlights each place the term is found', () => {
+    expect(highlightParts('太初，上帝创造了天地。', ['上帝', '天地'])).toEqual([
+      { text: '太初，', match: false },
+      { text: '上帝', match: true },
+      { text: '创造了', match: false },
+      { text: '天地', match: true },
+      { text: '。', match: false },
+    ])
+  })
+})
